@@ -1,0 +1,161 @@
+
+== level 1: FINISHED in 58.7s (predicted 60.2s, 1567 m), crashes 0, falls 0, errors 0
+   stunt score 435, coins 19, rings 1
+   section obst8        slalom             clean line 1/1 phases (worst speed ×1)
+   section obst11       chicane            clean line 1/1 phases (worst speed ×1)
+   section obst16       hammer             clean line 16/16 phases (worst speed ×1)
+   kicker1          → curve2           v    21           air 0.82s impact 7.5 upDot 0.97
+   gap3_gap         → gap3_land        v    24           air 0.65s impact 4.3 upDot 1
+   kicker4          → curve7           v    26           air 0.97s impact 8.3 upDot 0.97
+   gap10_gap        → gap10_land       v  25.2           air 0.65s impact 3.9 upDot 1
+   kicker14         → climb15          v  28.8           air 1.02s impact 11 upDot 0.95
+   gap19_gap        → gap19_land       v    25           air 0.62s impact 3.8 upDot 1
+   mega20_gap       → mega20_land      v    28           air 2.33s impact 9.6 upDot 0.97
+
+== level 2: FINISHED in 88.3s (predicted 70.3s, 1813 m), crashes 1, falls 0, errors 0, lost 17.23s → clean ≈ 71.07s
+    crash/fall: halfpipe19 @57.1s obstacle
+   stunt score 860, coins 32, rings 1
+   section obst5        crates             clean line 1/1 phases (worst speed ×1)
+   section halfpipe7    roller×1           clean line 16/16 phases (worst speed ×1)
+   section obst10       pusher             clean line 16/16 phases (worst speed ×1)
+   section obst12       hammer             clean line 16/16 phases (worst speed ×1)
+   section obst16       spinner            clean line 16/16 phases (worst speed ×0.7)
+   section halfpipe19   roller×1           clean line 16/16 phases (worst speed ×1)
+   section halfpipe23   roller×1           clean line 16/16 phases (worst speed ×1)
+   gap1_gap         → gap1_land        v  21.9           air 0.85s impact 4.7 upDot 1
+   kicker3          → gap4_run         v  24.9           air 0.98s impact 8.9 upDot 0.96
+   gap4_gap         → gap4_land        v  23.8           air 0.92s impact 4.7 upDot 1
+   stepup9_gap      → stepup9_land     v  23.2           air 1.5s impact 7.7 upDot 0.97
+   gap15_gap        → gap15_land       v  23.6           air 0.62s impact 3.8 upDot 1
+   gap15_gap        → gap15_land       v  22.3           air 0.55s impact 3.2 upDot 1
+   stepdown21_gap   → stepdown21_land  v  23.4           air 1.73s impact 6.9 upDot 0.98
+
+== level 3: FINISHED in 89.8s (predicted 88.8s, 2267 m), crashes 0, falls 0, errors 0
+   stunt score 1689, coins 39, rings 3
+   section obst4        chicane            clean line 1/1 phases (worst speed ×1)
+   section obst8        hammer             clean line 16/16 phases (worst speed ×1)
+   section obst10       wall               clean line 1/1 phases (worst speed ×1)
+   section obst14       spinner+pusher     clean line 16/16 phases (worst speed ×0.7)
+   section obst17       hammer+spinner     clean line 16/16 phases (worst speed ×0.7)
+   stepup1_gap      → stepup1_land     v    20           air 1.28s impact 6.4 upDot 0.98
+   gap3_gap         → gap3_land        v    23           air 1.07s impact 5.3 upDot 0.99
+   stepdown7_gap    → stepdown7_land   v  22.6           air 1.75s impact 7.3 upDot 0.98
+   kicker16         → kicker16         v  21.4           air 0.52s impact 5 upDot 1
+   stepup19_gap     → stepup19_land    v  21.1           air 1.25s impact 5.4 upDot 0.99
+   mega21_gap       → mega21_land      v  28.5           air 2.35s impact 9.5 upDot 0.97
+
+== level 4: FINISHED in 85.32s (predicted 84.8s, 2162 m), crashes 0, falls 0, errors 0
+   stunt score 1543, coins 32, rings 3
+   section obst6        slalom             clean line 1/1 phases (worst speed ×1)
+   section halfpipe9    roller×2           clean line 16/16 phases (worst speed ×1)
+   section obst11       hammer             clean line 16/16 phases (worst speed ×1)
+   section obst15       crates             clean line 1/1 phases (worst speed ×1)
+   section obst18       pusher             clean line 16/16 phases (worst speed ×1)
+   section obst21       spinner            clean line 16/16 phases (worst speed ×0.7)
+   section halfpipe26   roller×2           clean line 16/16 phases (worst speed ×1)
+   gap3_gap         → gap3_land        v  23.7           air 1.05s impact 5 upDot 0.99
+   stepup5_gap      → stepup5_land     v  27.1           air 1.75s impact 9.7 upDot 0.95
+   drop13           → drop13           v  22.5           air 0.52s impact 2.7 upDot 1
+   stepup17_gap     → stepup17_land    v  21.7           air 1.3s impact 6 upDot 0.99
+   gap20_gap        → gap20_land       v  24.5           air 1.13s impact 6.2 upDot 0.99
+   stepup24_gap     → stepup24_land    v  22.9           air 1.45s impact 7.6 upDot 0.97
+
+== level 5: FINISHED in 98.48s (predicted 95.9s, 2448 m), crashes 0, falls 0, errors 0
+   stunt score 963, coins 11, rings 1
+   section obst5        wall               clean line 1/1 phases (worst speed ×1)
+   section obst9        spinner+hammer     clean line 16/16 phases (worst speed ×0.7)
+   section obst12       pusher+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section obst15       crates             clean line 1/1 phases (worst speed ×1)
+   section obst18       hammer             clean line 16/16 phases (worst speed ×1)
+   kicker1          → sbend2_a         v  20.9           air 0.87s impact 8.3 upDot 0.96
+   gap3_gap         → gap3_land        v  22.1           air 1.33s impact 6 upDot 0.99
+   stepdown8_gap    → stepdown8_land   v  23.6           air 1.9s impact 8.7 upDot 0.97
+   stepdown14_gap   → stepdown14_land  v  22.9           air 1.88s impact 8.8 upDot 0.97
+   mega21_gap       → mega21_land      v  28.6           air 2.35s impact 9.4 upDot 0.97
+
+== level 6: FINISHED in 106.58s (predicted 98.4s, 2532 m), crashes 0, falls 0, errors 0
+   stunt score 1174, coins 18, rings 1
+   section obst4        crates             clean line 1/1 phases (worst speed ×1)
+   section obst9        pusher+hammer      clean line 16/16 phases (worst speed ×1)
+   section obst13       spinner+pusher     clean line 16/16 phases (worst speed ×0.55)
+   section obst16       hammer             clean line 16/16 phases (worst speed ×1)
+   section obst18       chicane            clean line 1/1 phases (worst speed ×1)
+   section obst25       spinner+pusher     clean line 16/16 phases (worst speed ×0.7)
+   section halfpipe29   roller×2           clean line 16/16 phases (worst speed ×1)
+   stepup1_gap      → stepup1_land     v  20.4           air 1.23s impact 6.2 upDot 0.98
+   gap2_gap         → gap2_land        v    25           air 1.42s impact 7.6 upDot 0.98
+   stepdown12_gap   → stepdown12_land  v  23.5           air 1.73s impact 7.4 upDot 0.98
+   kicker22         → banked23         v  22.8           air 0.93s impact 9.6 upDot 0.88
+   stepdown27_gap   → stepdown27_land  v  22.6           air 1.87s impact 8.9 upDot 0.97
+
+== level 7: FINISHED in 107.45s (predicted 99.4s, 2560 m), crashes 0, falls 0, errors 0
+   stunt score 1860, coins 24, rings 3
+   section obst4        chicane            clean line 1/1 phases (worst speed ×0.85)
+   section halfpipe8    roller×3           clean line 16/16 phases (worst speed ×1)
+   section obst10       hammer+pusher      clean line 16/16 phases (worst speed ×1)
+   section obst13       spinner+hammer     clean line 16/16 phases (worst speed ×0.55)
+   section halfpipe15   roller×3           clean line 16/16 phases (worst speed ×1)
+   section obst18       pusher+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section obst21       hammer+pusher      clean line 16/16 phases (worst speed ×1)
+   section obst24       wall               clean line 1/1 phases (worst speed ×1)
+   section halfpipe27   roller×3           clean line 16/16 phases (worst speed ×1)
+   gap1_gap         → gap1_land        v  20.9           air 1.75s impact 7.4 upDot 0.98
+   stepup12_gap     → stepup12_land    v  20.9           air 1.3s impact 6.3 upDot 0.98
+   gap17_gap        → gap17_land       v  23.9           air 1.37s impact 6.7 upDot 0.98
+   stepup23_gap     → stepup23_land    v  22.5           air 1.47s impact 7.5 upDot 0.97
+   mega29_gap       → mega29_land      v  28.9           air 2.37s impact 9.4 upDot 0.97
+
+== level 8: FINISHED in 129.63s (predicted 106s, 2729 m), crashes 1, falls 0, errors 0, lost 16.97s → clean ≈ 112.67s
+    crash/fall: obst12 @32.7s obstacle
+   stunt score 1628, coins 27, rings 2
+   section halfpipe5    roller×3           clean line 16/16 phases (worst speed ×1)
+   section obst7        crates             clean line 1/1 phases (worst speed ×1)
+   section halfpipe10   roller×3           clean line 16/16 phases (worst speed ×1)
+   section obst12       spinner+hammer     clean line 16/16 phases (worst speed ×0.7)
+   section obst16       pusher+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section halfpipe18   roller×3           clean line 16/16 phases (worst speed ×0.85)
+   section obst20       hammer+pusher      clean line 16/16 phases (worst speed ×1)
+   section halfpipe22   roller×3           clean line 16/16 phases (worst speed ×0.85)
+   section obst25       spinner+hammer     clean line 16/16 phases (worst speed ×0.7)
+   section halfpipe28   roller×3           clean line 16/16 phases (worst speed ×1)
+   section obst30       pusher+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section obst33       slalom             clean line 1/1 phases (worst speed ×1)
+   section halfpipe38   roller×3           clean line 16/16 phases (worst speed ×1)
+   gap2_gap         → gap2_land        v  25.6           air 1.48s impact 7.7 upDot 0.98
+   stepdown15_gap   → stepdown15_land  v  21.8           air 1.77s impact 7.4 upDot 0.98
+   banked24         → obst25           v  22.5           air 0.68s impact 5.4 upDot 0.99
+   stepup35_gap     → stepup35_land    v  27.7           air 1.9s impact 10.6 upDot 0.94
+   stepup36_gap     → stepup36_land    v  24.4           air 1.5s impact 7.8 upDot 0.97
+
+== level 9: FINISHED in 110.22s (predicted 99.2s, 2561 m), crashes 0, falls 0, errors 0
+   stunt score 2209, coins 28, rings 3
+   section obst4        crates             clean line 1/1 phases (worst speed ×1)
+   section obst7        pusher+hammer      clean line 16/16 phases (worst speed ×1)
+   section obst9        spinner+pusher     clean line 16/16 phases (worst speed ×0.7)
+   section obst12       hammer+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section obst15       pusher+hammer      clean line 16/16 phases (worst speed ×1)
+   section obst18       spinner+pusher     clean line 16/16 phases (worst speed ×0.7)
+   section halfpipe20   roller×3           clean line 16/16 phases (worst speed ×0.85)
+   section obst23       hammer+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section halfpipe25   roller×3           clean line 16/16 phases (worst speed ×1)
+   kicker1          → gap2_run         v  20.9           air 0.9s impact 8.8 upDot 0.95
+   gap2_gap         → gap2_land        v  20.7           air 1.58s impact 5.3 upDot 0.99
+   stepup6_gap      → stepup6_land     v  22.1           air 1.35s impact 7 upDot 0.98
+   stepup11_gap     → stepup11_land    v  21.4           air 1.33s impact 6.5 upDot 0.98
+   mega27_gap       → mega27_land      v  28.9           air 2.37s impact 9.5 upDot 0.97
+
+== level 10: FINISHED in 141.25s (predicted 120.1s, 3054 m), crashes 1, falls 0, errors 0, lost 7.9s → clean ≈ 133.35s
+    crash/fall: obst21 @87.5s obstacle
+   stunt score 1612, coins 12, rings 2
+   section obst4        wall               clean line 1/1 phases (worst speed ×1)
+   section obst8        pusher+hammer      clean line 16/16 phases (worst speed ×1)
+   section obst11       spinner+pusher     clean line 16/16 phases (worst speed ×0.55)
+   section obst13       hammer+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section obst15       pusher+hammer      clean line 16/16 phases (worst speed ×1)
+   section obst18       spinner+pusher     clean line 16/16 phases (worst speed ×0.55)
+   section obst21       hammer+spinner     clean line 16/16 phases (worst speed ×0.7)
+   section obst24       pusher+hammer      clean line 16/16 phases (worst speed ×1)
+   section halfpipe28   roller×3           clean line 16/16 phases (worst speed ×1)
+   gap2_gap         → gap2_land        v  25.2           air 1.95s impact 8.9 upDot 0.97
+   stepdown7_gap    → stepdown7_land   v  21.7           air 1.77s impact 7.9 upDot 0.98
+   mega30_gap       → mega30_land      v  29.1           air 2.4s impact 9.7 upDot 0.97

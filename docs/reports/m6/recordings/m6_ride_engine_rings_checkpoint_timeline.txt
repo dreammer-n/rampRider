@@ -1,0 +1,22 @@
+m6_ride_engine_rings_checkpoint.wav / .mp4  (23.1 s)
+
+  time  event
+  0.04  --- level 3: countdown (idle), then full throttle (test driver)
+  0.05  respawn
+  0.05  countdown
+  1.07  countdown
+  2.07  countdown
+  3.07  go
+  4.47  gear 1 → 2 (10402 rpm, 37 km/h)
+  4.97  gear 2 → 3 (10432 rpm, 47 km/h)
+  5.74  gear 3 → 4 (10411 rpm, 59 km/h)
+  7.25  gear 4 → 5 (10405 rpm, 75 km/h)
+  9.28  ring
+  9.88  land impact 6.5
+  9.94  celebrate
+ 12.00  gear 5 → 6 (10831 rpm, 92 km/h)
+ 17.73  land impact 5.2
+ 17.75  celebrate
+ 19.98  checkpoint #1
+ 22.66  nearMiss
+ 23.20  --- end

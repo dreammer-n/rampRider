@@ -1,0 +1,47 @@
+# Dependencies / build output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Logs / env
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Raw zip extraction folders (already merged into the root)
+Ramp_Rider_*/
+RampRider_handoff_*/
+*.zip
+HANDOFF_PROMPT.md
+
+# Dead code
+game/_archive/
+
+# Asset work files: kept on disk only, not needed to run or build the game.
+# The game loads assets/export, assets/env and assets/sounds; those stay tracked.
+*.blend
+*.blend1
+assets/bike/
+assets/mixamo/
+assets/reference/
+assets/bike_1/*
+!assets/bike_1/export_bike.py
+assets/rider_female_01/*
+assets/riders/textures/
+assets/env/cloudscape_upscaled_4096x2048.png

@@ -1,0 +1,91 @@
+
+== start-up (fresh player, platform youtube, language de)
+PASS  initialize() is the first Bridge call  initialize, progress:20, progress:23
+PASS  loading progress reported 0..100, never decreasing  23 updates, last 100
+PASS  game_ready sent exactly once, after the last progress update
+PASS  loader removed when game_ready went out
+PASS  storage read in one get() with tryParseJson=false
+PASS  fresh save is v3 and stores the platform language  {"v":3,"lang":"de","st":"fresh"}
+PASS  first launch goes straight to riding  none / countdown
+PASS  no page errors
+
+== save migration (Bridge storage holds older or broken saves)
+PASS  v1 (M4) save → v3  state migrated, wallet 780, lang de
+PASS  v1 (M4) save: migrated save written back as v3
+PASS  v2 (M5–M7) save → v3  state migrated, wallet 900, lang de
+PASS  v2 (M5–M7) save: migrated save written back as v3
+PASS  corrupt JSON → v3  state repaired, wallet 0, lang de
+PASS  corrupt JSON: migrated save written back as v3
+PASS  tampered fields → v3  state migrated, wallet 0, lang de
+PASS  tampered fields: migrated save written back as v3
+PASS  not a string (host returned an object) → v3  state repaired, wallet 77, lang de
+PASS  not a string (host returned an object): migrated save written back as v3
+
+== host pause / resume and platform audio
+PASS  riding: loop running, audio running  ctx running
+PASS  pause_state_changed(true): loop paused, race clock frozen  clock 0 → 0
+PASS  pause_state_changed(true): audio muted and context suspended  ctx suspended
+PASS  pause_state_changed(true): save written and Bridge storage flushed
+PASS  pause_state_changed(false): loop and audio resume  ctx running
+PASS  audio_state_changed(false): game muted, still playing
+PASS  audio_state_changed(true): sound back
+PASS  no page errors
+PASS  host audio off at start: stays muted after the first tap  ctx suspended
+
+== ads (loop, race clock, audio, input, result)
+PASS  interstitial shown: loop paused, race clock frozen while open  clock 0 → 0
+PASS  interstitial shown: audio suspended while open  ctx suspended
+PASS  interstitial shown: input blocked (W key, pause button, Escape ignored)
+PASS  interstitial shown: resolved closed
+PASS  interstitial shown: game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  interstitial shown: input works again after the ad
+PASS  interstitial failed after loading: loop paused, race clock frozen while open  clock 0.367 → 0.367
+PASS  interstitial failed after loading: audio suspended while open  ctx suspended
+PASS  interstitial failed after loading: input blocked (W key, pause button, Escape ignored)
+PASS  interstitial failed after loading: resolved closed
+PASS  interstitial failed after loading: game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  interstitial failed after loading: input works again after the ad
+PASS  interstitial skipped by frequency limit: resolved closed
+PASS  interstitial skipped by frequency limit: game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  interstitial skipped by frequency limit: input works again after the ad
+PASS  rewarded watched to the end: loop paused, race clock frozen while open  clock 1.617 → 1.617
+PASS  rewarded watched to the end: audio suspended while open  ctx suspended
+PASS  rewarded watched to the end: input blocked (W key, pause button, Escape ignored)
+PASS  rewarded watched to the end: resolved reward=true
+PASS  rewarded watched to the end: game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  rewarded watched to the end: input works again after the ad
+PASS  rewarded closed early (skipped): loop paused, race clock frozen while open  clock 2 → 2
+PASS  rewarded closed early (skipped): audio suspended while open  ctx suspended
+PASS  rewarded closed early (skipped): input blocked (W key, pause button, Escape ignored)
+PASS  rewarded closed early (skipped): resolved reward=false
+PASS  rewarded closed early (skipped): game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  rewarded closed early (skipped): input works again after the ad
+PASS  rewarded failed: loop paused, race clock frozen while open  clock 2.4 → 2.4
+PASS  rewarded failed: audio suspended while open  ctx suspended
+PASS  rewarded failed: input blocked (W key, pause button, Escape ignored)
+PASS  rewarded failed: resolved reward=false
+PASS  rewarded failed: game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  rewarded failed: input works again after the ad
+PASS  rewarded: 'rewarded' arrives just after 'closed': loop paused, race clock frozen while open  clock 2.767 → 2.767
+PASS  rewarded: 'rewarded' arrives just after 'closed': audio suspended while open  ctx suspended
+PASS  rewarded: 'rewarded' arrives just after 'closed': input blocked (W key, pause button, Escape ignored)
+PASS  rewarded: 'rewarded' arrives just after 'closed': resolved reward=true
+PASS  rewarded: 'rewarded' arrives just after 'closed': game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  rewarded: 'rewarded' arrives just after 'closed': input works again after the ad
+PASS  host pause overlapping an ad: still paused after the ad closed
+PASS  host pause overlapping an ad: loop paused, race clock frozen while open  clock 3.15 → 3.15
+PASS  host pause overlapping an ad: audio suspended while open  ctx suspended
+PASS  host pause overlapping an ad: input blocked (W key, pause button, Escape ignored)
+PASS  host pause overlapping an ad: resolved closed
+PASS  host pause overlapping an ad: game resumes cleanly (loop, audio, no stuck key)  loop false ctx running gas false screen none
+PASS  host pause overlapping an ad: input works again after the ad
+PASS  rewarded stuck in loading: released by the 12 s watchdog, no reward  12.3 s
+PASS  no page errors
+PASS  rewarded not supported: reported, never shown, no reward
+
+== leaderboard (total of best stunt scores, sent on finish)
+PASS  finish sends setScore(total_stunt_score, total)  finished, setScore:total_stunt_score:683
+PASS  no page errors
+PASS  leaderboards not_available: no setScore
+
+79/79 checks passed

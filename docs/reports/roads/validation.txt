@@ -1,0 +1,182 @@
+== level 1: FINISHED in 60.1s (predicted 61.2s, 1593 m), crashes 0, falls 0, errors 0
+   stunt score 1478, coins 24, rings 4
+   section obst5        slalom             clean line 1/1 phases (worst speed ×1)
+   section obst11       blocked            clean line 1/1 phases (worst speed ×1)
+   section obst12       hammer             clean line 16/16 phases (worst speed ×1)
+   kicker1          → kicker1          v  20.6           air 0.8s impact 7.3 upDot 0.97
+   gap3_gap         → gap3_land        v  25.9           air 0.67s impact 4.3 upDot 1
+   kicker6          → kicker6          v  25.4           air 0.98s impact 8.5 upDot 0.97
+   gap9_gap         → gap9_land        v  25.3           air 0.65s impact 4 upDot 1
+   kicker13         → kicker13         v  24.3           air 0.93s impact 8.2 upDot 0.97
+   mega15_gap       → mega15_land      v  27.8           air 2.28s impact 9.1 upDot 0.97
+
+== level 2: FINISHED in 72.95s (predicted 72.6s, 1938 m), crashes 0, falls 0, errors 0
+   stunt score 1268, coins 26, rings 2
+   section obst5        blocked            clean line 1/1 phases (worst speed ×1)
+   section obst6        narrow             clean line 1/1 phases (worst speed ×1)
+   section obst7        spinner            clean line 16/16 phases (worst speed ×0.85)
+   section obst14       slalom             clean line 1/1 phases (worst speed ×1)
+   section obst15       chicane            clean line 1/1 phases (worst speed ×1)
+   section obst16       pusher             clean line 16/16 phases (worst speed ×1)
+   section halfpipe21   roller×1           clean line 16/16 phases (worst speed ×1)
+   gap1_gap         → gap1_land        v  21.9           air 0.85s impact 4.7 upDot 1
+   kicker3          → kicker3          v  24.9           air 0.95s impact 8.6 upDot 0.97
+   kicker8          → kicker8          v  22.8           air 0.87s impact 7.8 upDot 0.97
+   stepdown11_gap   → stepdown11_land  v  25.3           air 1.75s impact 7.9 upDot 0.98
+   gap17_gap        → gap17_land       v  29.8           air 0.77s impact 5 upDot 1
+   stepdown19_gap   → stepdown19_land  v    26           air 2.05s impact 9.6 upDot 0.97
+
+== level 3: FINISHED in 103.48s (predicted 101s, 2710 m), crashes 0, falls 0, errors 0
+   stunt score 2200, coins 38, rings 3
+   section curve5       curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst7        pusher             clean line 16/16 phases (worst speed ×1)
+   section obst13       blocked            clean line 1/1 phases (worst speed ×1)
+   section obst14       alternating        clean line 1/1 phases (worst speed ×1)
+   section obst15       hammer             clean line 16/16 phases (worst speed ×1)
+   section curve20      curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst22       pusher             clean line 16/16 phases (worst speed ×1)
+   stepup1_gap      → stepup1_land     v    20           air 1.28s impact 6.4 upDot 0.98
+   gap3_gap         → gap3_land        v    23           air 1.07s impact 5.3 upDot 0.99
+   skydrop8_s1_gap  → skydrop8_s1_land v  27.7           air 1.78s impact 7.8 upDot 0.98
+   skydrop8_s2_gap  → skydrop8_s2_land v  32.6           air 1.95s impact 9.2 upDot 0.98
+   banked12         → obst13           v  24.6           air 0.27s impact 5 upDot 0.95
+   kicker16         → kicker16         v  21.9           air 0.85s impact 7.7 upDot 0.97
+   mega29_gap       → mega29_land      v  28.4           air 2.37s impact 9.6 upDot 0.97
+
+== level 4: FINISHED in 101.92s (predicted 99s, 2637 m), crashes 0, falls 0, errors 0
+   stunt score 1729, coins 30, rings 3
+   section obst5        slalom             clean line 1/1 phases (worst speed ×1)
+   section split7       split              clean line 1/1 phases (worst speed ×1)
+   section curve13      curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst15       spinner            clean line 16/16 phases (worst speed ×0.7)
+   section kicker16     jumpOver           clean line 1/1 phases (worst speed ×1)
+   section obst21       slalom             clean line 1/1 phases (worst speed ×1)
+   section obst22       alternating        clean line 1/1 phases (worst speed ×1)
+   section obst23       pusher             clean line 16/16 phases (worst speed ×1)
+   section halfpipe28   roller×2           clean line 16/16 phases (worst speed ×1)
+   gap3_gap         → gap3_land        v  23.7           air 1.05s impact 5 upDot 0.99
+   split7           → split7           v  19.8           air 0.32s impact 2.9 upDot 0.85
+   kicker8          → kicker8          v  21.3           air 0.87s impact 8.2 upDot 0.97
+   kicker16         → kicker16         v    24           air 0.93s impact 8.3 upDot 0.97
+   skydrop24_s1_gap → skydrop24_s1_land v  27.7           air 1.7s impact 6.9 upDot 0.99
+   skydrop24_s2_gap → skydrop24_s2_land v  32.7           air 1.92s impact 9.1 upDot 0.98
+   stepup26_gap     → stepup26_land    v  26.2           air 1.78s impact 10 upDot 0.95
+
+== level 5: FINISHED in 107.57s (predicted 103.6s, 2777 m), crashes 0, falls 0, errors 0
+   stunt score 2285, coins 35, rings 4
+   section curve5       curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst6        wall               clean line 1/1 phases (worst speed ×1)
+   section obst7        crusher            clean line 16/16 phases (worst speed ×1)
+   section halfpipe12   roller×2           clean line 16/16 phases (worst speed ×1)
+   section obst15       blocked            clean line 1/1 phases (worst speed ×1)
+   section obst16       narrow             clean line 1/1 phases (worst speed ×1)
+   section obst17       spinner+slalom     clean line 16/16 phases (worst speed ×0.85)
+   section obst22       slalom             clean line 1/1 phases (worst speed ×1)
+   section obst23       wall               clean line 1/1 phases (worst speed ×1)
+   section obst24       pusher             clean line 16/16 phases (worst speed ×1)
+   section kicker25     jumpOver           clean line 1/1 phases (worst speed ×1)
+   kicker1          → kicker1          v  20.6           air 0.87s impact 8.4 upDot 0.96
+   gap3_gap         → gap3_land        v  22.1           air 1.35s impact 6.2 upDot 0.99
+   skydrop8_s1_gap  → skydrop8_s1_land v  27.4           air 1.68s impact 6.8 upDot 0.99
+   skydrop8_s2_gap  → skydrop8_s2_land v  32.8           air 1.98s impact 9.1 upDot 0.98
+   banked14         → obst15           v  23.6           air 0.45s impact 3.7 upDot 1
+   kicker18         → kicker18         v  21.7           air 0.88s impact 8.4 upDot 0.96
+   kicker25         → kicker25         v  23.8           air 0.97s impact 8.9 upDot 0.96
+   mega27_gap       → mega27_land      v  28.7           air 2.33s impact 9.1 upDot 0.97
+
+== level 6: FINISHED in 110.48s (predicted 108.2s, 2935 m), crashes 0, falls 0, errors 0
+   stunt score 2340, coins 34, rings 4
+   section obst5        slalom             clean line 1/1 phases (worst speed ×1)
+   section obst6        alternating        clean line 1/1 phases (worst speed ×1)
+   section obst7        crusher+slalom     clean line 16/16 phases (worst speed ×1)
+   section curve14      curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst15       blocked            clean line 1/1 phases (worst speed ×1)
+   section split16      split              clean line 1/1 phases (worst speed ×1)
+   section kicker17     jumpOver           clean line 1/1 phases (worst speed ×1)
+   section obst22       slalom             clean line 1/1 phases (worst speed ×1)
+   section obst24       crusher            clean line 16/16 phases (worst speed ×1)
+   section halfpipe29   roller×2           clean line 16/16 phases (worst speed ×1)
+   stepup1_gap      → stepup1_land     v  20.4           air 1.23s impact 6.2 upDot 0.98
+   gap2_gap         → gap2_land        v    25           air 1.42s impact 7.6 upDot 0.98
+   skydrop8_s1_gap  → skydrop8_s1_land v    28           air 1.77s impact 7.7 upDot 0.98
+   skydrop8_s2_gap  → skydrop8_s2_land v  32.8           air 2s impact 9.7 upDot 0.98
+   split16          → split16          v  21.8           air 0.85s impact 7.7 upDot 0.97
+   kicker17         → kicker17         v  22.6           air 0.92s impact 8.6 upDot 0.96
+   kicker25         → kicker25         v  24.3           air 1s impact 9.4 upDot 0.96
+   stepdown27_gap   → stepdown27_land  v  24.4           air 1.97s impact 8.9 upDot 0.97
+
+== level 7: FINISHED in 135.87s (predicted 132.4s, 3525 m), crashes 0, falls 0, errors 0
+   stunt score 1984, coins 26, rings 4
+   section obst5        slalom             clean line 1/1 phases (worst speed ×1)
+   section obst7        spinner+slalom     clean line 16/16 phases (worst speed ×0.7)
+   section kicker8      jumpOver           clean line 1/1 phases (worst speed ×1)
+   section curve15      curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst16       alternating        clean line 1/1 phases (worst speed ×1)
+   section split17      split              clean line 1/1 phases (worst speed ×1)
+   gap1_gap         → gap1_land        v  20.9           air 1.75s impact 7.4 upDot 0.98
+   kicker3          → kicker3          v    24           air 0.98s impact 9.1 upDot 0.96
+   kicker8          → kicker8          v  21.4           air 0.87s impact 8.2 upDot 0.96
+   stepdown11_gap   → stepdown11_land  v  24.6           air 1.97s impact 8.9 upDot 0.97
+   stepup13_gap     → stepup13_land    v  24.1           air 1.5s impact 7.8 upDot 0.97
+   skydrop18_s1_gap → skydrop18_s1_land v  27.2           air 1.77s impact 8.1 upDot 0.98
+   skydrop18_s2_gap → skydrop18_s2_land v  32.9           air 2.05s impact 9.3 upDot 0.98
+   mega23_gap       → mega23_land      v  28.7           air 2.38s impact 9.7 upDot 0.97
+
+== level 8: FINISHED in 125.02s (predicted 119.7s, 3094 m), crashes 0, falls 0, errors 0
+   stunt score 1822, coins 20, rings 3
+   section obst5        slalom             clean line 1/1 phases (worst speed ×1)
+   section obst6        alternating        clean line 1/1 phases (worst speed ×1)
+   section obst7        pusher             clean line 16/16 phases (worst speed ×1)
+   section curve17      curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst19       crusher+slalom     clean line 16/16 phases (worst speed ×1)
+   section halfpipe24   roller×3           clean line 16/16 phases (worst speed ×1)
+   section obst27       blocked            clean line 1/1 phases (worst speed ×1)
+   section obst28       alternating        clean line 1/1 phases (worst speed ×1)
+   section obst29       pusher             clean line 16/16 phases (worst speed ×1)
+   section curve39      curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst41       hammer+pusher      clean line 16/16 phases (worst speed ×1)
+   section kicker42     jumpOver           clean line 1/1 phases (worst speed ×1)
+   section halfpipe46   roller×3           clean line 16/16 phases (worst speed ×0.85)
+   gap2_gap         → gap2_land        v  25.6           air 1.48s impact 7.7 upDot 0.98
+   kicker20         → kicker20         v  22.1           air 0.93s impact 9 upDot 0.95
+   kicker42         → kicker42         v  23.4           air 0.92s impact 8.5 upDot 0.97
+   stepup44_gap     → stepup44_land    v  22.7           air 1.5s impact 7.7 upDot 0.97
+
+== level 9: FINISHED in 133.57s (predicted 131s, 3464 m), crashes 0, falls 0, errors 0
+   stunt score 1843, coins 29, rings 3
+   section obst5        slalom             clean line 1/1 phases (worst speed ×1)
+   section obst6        wall               clean line 1/1 phases (worst speed ×1)
+   section split7       split              clean line 1/1 phases (worst speed ×1)
+   section curve14      curveCones         clean line 1/1 phases (worst speed ×1)
+   section obst15       alternating        clean line 1/1 phases (worst speed ×1)
+   section obst16       spinner+crusher    clean line 16/16 phases (worst speed ×0.7)
+   kicker1          → kicker1          v  20.6           air 0.9s impact 8.9 upDot 0.95
+   gap2_gap         → gap2_land        v  22.6           air 1.88s impact 7.9 upDot 0.98
+   gap8_gap         → gap8_land        v  30.6           air 1.2s impact 6.8 upDot 0.99
+   stepdown11_gap   → stepdown11_land  v  25.4           air 1.98s impact 8.9 upDot 0.97
+   skydrop17_s1_gap → skydrop17_s1_land v  27.4           air 1.78s impact 8.2 upDot 0.98
+   skydrop17_s2_gap → skydrop17_s2_land v  33.1           air 2.15s impact 9.9 upDot 0.98
+   mega23_gap       → mega23_land      v  28.9           air 2.37s impact 9.4 upDot 0.97
+
+== level 10: FINISHED in 181.78s (predicted 160.1s, 4276 m), crashes 1, falls 0, errors 0, lost 15.87s → clean ≈ 165.92s
+    crash/fall: halfpipe20 @74.8s obstacle
+   stunt score 2774, coins 38, rings 5
+   section obst5        slalom             clean line 1/1 phases (worst speed ×1)
+   section obst7        crusher+hammer     clean line 16/16 phases (worst speed ×1)
+   section obst14       blocked            clean line 1/1 phases (worst speed ×1)
+   section obst15       crates             clean line 1/1 phases (worst speed ×1)
+   section split16      split              clean line 1/1 phases (worst speed ×1)
+   section kicker17     jumpOver           clean line 1/1 phases (worst speed ×1)
+   section halfpipe20   roller×3           clean line 16/16 phases (worst speed ×1)
+   section obst24       slalom             clean line 1/1 phases (worst speed ×1)
+   section obst25       wall               clean line 1/1 phases (worst speed ×1)
+   section obst26       spinner+slalom     clean line 16/16 phases (worst speed ×0.85)
+   section halfpipe34   roller×3           clean line 16/16 phases (worst speed ×0.85)
+   gap2_gap         → gap2_land        v  25.2           air 1.95s impact 8.9 upDot 0.97
+   gap8_gap         → gap8_land        v  29.9           air 1.22s impact 6.5 upDot 0.99
+   gap12_gap        → gap12_land       v    24           air 2.05s impact 9 upDot 0.97
+   split16          → split16          v  24.8           air 0.92s impact 8.1 upDot 0.97
+   kicker17         → kicker17         v  23.3           air 1s impact 9.6 upDot 0.95
+   skydrop27_s1_gap → skydrop27_s1_land v  27.5           air 1.83s impact 8.6 upDot 0.98
+   skydrop27_s2_gap → skydrop27_s2_land v  33.2           air 2.17s impact 10 upDot 0.98
+   mega36_gap       → mega36_land      v    29           air 2.4s impact 9.7 upDot 0.97

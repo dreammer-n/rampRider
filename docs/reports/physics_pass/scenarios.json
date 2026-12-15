@@ -1,0 +1,156 @@
+[
+ {
+  "scenario": "hill_launch_kicker",
+  "build": "before",
+  "rise": "4.4 m",
+  "maxAir": "1.40 s",
+  "vMax": "94",
+  "vMin": "0",
+  "maxLeanDeg": "0",
+  "crash": "-",
+  "lands": "impact=9.9 air=1.40"
+ },
+ {
+  "scenario": "hill_launch_kicker",
+  "build": "after",
+  "rise": "4.8 m",
+  "maxAir": "1.17 s",
+  "vMax": "94",
+  "vMin": "0",
+  "maxLeanDeg": "0",
+  "crash": "-",
+  "lands": "impact=10.2 air=1.18"
+ },
+ {
+  "scenario": "hill_launch_crest",
+  "build": "before",
+  "rise": "3.3 m",
+  "maxAir": "0.00 s",
+  "vMax": "115",
+  "vMin": "0",
+  "maxLeanDeg": "0",
+  "crash": "-",
+  "lands": ""
+ },
+ {
+  "scenario": "hill_launch_crest",
+  "build": "after",
+  "rise": "3.3 m",
+  "maxAir": "0.00 s",
+  "vMax": "116",
+  "vMin": "0",
+  "maxLeanDeg": "0",
+  "crash": "-",
+  "lands": ""
+ },
+ {
+  "scenario": "mega_flip",
+  "build": "before",
+  "rise": "0.0 m",
+  "maxAir": "2.83 s",
+  "vMax": "120",
+  "vMin": "0",
+  "maxLeanDeg": "1",
+  "crash": "-",
+  "lands": ""
+ },
+ {
+  "scenario": "mega_flip",
+  "build": "after",
+  "rise": "0.0 m",
+  "maxAir": "2.33 s",
+  "vMax": "121",
+  "vMin": "0",
+  "maxLeanDeg": "1",
+  "crash": "-",
+  "lands": "impact=11.7 air=2.33"
+ },
+ {
+  "scenario": "hard_landing",
+  "build": "before",
+  "rise": "0.0 m",
+  "maxAir": "0.83 s",
+  "vMax": "50",
+  "vMin": "0",
+  "maxLeanDeg": "0",
+  "crash": "-",
+  "lands": "impact=10.8 air=0.83"
+ },
+ {
+  "scenario": "hard_landing",
+  "build": "after",
+  "rise": "0.0 m",
+  "maxAir": "0.77 s",
+  "vMax": "50",
+  "vMin": "0",
+  "maxLeanDeg": "1",
+  "crash": "-",
+  "lands": "impact=11.8 air=0.77"
+ },
+ {
+  "scenario": "cornering",
+  "build": "before",
+  "rise": "0.0 m",
+  "maxAir": "0.00 s",
+  "vMax": "79",
+  "vMin": "0",
+  "maxLeanDeg": "44",
+  "crash": "-",
+  "lands": ""
+ },
+ {
+  "scenario": "cornering",
+  "build": "after",
+  "rise": "0.0 m",
+  "maxAir": "0.00 s",
+  "vMax": "79",
+  "vMin": "0",
+  "maxLeanDeg": "40",
+  "crash": "-",
+  "lands": ""
+ },
+ {
+  "scenario": "steep_climb",
+  "build": "before",
+  "rise": "17.2 m",
+  "maxAir": "0.00 s",
+  "vMax": "82",
+  "vMin": "0",
+  "maxLeanDeg": "5",
+  "crash": "-",
+  "lands": ""
+ },
+ {
+  "scenario": "steep_climb",
+  "build": "after",
+  "rise": "17.1 m",
+  "maxAir": "0.00 s",
+  "vMax": "63",
+  "vMin": "0",
+  "maxLeanDeg": "1",
+  "crash": "-",
+  "lands": ""
+ },
+ {
+  "scenario": "side_crash",
+  "build": "before",
+  "rise": "0.1 m",
+  "maxAir": "0.17 s",
+  "vMax": "58",
+  "vMin": "0",
+  "maxLeanDeg": "0",
+  "crash": "-",
+  "lands": "impact=1.2 air=0.17"
+ },
+ {
+  "scenario": "side_crash",
+  "build": "after",
+  "rise": "0.0 m",
+  "maxAir": "0.00 s",
+  "vMax": "58",
+  "vMin": "0",
+  "maxLeanDeg": "0",
+  "crash": "flipped@0.5s",
+  "lands": ""
+ }
+]

@@ -1,0 +1,73 @@
+RAMP RIDER - CREDITS AND LICENCE NOTICES
+========================================
+
+STATUS: NOT FINAL. Three provenance questions are open (marked OPEN below). Resolve them and check every
+notice against the full licence text before release.
+
+Original work for this project (no third-party credit needed)
+-------------------------------------------------------------
+RAMPWORKS (bikes) and SKYLINE (rider gear) are invented brand names. The following were made in this
+project's Blender pipeline (assets/scripts/):
+- the bike_1 livery and decals;
+- the rider's outfit meshes, suit texture, face painting and hair styling;
+- the rig, weights, ragdoll and spring data, the corrective shapes and the nine ride poses;
+- all LODs, bakes and exports.
+
+
+1. Rider base body - assets/reference/rider/female_base.glb (used for rider_female_01)          [OPEN]
+---------------------------------------------------------------------------------------------------
+The project brief describes this file as a Hunyuan3D generation. The file's own glTF metadata says
+otherwise:
+    title   : Female Body base for rpg 2
+    author  : Ilya.Anchouz.Danilov (https://sketchfab.com/Ilya.Anchouz.Danilov)
+    licence : SKETCHFAB Standard (https://sketchfab.com/licenses)
+    source  : https://sketchfab.com/3d-models/female-body-base-for-rpg-2-f1c262c6e5e4473cb0ec2b8e1791ac3b
+Confirm which source is correct. Then keep the matching block below and delete the other.
+
+  1a. If the Sketchfab metadata is correct - suggested credit line:
+      "Female Body base for rpg 2" by Ilya.Anchouz.Danilov (Sketchfab), used under the Sketchfab Standard
+      licence; modified.
+      Note: under that licence, the unmodified model should not be redistributed on its own. The source zip
+      contains it, so keep that zip internal.
+
+  1b. If it is a Tencent Hunyuan 3D output - see section 2 (the same notice covers the body and the helmet).
+
+
+2. Tencent Hunyuan 3D - rider base body (if 1b applies) and helmet_retro_01 source             [OPEN]
+--------------------------------------------------------------------------------------------------
+Per the project brief, helmet_retro_01 (from assets/reference/rider/helmet.glb) was generated with
+Tencent Hunyuan 3D. The file carries no provenance metadata. Fill in the model version used (for example
+2.0 or 2.1), then check the wording against the licence text:
+
+    Tencent Hunyuan 3D [VERSION] is licensed under the Tencent Hunyuan 3D [VERSION] Community License
+    Agreement, Copyright (c) 2025 Tencent. All Rights Reserved. The trademark rights of "Tencent Hunyuan"
+    are owned by Tencent or its affiliate.
+
+Licence clauses flagged in the brief:
+  - TERRITORY: the licence does not apply in the European Union, the United Kingdom or South Korea.
+    Hunyuan-derived assets may not be used or distributed there under this licence. YouTube Playables and
+    Playgama serve players worldwide, so geo-restrict the game or replace these assets.
+  - SCALE: if the product or service exceeds 1,000,000 monthly active users, a separate licence must be
+    requested from Tencent.
+  - The licence also asks for the full agreement to be distributed with the outputs, and for some products
+    to show "Powered by Tencent Hunyuan". Confirm both in the text.
+
+
+3. bike_1 source model                                                                         [OPEN]
+---------------------------------------------------------------------------------------------------
+bike_1 was converted from the downloaded model
+assets/bike/realistic-ktm-dirt-bike-v2-game-ready-low-poly/ (source/bike.glb, Sketchfab export node names).
+Its author, URL and licence were not recorded.
+LICENCE: pending. The user will supply the licence link.
+CREDIT LINE: to be added from that licence.
+Note: the model is named after a real bike brand. The project art bible forbids replicas of real bike
+models. Logos were removed and the livery is original, but the frame shape is derived.
+
+
+4. Test tool only (tools/rider_test/) - loaded at runtime, not bundled with the assets
+-------------------------------------------------------------------------------------
+three.js r170 - MIT License, Copyright (c) 2010-2024 three.js authors (https://threejs.org)
+cannon-es     - MIT License (copyright notice: see the LICENSE file in the repository)
+                (https://github.com/pmndrs/cannon-es)
+Barlow / Barlow Condensed fonts (Google Fonts) - SIL Open Font License 1.1 (The Barlow Project Authors)
+If any of these get bundled into the game build, ship their licence texts with it.

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramp Rider Sounds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful game sound board, quick to scan and click
+   IDEA: a stunt-track pit board: every sound is a numbered tag you can call out
+   PICTURE: live oscilloscope + spectrum of whatever is playing, large at the top
+   COLOUR and TYPE: sky blue field, ramp purple + bike orange accents; Russo One + Barlow
+   LAYOUT: title, scope, mixer row, then music tracks and sound groups as card grids */
+:root{color-scheme:light dark;--bg:light-dark(#e9f3ff,#0b1626);--sky:light-dark(#3d8bff,#12305a);--card:light-dark(#fff,#132238);--ink:light-dark(#0f1b2d,#e8f0fb);--mut:light-dark(#4a5a70,#9fb0c8);--ramp:#8a2be2;--bike:#ff5a1f;--line:light-dark(#d3e1f2,#243a5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One",Barlow,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bike);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--sky);color:#fff;padding:clamp(20px,3vw,40px) max(5vw,16px) 0}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top p{margin:8px 0 18px;max-width:62ch;color:#e6f0ff}
+.scope{position:relative;height:clamp(180px,30vw,300px);border-radius:16px 16px 0 0;background:#091223;overflow:hidden;box-shadow:inset 0 -6px 0 var(--ramp)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.scope .hint{position:absolute;left:18px;bottom:18px;color:#9fb0c8;font-size:14px}
+.scope .now{position:absolute;right:16px;top:14px;color:#fff;font:15px "Russo One",sans-serif;background:#ffffff1a;padding:4px 10px;border-radius:8px}
+</style>
+<header class="top">
+  <h1>Ramp Rider: sound test</h1>
+  <p>Every sound and music track for the game, generated live in code with Web Audio (no audio files). Listen, then tell me the code, like <b>S12</b> or <b>M3</b>, and what to change, or send a reference.</p>
+  <div class="scope"><canvas id="cv"></canvas><span class="now" id="now">Silent</span><span class="hint" id="hint">Tap any sound to start audio</span></div>
+</header>
+
+<style>
+.mix{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(5vw,16px);display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.mix label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.mix input[type=range]{width:120px;accent-color:var(--ramp)}
+.mix input[type=checkbox]{width:20px;height:20px;accent-color:var(--bike)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ramp);border-color:var(--ramp);color:#fff}
+@media(max-width:600px){.mix{position:static}}
+.stopall{margin-left:auto;border:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 16px;min-height:40px;font-weight:700}
+</style>
+<div class="mix">
+  <label>Music <input type="range" id="mv" min="0" max="100" value="70"></label>
+  <label>Sounds <input type="range" id="sv" min="0" max="100" value="85"></label>
+  <label><input type="checkbox" id="mute"> Simulate YouTube mute</label>
+  <div class="seg" id="vp" aria-label="Rider voice pitch"><span style="font-weight:600;font-size:15px;align-self:center;margin-right:4px">Rider voice</span></div>
+  <button class="stopall" id="stopall">Stop all</button>
+</div>
+
+<style>
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px);max-width:1340px;margin:0 auto}
+.band h2{font-size:clamp(24px,3vw,32px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.band h2 button{font:600 14px Barlow,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:36px}
+.band>p{color:var(--mut);margin:6px 0 16px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.card .play{grid-row:span 2;width:48px;height:48px;border-radius:12px;border:0;background:var(--bike);color:#fff;font-size:18px;display:grid;place-items:center}
+.card.m .play{background:var(--ramp)}
+.card .play.on{background:var(--ink);color:var(--bg)}
+.card h3{font-size:17px}.card h3 b{color:var(--ramp);margin-right:6px}
+.card p{margin:0;color:var(--mut);font-size:14px;line-height:1.4}
+.eng{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.eng .btns{display:flex;gap:10px;flex-wrap:wrap}
+.eng button{border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700;background:var(--ramp);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.eng button.hold{background:var(--bike);flex:1;min-width:150px}
+.meter{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ramp),var(--bike))}
+.eng small{color:var(--mut);font-size:14px}
+footer{padding:28px max(5vw,16px) 40px;color:var(--mut);font-size:14px;text-align:center}
+</style>
+<main id="groups"></main>
+<footer>Working title "Ramp Rider". All sounds are synthesised in the browser, about 30 KB of code in total.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let ac=null,master,muteG,musicBus,sfxBus,an,noiseBuf,rvM,rvS,dlySend,offline=false;
+let voiceMul=1;
+const vol=id=>+$('#'+id).value/100*(id==='mv'?.72:1);
+
+function init(ctx){
+  if(ac&&!ctx){if(ac.state==='suspended')ac.resume();return;}
+  offline=!!ctx;
+  ac=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  master=ac.createGain();master.gain.value=0.9;
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.2;
+  muteG=ac.createGain();muteG.gain.value=(!offline&&$('#mute').checked)?0:1;
+  an=ac.createAnalyser();an.fftSize=2048;
+  master.connect(comp);comp.connect(muteG);muteG.connect(an);an.connect(ac.destination);
+  musicBus=ac.createGain();musicBus.gain.value=offline?0.5:vol('mv');musicBus.connect(master);
+  sfxBus=ac.createGain();sfxBus.gain.value=offline?0.85:vol('sv');sfxBus.connect(master);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+  const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const len=Math.floor(ac.sampleRate*1.8),ir=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+  const cm=ac.createConvolver();cm.buffer=ir;rvM=G(1);rvM.connect(cm);cm.connect(musicBus);
+  const cs=ac.createConvolver();cs.buffer=ir;rvS=G(1);rvS.connect(cs);cs.connect(sfxBus);
+  const dl=ac.createDelay(1);dl.delayTime.value=0.32;const fb=G(0.33),df=F('lowpass',2600,0.7);
+  dlySend=G(1);dlySend.connect(dl);dl.connect(df);df.connect(fb);fb.connect(dl);df.connect(musicBus);
+  if(!offline)$('#hint').textContent='Audio on';
+}
+
+/* ---------- building blocks ---------- */
+function G(v=0,dest){const g=ac.createGain();g.gain.value=v;if(dest)g.connect(dest);return g;}
+function O(type,f,dest){const o=ac.createOscillator();o.type=type;o.frequency.value=f;if(dest)o.connect(dest);return o;}
+function F(type,f,q=1,dest){const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;if(dest)b.connect(dest);return b;}
+function N(dest){const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;if(dest)s.connect(dest);return s;}
+function shaper(k,dest){const w=ac.createWaveShaper(),n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k);}w.curve=c;if(dest)w.connect(dest);return w;}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function send(node,amt,dest){const g=G(amt,dest===musicBus?rvM:rvS);node.connect(g);}
+function env(p,t,a,v,d){p.setValueAtTime(0.0001,t);p.linearRampToValueAtTime(v,t+a);p.exponentialRampToValueAtTime(0.0001,t+a+d);}
+function tone(t,type,f0,f1,dur,v,o={}){
+  const x=O(type,f0),g=G(0,o.dest||sfxBus);x.connect(g);
+  x.frequency.setValueAtTime(f0,t);if(f1!==f0)x.frequency.exponentialRampToValueAtTime(f1,t+dur*(o.bend||0.5));
+  env(g.gain,t,o.a||0.004,v,dur);if(o.rev)send(g,o.rev,o.dest);
+  x.start(t);x.stop(t+(o.a||0.004)+dur+0.05);return x;
+}
+function nHit(t,o){
+  const s=N(),f=F(o.type||'bandpass',o.f,o.q||1),g=G(0,o.dest||sfxBus);s.connect(f);f.connect(g);
+  f.frequency.setValueAtTime(o.f,t);if(o.f1)f.frequency.exponentialRampToValueAtTime(o.f1,t+(o.a||0.002)+o.dur);
+  env(g.gain,t,o.a||0.002,o.vol,o.dur);if(o.rev)send(g,o.rev,o.dest);
+  s.start(t,Math.random()*1.5);s.stop(t+(o.a||0.002)+o.dur+0.05);return f;
+}
+const thump=(t,f0,f1,dur,v,dest)=>tone(t,'sine',f0,f1,dur,v,{dest});
+function clank(t,v,base){
+  [1,2.76,5.4,8.93,13.3].forEach((r,i)=>tone(t,'sine',base*r,base*r*0.99,[.6,.4,.25,.15,.1][i]*rnd(1,1.3),v*[1,.7,.5,.35,.25][i],{rev:.25}));
+  nHit(t,{type:'highpass',f:2500,dur:.03,vol:v*1.2});
+}
+function bell(t,m,v,dur=0.8,dest){
+  const f=mf(m);tone(t,'sine',f,f,dur,v,{rev:.4,dest});tone(t,'sine',f*2.01,f*2.01,dur*.5,v*.3,{dest});tone(t,'triangle',f,f,dur*.3,v*.35,{dest});
+}
+function whoosh(t,f0,f1,dur,v){nHit(t,{type:'bandpass',f:f0,f1,q:1.2,dur,vol:v,a:dur*0.45});}
+
+/* ---------- formant voice for the ragdoll rider ---------- */
+const VW={u:[300,870,2240],o:[450,800,2830],a:[730,1090,2440],e:[530,1840,2480],i:[270,2290,3010],uh:[640,1190,2390]};
+function voice(t,p0,segs,o={}){
+  const pm=voiceMul,fm=Math.pow(pm,0.4),v=o.vol||1;
+  const src=O('sawtooth',p0*pm),vg=G(1);src.connect(vg);
+  const nz=N(),ng=G(o.breath||0.15);nz.connect(ng);
+  const out=G(0,sfxBus);send(out,o.rev||0.12);
+  const lv=O('sine',5.5),lg=G(p0*pm*(o.vib||0.02));lv.connect(lg);lg.connect(src.frequency);
+  const fs=[0,1,2].map(k=>{const f=F('bandpass',VW[segs[0].v][k]*fm,[5,8,11][k]);const g=G([2.2,1.3,.7][k],out);f.connect(g);vg.connect(f);ng.connect(f);return f;});
+  src.frequency.setValueAtTime(p0*pm,t);out.gain.setValueAtTime(0.0001,t);
+  let tt=t;
+  for(const s of segs){
+    src.frequency.linearRampToValueAtTime(s.p*pm,tt+s.d);
+    fs.forEach((f,k)=>f.frequency.setTargetAtTime(VW[s.v][k]*fm,tt,0.025));
+    out.gain.linearRampToValueAtTime(Math.max(0.0002,s.a*v),tt+Math.min(0.035,s.d));
+    tt+=s.d;
+  }
+  out.gain.setValueAtTime(Math.max(0.0002,segs[segs.length-1].a*v),tt);
+  out.gain.exponentialRampToValueAtTime(0.0001,tt+0.09);
+  [src,nz,lv].forEach(x=>{x.start(t);x.stop(tt+0.12);});
+  return tt;
+}
+
+/* ---------- sound effects ---------- */
+function shift(t){nHit(t,{type:'highpass',f:2200,dur:.03,vol:.8});tone(t,'square',110,60,.07,.3);}
+const SFX={
+bike:[
+ ['S02','Gear shift','Click and pop between gears.',t=>shift(t)],
+ ['S03','Tyre skid','Rubber squeal for sharp braking or a sideways landing.',t=>{
+   const s=N(),f1=F('bandpass',2300,7),f2=F('bandpass',1250,5),g=G(0,sfxBus);s.connect(f1);f1.connect(f2);f2.connect(g);
+   const l=O('sine',9),lg=G(280);l.connect(lg);lg.connect(f1.frequency);
+   const sq=O('triangle',1550),sv=O('sine',7),svg=G(40),sg=G(0.05,g);sv.connect(svg);svg.connect(sq.frequency);sq.connect(sg);
+   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(4,t+.05);g.gain.setValueAtTime(4,t+.6);g.gain.exponentialRampToValueAtTime(0.0001,t+.95);
+   [s,l,sq,sv].forEach(x=>{x.start(t);x.stop(t+1);});}],
+ ['S04','Soft landing','Clean landing on the wheels.',t=>{thump(t,150,55,.22,1.4);nHit(t,{type:'lowpass',f:500,dur:.12,vol:.8});nHit(t+.03,{type:'bandpass',f:180,q:3,dur:.15,vol:.6});}],
+ ['S05','Hard landing','Heavy drop that bottoms out the suspension.',t=>{thump(t,110,34,.45,1.2);nHit(t,{type:'lowpass',f:1500,f1:300,dur:.35,vol:.8});clank(t+.01,.08,520);
+   const c=O('sawtooth',260),cf=F('bandpass',900,4),cg=G(0,sfxBus);c.connect(cf);cf.connect(cg);c.frequency.setValueAtTime(260,t+.05);c.frequency.linearRampToValueAtTime(190,t+.3);env(cg.gain,t+.05,.02,.12,.25);c.start(t+.05);c.stop(t+.4);}],
+ ['S06','Air wind','Wind that builds while you fly off a mega ramp.',t=>{
+   const s=N(),f=F('bandpass',380,0.9),g=G(0,sfxBus);s.connect(f);f.connect(g);
+   f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(1700,t+2.2);
+   const s2=N(),f2=F('bandpass',2400,9),g2=G(0,sfxBus);s2.connect(f2);f2.connect(g2);f2.frequency.setValueAtTime(1800,t);f2.frequency.exponentialRampToValueAtTime(3800,t+2.2);
+   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(1.1,t+1.6);g.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
+   g2.gain.setValueAtTime(0.0001,t);g2.gain.linearRampToValueAtTime(0.25,t+1.6);g2.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
+   [s,s2].forEach(x=>{x.start(t,rnd(0,1));x.stop(t+2.7);});}],
+ ['S07','Boost','Nitro or speed pad kick.',t=>{
+   nHit(t,{type:'highpass',f:700,f1:4500,dur:.9,vol:.7,a:.08});
+   const o=O('sawtooth',110),f=F('lowpass',400,4),g=G(0,sfxBus);const w=shaper(4,g);o.connect(f);f.connect(w);
+   o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(520,t+.7);f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(3500,t+.6);
+   env(g.gain,t,.05,.35,.9);o.start(t);o.stop(t+1);thump(t,90,40,.3,.8);}],
+ ['S08','Near miss','Quick whoosh past an obstacle.',t=>{whoosh(t,500,3500,.35,1.1);tone(t,'triangle',900,500,.3,.08);}],
+],
+crash:[
+ ['S10','Big crash','Bike and rider hit the track hard; parts rattle away.',t=>{
+   thump(t,100,28,.6,1.4);nHit(t,{type:'lowpass',f:2200,f1:250,dur:.7,vol:1.1});clank(t,.45,420);clank(t+.05,.3,710);
+   for(let i=0;i<7;i++){const tt=t+.15+Math.random()*1.1;Math.random()<.55?clank(tt,rnd(.06,.16),rnd(600,1500)):thump(tt,rnd(120,200),60,.15,rnd(.3,.6));}}],
+ ['S11','Ragdoll bumps','Body tumbling and bouncing along the track.',t=>{
+   [0,.28,.5,.66,.78,.86].forEach((d,i)=>{const v=1-i*.14;thump(t+d,rnd(130,180),55,.17,.9*v);nHit(t+d,{type:'lowpass',f:700,dur:.08,vol:.45*v});});}],
+ ['S12','Metal scrape','Bike sliding on its side.',t=>{
+   const s=N(),f=F('bandpass',3200,12),f2=F('bandpass',5200,10),g=G(0,sfxBus);s.connect(f);s.connect(f2);f.connect(g);f2.connect(g);
+   const l=O('square',23),lg=G(700);l.connect(lg);lg.connect(f.frequency);
+   const o=O('sawtooth',2300),og=G(0.03,g),l2=O('sine',13),l2g=G(150);l2.connect(l2g);l2g.connect(o.frequency);o.connect(og);
+   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(1.6,t+.04);g.gain.setValueAtTime(1.4,t+.9);g.gain.exponentialRampToValueAtTime(0.0001,t+1.35);
+   [s,l,o,l2].forEach(x=>{x.start(t);x.stop(t+1.4);});}],
+ ['S13','Helmet bonk','Cartoon head hit with a spring wobble.',t=>{
+   nHit(t,{type:'bandpass',f:1800,q:12,dur:.08,vol:2});tone(t,'triangle',700,350,.15,.5);
+   const o=O('sine',230),l=O('sine',17),lg=G(55),g=G(0,sfxBus);l.connect(lg);lg.connect(o.frequency);o.connect(g);
+   o.frequency.setValueAtTime(230,t+.07);o.frequency.linearRampToValueAtTime(160,t+.7);lg.gain.setValueAtTime(55,t+.07);lg.gain.linearRampToValueAtTime(8,t+.7);
+   env(g.gain,t+.07,.01,.45,.65);[o,l].forEach(x=>{x.start(t+.07);x.stop(t+.8);});}],
+ ['S14','Fell off the track','Slide whistle down for falling into the void.',t=>{
+   const o=O('sine',1500),l=O('sine',6),lg=G(30),g=G(0,sfxBus);l.connect(lg);lg.connect(o.frequency);o.connect(g);
+   o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(260,t+1);env(g.gain,t,.03,.7,1.05);send(g,.2);
+   [o,l].forEach(x=>{x.start(t);x.stop(t+1.15);});}],
+ ['S15','Respawn','Whoosh back to the last checkpoint.',t=>{whoosh(t,300,3200,.4,.9);tone(t+.38,'sine',660,1320,.15,.35,{bend:.3});tone(t+.48,'triangle',1320,1320,.2,.2,{rev:.3});}],
+],
+voice:[
+ ['S20','"Oof"','Short grunt on a small hit.',t=>{const e=voice(t,190,[{v:'u',p:150,d:.08,a:1},{v:'u',p:105,d:.16,a:.7}]);nHit(e-.02,{type:'highpass',f:3000,dur:.09,vol:.25});}],
+ ['S21','"Ugh"','Low grunt when landing on the ground.',t=>voice(t,150,[{v:'uh',p:130,d:.07,a:1},{v:'uh',p:92,d:.13,a:.6}],{vol:1.4})],
+ ['S22','"Ow!"','Ragdoll hits something hard.',t=>voice(t,230,[{v:'a',p:290,d:.1,a:1},{v:'o',p:220,d:.12,a:.9},{v:'u',p:165,d:.14,a:.4}])],
+ ['S23','"Whoa!"','Losing balance mid-air.',t=>voice(t,160,[{v:'u',p:200,d:.1,a:.8},{v:'o',p:255,d:.2,a:1},{v:'a',p:195,d:.35,a:.7}])],
+ ['S24','"Aaaah!"','Falling off the track.',t=>voice(t,380,[{v:'a',p:470,d:.15,a:1},{v:'a',p:430,d:.9,a:.9},{v:'a',p:290,d:.55,a:.25}],{vib:.05,rev:.25})],
+ ['S25','"Yahoo!"','Celebration after a big stunt.',t=>{voice(t,200,[{v:'i',p:235,d:.06,a:.8},{v:'a',p:285,d:.16,a:1},{v:'a',p:250,d:.05,a:.08},{v:'u',p:335,d:.08,a:1},{v:'u',p:300,d:.3,a:.8}],{breath:.25});nHit(t+.27,{type:'bandpass',f:1500,q:1,dur:.05,vol:.3});}],
+],
+stunt:[
+ ['S30','Flip landed','Whoosh plus a bell when a flip lands cleanly.',t=>{whoosh(t,300,2600,.25,.7);bell(t+.22,88,.3);bell(t+.32,95,.25);}],
+ ['S31','Combo up','Rising notes as the stunt combo grows (x1 to x5).',t=>{[72,76,79,84,88].forEach((m,i)=>tone(t+i*.11,'square',mf(m),mf(m),.12,.09+i*.04,{rev:.15}));bell(t+.55,96,.18);}],
+ ['S32','Coin','Pickup on the track.',t=>{tone(t,'triangle',mf(84),mf(84),.1,.35);tone(t+.07,'triangle',mf(91),mf(91),.25,.35,{rev:.2});tone(t+.07,'square',mf(91),mf(91),.12,.06);nHit(t+.07,{type:'highpass',f:8000,dur:.1,vol:.15});}],
+ ['S33','Checkpoint','Driving through a checkpoint gate.',t=>[79,83,86,91].forEach((m,i)=>bell(t+i*.07,m,.25,.9))],
+ ['S34','Finish','Fanfare and crowd cheer at the finish line.',t=>{
+   [[0,67,.11],[.13,72,.11],[.26,76,.11]].forEach(([d,m,l])=>brass(t+d,[m],l,.2));brass(t+.39,[72,76,79,84],1,.13);
+   const s=N(),f=F('bandpass',1100,.6),g=G(0,sfxBus),am=O('sine',7),ag=G(.3);s.connect(f);f.connect(g);am.connect(ag);ag.connect(g.gain);
+   g.gain.setValueAtTime(0.0001,t+.3);g.gain.linearRampToValueAtTime(.5,t+.9);g.gain.setValueAtTime(.5,t+1.6);g.gain.exponentialRampToValueAtTime(0.0001,t+2.5);
+   [s,am].forEach(x=>{x.start(t+.3);x.stop(t+2.6);});}],
+ ['S35','Bronze medal','One chime.',t=>{bell(t,76,.55,1.2);}],
+ ['S36','Silver medal','Two chimes.',t=>{bell(t,76,.3,1);bell(t+.16,83,.3,1.2);}],
+ ['S37','Gold medal','Three chimes plus sparkle.',t=>{bell(t,76,.3,1);bell(t+.16,83,.3,1);bell(t+.32,88,.35,1.4);for(let i=0;i<8;i++)tone(t+.4+i*.05,'sine',mf(96+(i%3)*3),mf(96+(i%3)*3),.15,.06,{rev:.4});}],
+ ['S38','Countdown','3, 2, 1, GO!',t=>{[0,.8,1.6].forEach(d=>tone(t+d,'square',440,440,.15,.12));tone(t+2.4,'square',880,880,.5,.14);brass(t+2.4,[69,73,76],.5,.1);}],
+],
+ui:[
+ ['S40','Button click','Tap on a menu button.',t=>{tone(t,'sine',1400,900,.04,.7);nHit(t,{type:'highpass',f:4000,dur:.02,vol:.35});}],
+ ['S41','Back','Going back in a menu.',t=>tone(t,'sine',700,450,.07,.75)],
+ ['S42','Unlock','New bike, outfit or level unlocked.',t=>{[72,76,79,84,88,91].forEach((m,i)=>tone(t+i*.05,'triangle',mf(m),mf(m),.3,.18,{rev:.3}));nHit(t,{type:'highpass',f:5000,f1:10000,dur:.7,vol:.12,a:.2});}],
+ ['S43','Achievement','Achievement popup.',t=>{bell(t,84,.3,.8);bell(t+.12,91,.3,1);[72,76,79].forEach(m=>{const g=tone(t+.1,'sawtooth',mf(m),mf(m),.9,.04,{a:.15,rev:.4});});}],
+ ['S44','Purchase','Spending coins in the garage.',t=>{tone(t,'square',mf(79),mf(79),.06,.12);tone(t+.06,'square',mf(84),mf(84),.06,.12);nHit(t+.1,{type:'bandpass',f:6000,q:2,dur:.25,vol:.4});bell(t+.12,96,.2,.5);}],
+ ['S45','Error','Not enough coins / locked.',t=>{tone(t,'square',220,200,.12,.25);tone(t+.14,'square',185,170,.18,.25);}],
+],
+};
+function brass(t,ms,d,v){
+  ms.forEach(m=>{const f=mf(m),g=G(0,sfxBus),lp=F('lowpass',400,1.5,g);send(g,.3);
+    const a=O('sawtooth',f,lp),b=O('sawtooth',f,lp);b.detune.value=9;
+    lp.frequency.setValueAtTime(400,t);lp.frequency.linearRampToValueAtTime(3200,t+.04);lp.frequency.exponentialRampToValueAtTime(1300,t+.25);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d);g.gain.exponentialRampToValueAtTime(0.0001,t+d+.25);
+    [a,b].forEach(x=>{x.start(t);x.stop(t+d+.3);});});
+}
+
+/* ---------- engine (continuous) ---------- */
+const E={on:false,rpm:0,gear:1,hold:false,n:null};
+function engStart(){
+  const t=ac.currentTime,out=G(0,sfxBus),lp=F('lowpass',500,2,out),ws=shaper(3,lp),amp=G(0.6,ws),mix=G(0.35,amp);
+  const o1=O('sawtooth',40,mix),o2=O('square',20,mix),o3=O('sawtooth',40,mix);o3.detune.value=14;
+  const lfo=O('sine',20),lg=G(0.4);lfo.connect(lg);lg.connect(amp.gain);
+  const nz=N(),nf=F('bandpass',1200,1),ng=G(0.05,amp);nz.connect(nf);nf.connect(ng);
+  [o1,o2,o3,lfo,nz].forEach(x=>x.start(t));
+  out.gain.setValueAtTime(0.0001,t);out.gain.linearRampToValueAtTime(0.5,t+.25);
+  E.n={out,lp,o1,o2,o3,lfo,nz,nf};E.on=true;E.rpm=.35;E.gear=1;$('#engon').textContent='Engine off';
+}
+function engStop(){
+  if(!E.on)return;const t=ac.currentTime,n=E.n;
+  n.out.gain.cancelScheduledValues(t);n.out.gain.setValueAtTime(Math.max(n.out.gain.value,0.0001),t);n.out.gain.exponentialRampToValueAtTime(0.0001,t+.4);
+  [n.o1,n.o2,n.o3,n.lfo,n.nz].forEach(x=>x.stop(t+.45));E.on=false;E.n=null;E.hold=false;$('#engon').textContent='Engine on';
+}
+function engUpdate(dt){
+  if(!E.on)return;
+  if(E.hold){E.rpm+=dt*1.1/(1+(E.gear-1)*.45);if(E.rpm>.95){if(E.gear<5){E.gear++;E.rpm=.58;shift(ac.currentTime);}else E.rpm=.9;}}
+  else{E.rpm+=(.12-E.rpm)*Math.min(1,dt*1.6);if(E.rpm<.3)E.gear=1;}
+  const f=26+E.rpm*140,t=ac.currentTime,n=E.n;
+  n.o1.frequency.setTargetAtTime(f,t,.03);n.o2.frequency.setTargetAtTime(f/2,t,.03);n.o3.frequency.setTargetAtTime(f,t,.03);n.lfo.frequency.setTargetAtTime(f/2,t,.03);
+  n.lp.frequency.setTargetAtTime(300+E.rpm*(E.hold?3200:1400),t,.05);n.nf.frequency.setTargetAtTime(800+E.rpm*3000,t,.05);
+  n.out.gain.setTargetAtTime(.3+E.rpm*.3+(E.hold?.1:0),t,.05);
+}
+
+/* ---------- music ---------- */
+const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function chord(n){let r=NN[n[0]],i=1;if(n[1]==='b'){r--;i++}else if(n[1]==='#'){r++;i++}
+  const q=n.slice(i),iv=q==='m'?[0,3,7]:q==='m7'?[0,3,7,10]:q==='maj7'?[0,4,7,11]:q==='7'?[0,4,7,10]:[0,4,7];return{r:(r+12)%12,iv};}
+function nm(s){let r=NN[s[0]],i=1;if(s[1]==='#'){r++;i++}else if(s[1]==='b'){r--;i++}return(+s.slice(i)+1)*12+r;}
+function parseMel(bars){return bars.map(b=>{const tk=b.trim().split(/\s+/),ev=[];tk.forEach((x,i)=>{if(x==='-'||x==='.')return;let l=1;while(tk[i+l]==='-')l++;ev[i*2]={m:nm(x),len:l*2};});return ev;});}
+function holdLen(p,st){let l=1;while(p[st+l]==='-')l++;return l;}
+
+function synth(t,m,d,o){
+  const f=mf(m),out=G(0,o.dest||musicBus),lp=F('lowpass',o.cut||2000,o.q||1);
+  if(o.drive)lp.connect(shaper(o.drive,out));else lp.connect(out);
+  if(o.rev)send(out,o.rev,musicBus);if(o.dly){const s=G(o.dly,dlySend);out.connect(s);}
+  const ws=o.waves||['sawtooth'],oscs=ws.map((w,i)=>{const x=O(w,f,lp);x.detune.value=(o.det||[])[i]||0;return x;});
+  if(o.sub){const x=O('square',f/2),g=G(o.sub,lp);x.connect(g);oscs.push(x);}
+  if(o.vib){const l=O('sine',5.5),lg=G(f*o.vib);l.connect(lg);oscs.forEach(x=>lg.connect(x.frequency));oscs.push(l);}
+  if(o.cutEnv){lp.frequency.setValueAtTime(o.cut,t);lp.frequency.linearRampToValueAtTime(o.cutEnv,t+.01);lp.frequency.exponentialRampToValueAtTime(o.cut,t+.01+(o.cd||.2));}
+  const a=o.a||.005,v=o.vol||.3;let end;
+  out.gain.setValueAtTime(0.0001,t);out.gain.linearRampToValueAtTime(v,t+a);
+  if(o.dec){end=t+a+o.dec;out.gain.exponentialRampToValueAtTime(0.0001,end);}
+  else{const h=t+Math.max(d,a+.01);out.gain.setValueAtTime(v,h);end=h+(o.r||.08);out.gain.exponentialRampToValueAtTime(0.0001,end);}
+  oscs.forEach(x=>{x.start(t);x.stop(end+.05);});
+}
+const BASS={saw:{waves:['sawtooth','sawtooth'],det:[0,8],cut:180,cutEnv:1400,cd:.18,q:4,vol:.3,sub:.5},
+  tri:{waves:['triangle'],cut:5000,vol:.5,r:.02},sine:{waves:['sine','triangle'],det:[0,3],cut:900,vol:.5,r:.1},
+  rock:{waves:['sawtooth'],cut:300,cutEnv:1000,cd:.15,drive:2,vol:.3,sub:.4}};
+const LEAD={square:{waves:['square','square'],det:[0,10],cut:2600,vol:.13,vib:.006,dly:.3,rev:.15,a:.01,r:.1},
+  gtrlead:{waves:['sawtooth','sawtooth'],det:[0,12],cut:3200,drive:6,vol:.11,vib:.012,dly:.25,rev:.2,a:.01,r:.12},
+  pulse:{waves:['square'],cut:7000,vol:.11,vib:.004,r:.03},
+  bell:{waves:['sine','triangle'],det:[0,1200],dec:1.4,vol:.22,rev:.4,dly:.3},
+  saw:{waves:['sawtooth','sawtooth','square'],det:[-10,10,0],cut:2300,vol:.1,vib:.008,dly:.4,rev:.3,a:.02,r:.25}};
+const ARP={pluck:{waves:['square'],cut:1800,cutEnv:4500,cd:.1,dec:.18,vol:.07,dly:.35,rev:.1},
+  chip:{waves:['square'],cut:7000,dec:.09,vol:.05},
+  synth:{waves:['sawtooth'],cut:1100,cutEnv:3600,cd:.15,dec:.16,vol:.07,dly:.3}};
+const PAD={pad:{waves:['sawtooth','sawtooth'],det:[-12,12],cut:1100,a:.4,r:.6,vol:.045,rev:.5},
+  keys:{waves:['sine','triangle'],det:[0,2],cut:2500,dec:2.6,vol:.11,rev:.35}};
+
+const TRACKS=[
+ {id:'M1',name:'Sky Ramps',use:'Main race theme. Electro-rock, 140 BPM, A minor.',bpm:140,chords:['Am','F','C','G'],
+  k:'x...x...x...x...',s:'....x.......x...',h:'g.g.g.g.g.g.g.g.',o:'..x...x...x...x.',bass:'r.r.o.r.r.r.o.r.',bk:'saw',arp:'0120312013203120',ak:'pluck',pad:'pad',lk:'square',
+  mel:['A4 - C5 - E5 - D5 C5','A4 - - - F4 G4 A4 .','G4 - E4 - G4 - C5 -','B4 - - - D5 - B4 G4','A4 - C5 - E5 - A5 -','G5 F5 E5 - C5 - A4 -','G4 - C5 - E5 - G5 -','F5 - E5 D5 B4 - - .']},
+ {id:'M2',name:'Canyon Run',use:'Rock track for desert levels. 152 BPM, E minor, distorted guitars.',bpm:152,chords:['Em','C','G','D'],
+  k:'x.......x.x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',bass:'r.r.r.r.r.r.r.r.',bk:'rock',gtr:'x-m-x-mmx-m-x-mm',lk:'gtrlead',
+  mel:['E5 - G5 - A5 - B5 -','C6 - B5 - G5 - E5 -','D5 - - - G5 - B5 -','A5 - - - F#5 - D5 -','E5 - G5 A5 B5 - E6 -','D6 C6 B5 - G5 - E5 -','D5 - G5 - B5 - D6 -','A5 - F#5 - A5 - - .']},
+ {id:'M3',name:'Candy Clouds',use:'Happy chiptune for the candy world. 128 BPM, C major.',bpm:128,chords:['C','G','Am','F'],
+  k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',bass:'r...r.r.o...r.r.',bk:'tri',arp:'0123012301230123',ak:'chip',lk:'pulse',chip:true,
+  mel:['E5 G5 C6 G5 E5 - C5 -','D5 - G5 - B5 - D6 -','C6 - B5 A5 - - E5 -','F5 - A5 - C6 - A5 -','G5 - E5 - C5 - E5 G5','B5 - - - D6 - B5 -','A5 - C6 - B5 - A5 -','G5 - - - . . . .']},
+ {id:'M4',name:'Garage Chill',use:'Menu and garage music. Lo-fi, 84 BPM with swing.',bpm:84,swing:.22,chords:['Fmaj7','Em7','Dm7','Cmaj7'],
+  k:'x.....x...x.....',s:'....x.......x...',sv:.6,h:'x.g.x.g.x.g.x.g.',hv:.6,bass:'r.....r.f...r...',bk:'sine',pad:'keys',lk:'bell',
+  mel:['A5 - - - G5 - E5 -','. . G5 - - - D5 -','F5 - - - E5 - C5 -','E5 - - - - - . .','A5 - C6 - B5 - G5 -','E5 - - - . . G5 -','F5 - E5 - D5 - C5 -','C5 - - - - - . .']},
+ {id:'M5',name:'Night Drift',use:'Synthwave for night levels. 108 BPM, D minor.',bpm:108,chords:['Dm','Bb','F','C'],
+  k:'x...x...x...x...',s:'....x.......x...',sr:.5,h:'..x...x...x...x.',bass:'rrrrrrrrrrrrrrrr',bk:'saw',arp:'0121012101210121',ak:'synth',pad:'pad',lk:'saw',
+  mel:['D5 - - - F5 - A5 -','G5 - - - F5 - D5 -','C5 - - - F5 - A5 -','G5 - - - E5 - C5 -','D5 - F5 - A5 - D6 -','C6 - - - A5 - F5 -','A5 - - - C6 - A5 -','G5 - - - - - . .']},
+];
+TRACKS.forEach(tr=>tr.ev=parseMel(tr.mel));
+
+function kick(t,v){thump(t,160,42,.38,1.1*v,musicBus);nHit(t,{type:'highpass',f:3000,dur:.015,vol:.25*v,dest:musicBus});}
+function snare(t,v,tr){nHit(t,{type:'highpass',f:1400,dur:tr.chip?.08:.18,vol:.5*v,dest:musicBus,rev:tr.sr||.15});tone(t,'triangle',210,160,.08,.3*v,{dest:musicBus});}
+function hat(t,v,open){nHit(t,{type:'highpass',f:7500,dur:open?.2:.04,vol:.2*v,dest:musicBus});}
+function gtr(t,r,d,mute){
+  const base=40+((r-4+12)%12),out=G(0,musicBus),lp=F('lowpass',mute?750:2700,1),ws=shaper(10,out);lp.connect(ws);send(out,.12,musicBus);
+  const os=[];[0,7,12].forEach(iv=>[-6,6].forEach(dt=>{const x=O('sawtooth',mf(base+iv),lp);x.detune.value=dt;os.push(x);}));
+  const v=.09,end=mute?t+.13:t+d;out.gain.setValueAtTime(0.0001,t);out.gain.linearRampToValueAtTime(v,t+.005);
+  if(mute)out.gain.exponentialRampToValueAtTime(0.0001,end);else{out.gain.setValueAtTime(v*.8,end);out.gain.exponentialRampToValueAtTime(0.0001,end+.08);}
+  os.forEach(x=>{x.start(t);x.stop(end+.12);});
+}
+function playStep(tr,s,t,sd){
+  const st=s%16,bar=Math.floor(s/16)%16;if(st%2===1&&tr.swing)t+=sd*tr.swing;
+  const ch=chord(tr.chords[bar%tr.chords.length]),fill=bar%4===3&&st>=12;
+  const c=(p,i)=>p&&p[i];
+  if(c(tr.k,st)==='x')kick(t,1);else if(c(tr.k,st)==='g')kick(t,.5);
+  if(fill&&!tr.chip&&bar>=4)snare(t,.45+.15*(st-12),tr);else if(c(tr.s,st)==='x')snare(t,tr.sv||1,tr);
+  const hv=tr.hv||1;if(c(tr.h,st)==='x')hat(t,hv,false);else if(c(tr.h,st)==='g')hat(t,.45*hv,false);
+  if(c(tr.o,st)==='x')hat(t,.8,true);
+  const bc=c(tr.bass,st);
+  if(bc&&bc!=='.'&&bc!=='-'){const m=36+ch.r+(bc==='o'?12:bc==='f'?7:0);synth(t,m,holdLen(tr.bass,st)*sd*.9,BASS[tr.bk]);}
+  if(tr.gtr){const g=tr.gtr[st];if(g==='x')gtr(t,ch.r,holdLen(tr.gtr,st)*sd,false);else if(g==='m')gtr(t,ch.r,sd,true);}
+  if(tr.pad&&st===0){const b=48+ch.r;ch.iv.forEach(iv=>synth(t,b+iv,16*sd*.95,PAD[tr.pad]));}
+  if(tr.arp&&bar>=4){const tones=ch.iv.length>3?ch.iv:ch.iv.concat(12),b=60+ch.r-(ch.r>4?12:0);synth(t,b+tones[+tr.arp[st]%tones.length],sd,ARP[tr.ak]);}
+  if(bar>=8){const e=tr.ev[(bar-8)%8][st];if(e)synth(t,e.m,e.len*sd*.92,LEAD[tr.lk]);}
+}
+let seq=null;
+function startTrack(i){
+  init();stopTrack();const tr=TRACKS[i];
+  seq={tr,i,step:0,next:ac.currentTime+.08};seq.timer=setInterval(tick,25);tick();
+  const b=document.querySelector(`[data-m="${i}"]`);b.classList.add('on');b.textContent='■';b.setAttribute('aria-label','Stop '+tr.name);
+}
+function stopTrack(){
+  if(!seq)return;clearInterval(seq.timer);
+  const b=document.querySelector(`[data-m="${seq.i}"]`);b.classList.remove('on');b.textContent='▶';b.setAttribute('aria-label','Play '+seq.tr.name);
+  const t=ac.currentTime;musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.linearRampToValueAtTime(0,t+.08);musicBus.gain.setValueAtTime(vol('mv'),t+.4);
+  seq=null;
+}
+function tick(){if(!seq)return;const sd=60/seq.tr.bpm/4;while(seq.next<ac.currentTime+.15){playStep(seq.tr,seq.step,seq.next,sd);seq.next+=sd;seq.step++;}}
+
+/* ---------- UI ---------- */
+const GROUPS=[
+ ['bike','Bike','Engine, tyres, landings and speed.'],
+ ['crash','Crashes and ragdoll','What plays when the rider goes flying.'],
+ ['voice','Rider voice','Synthesised grunts and yells. Change the pitch with "Rider voice" in the bar above.'],
+ ['stunt','Stunts, pickups and results',''],
+ ['ui','Menus','']];
+const card=(id,name,desc,attr,cls='')=>`<div class="card ${cls}"><button class="play" ${attr} aria-label="Play ${name.replace(/"/g,'')}">▶</button><h3><b>${id}</b>${name}</h3><p>${desc}</p></div>`;
+let html=`<section class="band"><h2>Music</h2><p>Each track loops through 16 bars: drums and bass first, then arpeggios join, then the melody. Tap again to stop.</p><div class="grid">${TRACKS.map((t,i)=>card(t.id,t.name,t.use,`data-m="${i}"`,'m')).join('')}</div></section>`;
+GROUPS.forEach(([k,title,desc])=>{
+  html+=`<section class="band"><h2>${title} <button data-all="${k}">Play all</button></h2>${desc?`<p>${desc}</p>`:''}<div class="grid">`;
+  if(k==='bike')html+=`<div class="eng"><div><h3><b style="color:var(--ramp)">S01</b> Engine</h3><small>Start it, then hold Rev. It shifts up through 5 gears and hits the rev limiter.</small></div><div class="btns"><button id="engon">Engine on</button><button class="hold" id="rev">Hold to rev</button></div><div><div class="meter"><i id="rpm"></i></div><small id="gear">Gear –</small></div></div>`;
+  html+=SFX[k].map(([id,n,d],j)=>card(id,n,d,`data-s="${k}:${j}"`)).join('')+`</div></section>`;
+});
+$('#groups').innerHTML=html;
+const vbtns=[['Deep',.72],['Normal',1],['High',1.45],['Tiny',2.1]];
+$('#vp').insertAdjacentHTML('beforeend',vbtns.map(([n,v])=>`<button data-v="${v}" aria-pressed="${v===1}">${n}</button>`).join(''));
+let nowName='Silent',nowUntil=0;
+function fire(k,j){init();const s=SFX[k][j];s[3](ac.currentTime+.02);nowName=s[0]+' '+s[1];nowUntil=performance.now()+1800;}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){const[k,j]=b.dataset.s.split(':');fire(k,+j);}
+  else if(b.dataset.m){const i=+b.dataset.m;if(seq&&seq.i===i)stopTrack();else startTrack(i);}
+  else if(b.dataset.all){init();const k=b.dataset.all;SFX[k].forEach((s,j)=>setTimeout(()=>fire(k,j),j*1700));}
+  else if(b.dataset.v){voiceMul=+b.dataset.v;document.querySelectorAll('#vp button').forEach(x=>x.setAttribute('aria-pressed',x===b));init();fire('voice',2);}
+  else if(b.id==='engon'){init();E.on?engStop():engStart();}
+  else if(b.id==='stopall'){if(ac){stopTrack();engStop();}}
+});
+const rev=$('#rev');
+rev.addEventListener('pointerdown',e=>{e.preventDefault();init();if(!E.on)engStart();E.hold=true;rev.setPointerCapture(e.pointerId);});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>rev.addEventListener(ev,()=>{E.hold=false;}));
+$('#mv').addEventListener('input',()=>{if(ac)musicBus.gain.setTargetAtTime(vol('mv'),ac.currentTime,.02);});
+$('#sv').addEventListener('input',()=>{if(ac)sfxBus.gain.setTargetAtTime(vol('sv'),ac.currentTime,.02);});
+$('#mute').addEventListener('change',()=>{if(ac)muteG.gain.setTargetAtTime($('#mute').checked?0:1,ac.currentTime,.01);});
+
+const cv=$('#cv'),cx=cv.getContext('2d');let wave,freq,last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(ac&&!offline){engUpdate(dt);$('#rpm').style.width=(E.on?E.rpm*100:0)+'%';$('#gear').textContent=E.on?`Gear ${E.gear} · ${Math.round(1200+E.rpm*10800)} rpm`:'Gear –';}
+  const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
+  cx.strokeStyle='#ffffff14';cx.lineWidth=1;for(let y=h/4;y<h;y+=h/4){cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke();}
+  if(ac&&!offline){
+    if(!wave){wave=new Float32Array(an.fftSize);freq=new Uint8Array(an.frequencyBinCount);}
+    an.getByteFrequencyData(freq);const nb=Math.max(24,Math.floor(w/14)),bw=w/nb;
+    for(let i=0;i<nb;i++){const a=Math.floor(Math.pow(i/nb,2)*freq.length*.7),bh=freq[a]/255*h*.8;cx.fillStyle=i%2?'#8a2be2cc':'#a24bffcc';cx.fillRect(i*bw+1,h-bh,bw-2,bh);}
+    an.getFloatTimeDomainData(wave);cx.strokeStyle='#ff5a1f';cx.lineWidth=2.5;cx.beginPath();
+    for(let i=0;i<w;i+=2){const v=wave[Math.floor(i/w*wave.length)]||0,y=h/2-v*h*.42;i?cx.lineTo(i,y):cx.moveTo(i,y);}cx.stroke();
+  }else{cx.strokeStyle='#ff5a1f';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(0,h/2);cx.lineTo(w,h/2);cx.stroke();}
+  $('#now').textContent=seq?`${seq.tr.id} ${seq.tr.name} · bar ${Math.floor(seq.step/16)%16+1}/16`:E.on?'S01 Engine':now<nowUntil?nowName:'Silent';
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* test hooks: render a sound or track offline and report peak / RMS */
+async function measure(fn,secs){const sr=44100,c=new OfflineAudioContext(2,sr*secs,sr),keep=[ac,offline];init(c);fn();const buf=await c.startRendering();
+  [ac,offline]=keep;if(ac){/* restore live graph pointers */}let pk=0,sq=0;const d=buf.getChannelData(0);for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a;sq+=d[i]*d[i];}
+  return{peak:+pk.toFixed(3),rms:+Math.sqrt(sq/d.length).toFixed(4)};}
+window.__sfx=(k,j)=>measure(()=>SFX[k][j][3](0.01),3.5);
+window.__track=i=>measure(()=>{const tr=TRACKS[i],sd=60/tr.bpm/4;for(let s=0;s<16*12;s++)playStep(tr,s,0.01+s*sd,sd);},Math.ceil(12*16*60/TRACKS[i].bpm/4)+2);
+window.__list=()=>Object.fromEntries(Object.entries(SFX).map(([k,v])=>[k,v.map(x=>x[0])]));
+}
+</script>
+</body>
+</html>

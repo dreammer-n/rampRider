@@ -1,0 +1,12 @@
+{
+  "name": "ramp-rider-root",
+  "private": true,
+  "description": "Root shortcuts: every script runs in game/",
+  "scripts": {
+    "setup": "npm ci --prefix game",
+    "dev": "npm run dev --prefix game",
+    "build": "npm run build --prefix game",
+    "preview": "npm run preview --prefix game",
+    "typecheck": "npm run typecheck --prefix game"
+  }
+}

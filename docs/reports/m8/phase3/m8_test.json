@@ -1,0 +1,445 @@
+[
+ {
+  "name": "daily: day 1 pays 50, once a day",
+  "pass": true,
+  "detail": {
+   "s1": {
+    "ready": true,
+    "day": 1,
+    "cash": 50
+   },
+   "c1": 50,
+   "again": false,
+   "c2": 120,
+   "streak2": 2,
+   "c3": 75,
+   "after3": 3,
+   "resetDay": 1,
+   "day8": 1,
+   "wallet7": 815
+  }
+ },
+ {
+  "name": "daily: day 2 doubled with the ad = 120",
+  "pass": true,
+  "detail": 120
+ },
+ {
+  "name": "daily: one missed day keeps the streak (day 3 = 75)",
+  "pass": true,
+  "detail": {
+   "s1": {
+    "ready": true,
+    "day": 1,
+    "cash": 50
+   },
+   "c1": 50,
+   "again": false,
+   "c2": 120,
+   "streak2": 2,
+   "c3": 75,
+   "after3": 3,
+   "resetDay": 1,
+   "day8": 1,
+   "wallet7": 815
+  }
+ },
+ {
+  "name": "daily: three missed days gently restart at day 1",
+  "pass": true,
+  "detail": 1
+ },
+ {
+  "name": "daily: 7-day streak pays 815 with the day-7 prize, then starts again",
+  "pass": true,
+  "detail": {
+   "s1": {
+    "ready": true,
+    "day": 1,
+    "cash": 50
+   },
+   "c1": 50,
+   "again": false,
+   "c2": 120,
+   "streak2": 2,
+   "c3": 75,
+   "after3": 3,
+   "resetDay": 1,
+   "day8": 1,
+   "wallet7": 815
+  }
+ },
+ {
+  "name": "free cash: 5 per day (+75 each), then 0, resets the next day",
+  "pass": true,
+  "detail": {
+   "got": [
+    75,
+    75,
+    75,
+    75,
+    75,
+    0
+   ],
+   "nextDay": 5
+  }
+ },
+ {
+  "name": "try for one run: once per item per day",
+  "pass": true,
+  "detail": [
+   true,
+   false,
+   true
+  ]
+ },
+ {
+  "name": "skip offer after 3 failed attempts, gone once skipped",
+  "pass": true,
+  "detail": [
+   false,
+   false,
+   true,
+   false,
+   true
+  ]
+ },
+ {
+  "name": "try-a-celebration: every 3rd finish, never twice in a row",
+  "pass": true,
+  "detail": [
+   false,
+   false,
+   true,
+   false,
+   false,
+   true,
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "name": "try-a-celebration: never without rewarded ads",
+  "pass": true,
+  "detail": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "name": "first gold gift: one locked celebration, once",
+  "pass": true,
+  "detail": {
+   "first": "cel_wave",
+   "owned": true,
+   "second": null
+  }
+ },
+ {
+  "name": "power-ups: bought with cash, stock +1, no buy when poor",
+  "pass": true,
+  "detail": [
+   true,
+   40,
+   1,
+   false
+  ]
+ },
+ {
+  "name": "interstitial rule: ok / riding / first level of first session / 89 s after rewarded / 91 s",
+  "pass": true,
+  "detail": [
+   true,
+   false,
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "name": "payout: gold 200, boosted 120 (no medal bonus), silver doubled 320",
+  "pass": true,
+  "detail": {
+   "p1": 200,
+   "p2": 120,
+   "p3": 320
+  }
+ },
+ {
+  "name": "ad unlock: progress saved 1/3, unlocks on the 3rd view, progress cleared",
+  "pass": true,
+  "detail": {
+   "a1": {
+    "views": 1,
+    "need": 3,
+    "unlocked": false
+   },
+   "prog1": 1,
+   "a3": {
+    "views": 3,
+    "need": 3,
+    "unlocked": true
+   },
+   "owned": true,
+   "progAfter": null
+  }
+ },
+ {
+  "name": "buy: too poor / ad-only / ok / owned / coming soon",
+  "pass": true,
+  "detail": [
+   "poor",
+   "adOnly",
+   "ok",
+   "owned",
+   "soon",
+   200
+  ]
+ },
+ {
+  "name": "no page errors (rules)",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "name": "freq: no interstitial after level 1 of the first session",
+  "pass": true,
+  "detail": [
+   "[analytics] interstitial 'level_completed' blocked by placement rules"
+  ]
+ },
+ {
+  "name": "freq: none inside the initial delay",
+  "pass": true,
+  "detail": "[analytics] interstitial 'level_completed' requested [platform:web] interstitial 'level_completed' skipped: frequency limit (like Bridge)"
+ },
+ {
+  "name": "freq: shown after the initial delay",
+  "pass": true,
+  "detail": "[analytics] interstitial 'level_completed' requested [platform:web] fake interstitial 'level_completed' 200 ms → complete"
+ },
+ {
+  "name": "freq: none inside the 180 s gap",
+  "pass": true,
+  "detail": "[analytics] interstitial 'level_completed' requested [platform:web] interstitial 'level_completed' skipped: frequency limit (like Bridge)"
+ },
+ {
+  "name": "freq: none within 90 s after a rewarded ad",
+  "pass": true,
+  "detail": "[analytics] interstitial 'level_completed' blocked by placement rules"
+ },
+ {
+  "name": "freq: shown again 91 s after the rewarded ad",
+  "pass": true,
+  "detail": "[analytics] interstitial 'level_completed' requested [platform:web] fake interstitial 'level_completed' 200 ms → complete"
+ },
+ {
+  "name": "freq: interstitial when leaving a level to the menu (not while riding)",
+  "pass": true,
+  "detail": "[analytics] interstitial 'menu_return' requested [platform:web] fake interstitial 'menu_return' 200 ms → complete"
+ },
+ {
+  "name": "boosted: power-ups taken from stock at the start",
+  "pass": true,
+  "detail": {
+   "stock": {
+    "magnet": 2,
+    "double": 1,
+    "revive": 1,
+    "shield": 0,
+    "nitro": 0
+   },
+   "shield": true,
+   "nitro": true
+  }
+ },
+ {
+  "name": "boosted: results show BOOSTED RUN, no medal, no NEW BEST",
+  "pass": true,
+  "detail": {
+   "boostedTape": true,
+   "newBest": false,
+   "medal": "NO MEDAL",
+   "target": "POWER-UPS USED · NO MEDAL OR RECORD THIS RUN",
+   "rec": {
+    "best": 52.1,
+    "medal": "gold",
+    "score": 2100,
+    "coins": 80
+   },
+   "wallet": 2549,
+   "scores": 0,
+   "note": "FINISH 50 · PICKUPS 25 · STUNTS 24"
+  }
+ },
+ {
+  "name": "boosted: saved record unchanged (best 52.1, gold, score 2100)",
+  "pass": true,
+  "detail": {
+   "best": 52.1,
+   "medal": "gold",
+   "score": 2100,
+   "coins": 80
+  }
+ },
+ {
+  "name": "boosted: no leaderboard score sent",
+  "pass": true,
+  "detail": 0
+ },
+ {
+  "name": "boosted: cash still paid (finish, no medal bonus)",
+  "pass": true,
+  "detail": {
+   "gained": 99,
+   "note": "FINISH 50 · PICKUPS 25 · STUNTS 24"
+  }
+ },
+ {
+  "name": "magnet + double: not a boosted run (medal shown, leaderboard sent)",
+  "pass": true,
+  "detail": {
+   "boostedTape": false,
+   "medal": "GOLD",
+   "scores": 1,
+   "note": "FINISH 50 · MEDAL 80 · PICKUPS 30 · STUNTS 24 · DOUBLE CASH ×2",
+   "wallet": 2917,
+   "taken": 30
+  }
+ },
+ {
+  "name": "double cash: payout ×2 noted",
+  "pass": true,
+  "detail": {
+   "note": "FINISH 50 · MEDAL 80 · PICKUPS 30 · STUNTS 24 · DOUBLE CASH ×2",
+   "gained": 368,
+   "pickups": 30
+  }
+ },
+ {
+  "name": "boosted first finish: no record, next level opens",
+  "pass": true,
+  "detail": {
+   "skipped": [
+    "4"
+   ],
+   "rec4": null,
+   "next": "5"
+  }
+ },
+ {
+  "name": "no page errors (boosted)",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "name": "results: DOUBLE and a try-a-celebration offer (named before the ad)",
+  "pass": true,
+  "detail": {
+   "try": true,
+   "label": "TRY: HIP HOP",
+   "dbl": true
+  }
+ },
+ {
+  "name": "try-a-celebration: after the ad she plays it, then GET <name>",
+  "pass": true,
+  "detail": {
+   "label": "GET HIP HOP",
+   "clip": "stand_dance_hiphop"
+  }
+ },
+ {
+  "name": "revive: prompt after a crash (token in stock → USE TOKEN), respawn held",
+  "pass": true,
+  "detail": {
+   "open": true,
+   "token": true,
+   "hold": true
+  }
+ },
+ {
+  "name": "revive: back on the bike at the crash spot (not the checkpoint), run BOOSTED",
+  "pass": true,
+  "detail": {
+   "before": 81.04062522808611,
+   "crashed": false,
+   "d": 80.02352881001731,
+   "boosted": true,
+   "revived": true,
+   "cp": 0
+  }
+ },
+ {
+  "name": "revive: once per run (no prompt on the second crash)",
+  "pass": true
+ },
+ {
+  "name": "shield: one crash ignored, run BOOSTED",
+  "pass": true,
+  "detail": {
+   "sh": {
+    "crashed": false,
+    "shield": false,
+    "boosted": true
+   },
+   "sh2": {
+    "crashed": false,
+    "state": "running"
+   }
+  }
+ },
+ {
+  "name": "nitro: a boost on GO, run BOOSTED",
+  "pass": true,
+  "detail": {
+   "v": 8.932114601135254,
+   "boosted": true,
+   "nitro": false
+  }
+ },
+ {
+  "name": "skip: SKIP LEVEL (AD) on the pause screen after 3 failed attempts",
+  "pass": true,
+  "detail": {
+   "skip": true,
+   "fails": 3
+  }
+ },
+ {
+  "name": "skip: rewarded skip opens the next level",
+  "pass": true,
+  "detail": {
+   "level": "5",
+   "skipped": [
+    "4"
+   ]
+  }
+ },
+ {
+  "name": "daily: streak day 4 highlighted, days 1–3 ticked",
+  "pass": true,
+  "detail": {
+   "today": "4",
+   "done": 3
+  }
+ },
+ {
+  "name": "first gold: NEW CELEBRATION moment with the unlocked move",
+  "pass": true,
+  "detail": {
+   "shown": true,
+   "name": "POINT AHEAD"
+  }
+ },
+ {
+  "name": "no page errors (in-game)",
+  "pass": true,
+  "detail": []
+ }
+]

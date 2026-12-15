@@ -1,0 +1,7 @@
+first session, level 1 → NEXT: [analytics] interstitial 'level_completed' blocked by placement rules
+returning player, 10 s after load (Bridge initial delay 60 s): [analytics] interstitial 'level_completed' requested | [platform:web] interstitial 'level_completed' skipped: frequency limit (like Bridge)
+after the initial delay (clock +61 s): [analytics] interstitial 'level_completed' requested | [platform:web] fake interstitial 'level_completed' 200 ms → complete
+right after that one (gap 180 s): [analytics] interstitial 'level_completed' requested | [platform:web] interstitial 'level_completed' skipped: frequency limit (like Bridge)
+gap over, but a rewarded ad (DOUBLE) just completed: [analytics] interstitial 'level_completed' blocked by placement rules
+91 s after the rewarded ad: [analytics] interstitial 'level_completed' requested | [platform:web] fake interstitial 'level_completed' 200 ms → complete
+exit a level to the menu: [analytics] interstitial 'menu_return' requested [platform:web] fake interstitial 'menu_return' 200 ms → complete

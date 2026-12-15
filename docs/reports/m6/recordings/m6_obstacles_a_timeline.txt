@@ -1,0 +1,46 @@
+m6_obstacles_a.wav / .mp4  (17.0 s)
+
+  time  event
+  0.03  respawn
+  0.06  go
+  0.11  gear 1 → 2 (7094 rpm, 33 km/h)
+  0.20  gear 2 → 3 (7397 rpm, 33 km/h)
+  0.74  --- cone (hollow plastic bonk)
+  1.87  obstacle cone impact 11.0 m/s
+  2.05  obstacle cone impact 4.2 m/s
+  2.08  land impact 0.3
+  2.74  gear 3 → 2 (1500 rpm, 1 km/h)
+  2.96  gear 2 → 1 (1500 rpm, -2 km/h)
+  4.02  respawn
+  4.04  go
+  4.07  gear 1 → 2 (6580 rpm, 43 km/h)
+  4.16  gear 2 → 3 (9386 rpm, 44 km/h)
+  4.25  gear 3 → 4 (7969 rpm, 44 km/h)
+  4.73  --- barrel (hollow drum thud with a short ring)
+  5.51  obstacle barrel impact 12.2 m/s
+  5.92  obstacle barrel impact 2.4 m/s
+  6.22  obstacle barrel impact 4.3 m/s
+  6.59  gear 4 → 3 (1500 rpm, 1 km/h)
+  6.67  obstacle barrel impact 5.1 m/s
+  6.81  gear 3 → 2 (1500 rpm, -1 km/h)
+  7.04  gear 2 → 1 (1500 rpm, -4 km/h)
+  7.12  obstacle barrel impact 2.2 m/s
+  7.30  obstacle barrel impact 4.6 m/s
+  7.77  obstacle barrel impact 1.9 m/s
+  8.33  respawn
+  8.34  go
+  8.35  gear 1 → 4 (8476 rpm, 61 km/h)
+  8.37  gear 4 → 5 (8474 rpm, 61 km/h)
+  9.03  --- concrete barrier (heavy low thud, crash)
+  9.39  obstacle barrier hit 17.3 m/s
+  9.43  crash (obstacle)
+  9.43  gear 5 → 1 (6702 rpm, 62 km/h)
+ 12.27  respawn
+ 12.80  respawn
+ 12.80  go
+ 12.83  gear 1 → 5 (8975 rpm, 65 km/h)
+ 13.51  --- hammer hits the bike (heavy metal clang) – phase 0.3 s
+ 13.97  obstacle hammer hit 18.2 m/s
+ 14.00  crash (obstacle)
+ 14.00  gear 5 → 1 (7035 rpm, 65 km/h)
+ 16.83  respawn

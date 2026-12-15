@@ -1,0 +1,28 @@
+{
+ "title: no clip (ride pose only)": {
+  "fps": 57.6,
+  "riderUpdateMs": 0.826
+ },
+ "title: sit_idle (upper layer)": {
+  "fps": 48.3,
+  "riderUpdateMs": 0.898
+ },
+ "title: cel_arms_up (upper, both hands free)": {
+  "fps": 66.4,
+  "riderUpdateMs": 0.698
+ },
+ "garage: stand_idle (full body)": {
+  "fps": 53.8,
+  "riderUpdateMs": 0.439
+ },
+ "garage: stand_dance (full body)": {
+  "fps": 56.2,
+  "riderUpdateMs": 0.412
+ },
+ "throttle": 4,
+ "perfErrors": [],
+ "finishClip": "bike  A cel_wave 1.00 @1.40  B -  IK L 0.00 R 1.00",
+ "resultsClip": "stand  A stand_dance 1.00 @1.47  B -  IK L 0.00 R 0.00",
+ "garageClip": "stand  A stand_dance_silly 1.00 @1.92  B -  IK L 0.00 R 0.00",
+ "screenshotErrors": []
+}

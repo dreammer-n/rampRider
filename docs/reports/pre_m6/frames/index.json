@@ -1,0 +1,239 @@
+{
+ "index": [
+  {
+   "n": "sit_idle",
+   "dur": 4,
+   "layer": "upper",
+   "loop": true,
+   "times": [
+    0,
+    0.8,
+    1.6,
+    2.4,
+    3.2,
+    4
+   ]
+  },
+  {
+   "n": "cel_fist_pump",
+   "dur": 2.5,
+   "layer": "upper",
+   "loop": false,
+   "times": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5
+   ]
+  },
+  {
+   "n": "cel_wave",
+   "dur": 2.5,
+   "layer": "upper",
+   "loop": false,
+   "times": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5
+   ]
+  },
+  {
+   "n": "cel_point",
+   "dur": 2.19921875,
+   "layer": "upper",
+   "loop": false,
+   "times": [
+    0,
+    0.44,
+    0.88,
+    1.32,
+    1.76,
+    2.2
+   ]
+  },
+  {
+   "n": "cel_arms_up",
+   "dur": 2.5,
+   "layer": "upper",
+   "loop": false,
+   "times": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5
+   ]
+  },
+  {
+   "n": "cel_stand_fist_pump",
+   "dur": 2.5,
+   "layer": "upper",
+   "loop": false,
+   "times": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5
+   ]
+  },
+  {
+   "n": "stand_idle",
+   "dur": 4,
+   "layer": "full",
+   "loop": true,
+   "times": [
+    0,
+    0.8,
+    1.6,
+    2.4,
+    3.2,
+    4
+   ]
+  },
+  {
+   "n": "stand_confident",
+   "dur": 4,
+   "layer": "full",
+   "loop": true,
+   "times": [
+    0,
+    0.8,
+    1.6,
+    2.4,
+    3.2,
+    4
+   ]
+  },
+  {
+   "n": "stand_thumbs_up",
+   "dur": 3,
+   "layer": "full",
+   "loop": false,
+   "times": [
+    0,
+    0.6,
+    1.2,
+    1.8,
+    2.4,
+    3
+   ]
+  },
+  {
+   "n": "stand_dance",
+   "dur": 3.466796875,
+   "layer": "full",
+   "loop": true,
+   "times": [
+    0,
+    0.69,
+    1.39,
+    2.08,
+    2.77,
+    3.47
+   ]
+  },
+  {
+   "n": "stand_dance_hiphop",
+   "dur": 3.466796875,
+   "layer": "full",
+   "loop": true,
+   "times": [
+    0,
+    0.69,
+    1.39,
+    2.08,
+    2.77,
+    3.47
+   ]
+  },
+  {
+   "n": "stand_dance_maraschino",
+   "dur": 3.232421875,
+   "layer": "full",
+   "loop": true,
+   "times": [
+    0,
+    0.65,
+    1.29,
+    1.94,
+    2.59,
+    3.23
+   ]
+  },
+  {
+   "n": "stand_dance_silly",
+   "dur": 3.466796875,
+   "layer": "full",
+   "loop": true,
+   "times": [
+    0,
+    0.69,
+    1.39,
+    2.08,
+    2.77,
+    3.47
+   ]
+  },
+  {
+   "n": "stand_dance_twerk",
+   "dur": 3.466796875,
+   "layer": "full",
+   "loop": true,
+   "times": [
+    0,
+    0.69,
+    1.39,
+    2.08,
+    2.77,
+    3.47
+   ]
+  },
+  {
+   "blend": "cel_wave",
+   "times": [
+    0,
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    1.2
+   ],
+   "weights": [
+    "bike  A cel_wave 0.00 @0.00  B sit_idle 1.00 @1.00  IK L 1.00 R 1.00",
+    "bike  A cel_wave 0.40 @0.10  B sit_idle 0.60 @1.10  IK L 1.00 R 1.00",
+    "bike  A cel_wave 0.80 @0.20  B sit_idle 0.20 @1.20  IK L 0.63 R 1.00",
+    "bike  A cel_wave 1.00 @0.30  B -  IK L 0.00 R 1.00",
+    "bike  A cel_wave 1.00 @0.50  B -  IK L 0.00 R 1.00",
+    "bike  A cel_wave 1.00 @1.20  B -  IK L 0.00 R 1.00"
+   ]
+  },
+  {
+   "blend": "stand_thumbs_up",
+   "times": [
+    0,
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    1.2
+   ],
+   "weights": [
+    "stand  A stand_thumbs_up 0.00 @0.00  B stand_idle 1.00 @1.00  IK L 0.00 R 0.00",
+    "stand  A stand_thumbs_up 0.40 @0.10  B stand_idle 0.60 @1.10  IK L 0.00 R 0.00",
+    "stand  A stand_thumbs_up 0.80 @0.20  B stand_idle 0.20 @1.20  IK L 0.00 R 0.00",
+    "stand  A stand_thumbs_up 1.00 @0.30  B -  IK L 0.00 R 0.00",
+    "stand  A stand_thumbs_up 1.00 @0.50  B -  IK L 0.00 R 0.00",
+    "stand  A stand_thumbs_up 1.00 @1.20  B -  IK L 0.00 R 0.00"
+   ]
+  }
+ ],
+ "errs": []
+}

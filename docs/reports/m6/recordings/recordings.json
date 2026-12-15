@@ -1,0 +1,65 @@
+[
+ {
+  "name": "m6_ride_engine_rings_checkpoint",
+  "secs": 23.125333333333334,
+  "frames": 2321,
+  "errs": []
+ },
+ {
+  "name": "m6_obstacles_a",
+  "secs": 16.981333333333332,
+  "frames": 1702,
+  "errs": [],
+  "cases": [
+   {
+    "label": "cone (hollow plastic bonk)",
+    "ok": true,
+    "crashed": null
+   },
+   {
+    "label": "barrel (hollow drum thud with a short ring)",
+    "ok": true,
+    "crashed": null
+   },
+   {
+    "label": "concrete barrier (heavy low thud, crash)",
+    "ok": true,
+    "crashed": null
+   },
+   {
+    "label": "hammer hits the bike (heavy metal clang) – phase 0.3 s",
+    "ok": true,
+    "crashed": null
+   }
+  ]
+ },
+ {
+  "name": "m6_obstacles_b",
+  "secs": 13.312,
+  "frames": 1307,
+  "errs": [],
+  "cases": [
+   {
+    "label": "crate stack (wooden knock)",
+    "ok": true,
+    "crashed": null
+   },
+   {
+    "label": "rolling cylinder hits the bike (deep boom) – phase 1.7999999999999998 s",
+    "ok": true,
+    "crashed": null
+   },
+   {
+    "label": "spinner hits the bike (metal clank) – phase 0 s",
+    "ok": true,
+    "crashed": null
+   }
+  ]
+ },
+ {
+  "name": "m6_ui_sounds",
+  "secs": 20.565333333333335,
+  "frames": 1843,
+  "errs": []
+ }
+]

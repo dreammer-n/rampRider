@@ -1,0 +1,467 @@
+[
+ {
+  "finished": true,
+  "time": 55.27,
+  "length": 1429,
+  "predicted": 56.2,
+  "planned": [
+   {
+    "name": "gap3",
+    "kind": "gap",
+    "vLip": 25.5,
+    "gap": 10.2,
+    "knuckle": -0.5,
+    "landGrade": 0.11,
+    "mismatchDeg": 11.5,
+    "ok": true
+   },
+   {
+    "name": "gap9",
+    "kind": "gap",
+    "vLip": 26.2,
+    "gap": 9.7,
+    "knuckle": -0.5,
+    "landGrade": 0.13,
+    "mismatchDeg": 10.8,
+    "ok": true
+   },
+   {
+    "name": "gap17",
+    "kind": "gap",
+    "vLip": 26,
+    "gap": 9.5,
+    "knuckle": -0.5,
+    "landGrade": 0.1,
+    "mismatchDeg": 10.7,
+    "ok": true
+   },
+   {
+    "name": "mega21",
+    "kind": "mega",
+    "vLip": 30.3,
+    "gap": 20.8,
+    "knuckle": -0.5,
+    "landGrade": 0.18,
+    "mismatchDeg": 15.2,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "kicker1",
+    "v": 21,
+    "t": 4.65,
+    "air": 0.8,
+    "to": "kicker1",
+    "impact": 7.3,
+    "upDot": 0.93,
+    "crashed": false
+   },
+   {
+    "from": "gap3_gap",
+    "v": 24.1,
+    "t": 8.73,
+    "air": 0.62,
+    "to": "gap3_land",
+    "impact": 3.9,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "kicker4",
+    "v": 25.3,
+    "t": 12.03,
+    "air": 0.93,
+    "to": "curve7",
+    "impact": 7.9,
+    "upDot": 0.91,
+    "crashed": false
+   },
+   {
+    "from": "gap9_gap",
+    "v": 25.2,
+    "t": 20.58,
+    "air": 0.63,
+    "to": "gap9_land",
+    "impact": 3.6,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "kicker10",
+    "v": 25.7,
+    "t": 23.88,
+    "air": 0.95,
+    "to": "curve11",
+    "impact": 8.2,
+    "upDot": 0.94,
+    "crashed": false
+   },
+   {
+    "from": "kicker13",
+    "v": 27.3,
+    "t": 30.23,
+    "air": 0.97,
+    "to": "climb14",
+    "impact": 10,
+    "upDot": 0.93,
+    "crashed": false
+   },
+   {
+    "from": "gap17_gap",
+    "v": 24.7,
+    "t": 39.17,
+    "air": 0.57,
+    "to": "gap17_land",
+    "impact": 3.6,
+    "upDot": 1,
+    "crashed": false
+   },
+   {
+    "from": "mega21_gap",
+    "v": 29.9,
+    "t": 51.82,
+    "air": 1.25,
+    "to": "mega21_land",
+    "impact": 7.2,
+    "upDot": 0.96,
+    "crashed": false
+   }
+  ],
+  "id": "1",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 78.28,
+  "length": 2025,
+  "predicted": 78.6,
+  "planned": [
+   {
+    "name": "gap1",
+    "kind": "gap",
+    "vLip": 23.1,
+    "gap": 12,
+    "knuckle": -0.5,
+    "landGrade": 0.18,
+    "mismatchDeg": 15.1,
+    "ok": true
+   },
+   {
+    "name": "gap4",
+    "kind": "gap",
+    "vLip": 25.9,
+    "gap": 14.8,
+    "knuckle": -0.5,
+    "landGrade": 0.19,
+    "mismatchDeg": 14.9,
+    "ok": true
+   },
+   {
+    "name": "stepup9",
+    "kind": "stepUp",
+    "vLip": 23.7,
+    "gap": 17.6,
+    "knuckle": 1.6,
+    "landGrade": 0.22,
+    "mismatchDeg": 23.5,
+    "ok": true
+   },
+   {
+    "name": "gap13",
+    "kind": "gap",
+    "vLip": 25.3,
+    "gap": 12.2,
+    "knuckle": -0.5,
+    "landGrade": 0.13,
+    "mismatchDeg": 13.3,
+    "ok": true
+   },
+   {
+    "name": "gap15",
+    "kind": "gap",
+    "vLip": 28.9,
+    "gap": 15.1,
+    "knuckle": -0.5,
+    "landGrade": 0.12,
+    "mismatchDeg": 12.6,
+    "ok": true
+   },
+   {
+    "name": "stepdown16",
+    "kind": "stepDown",
+    "vLip": 26.3,
+    "gap": 25.6,
+    "knuckle": -5.3,
+    "landGrade": 0.59,
+    "mismatchDeg": 17.5,
+    "ok": true
+   },
+   {
+    "name": "stepdown19",
+    "kind": "stepDown",
+    "vLip": 23.5,
+    "gap": 22.7,
+    "knuckle": -5,
+    "landGrade": 0.59,
+    "mismatchDeg": 18.5,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "gap1_gap",
+    "v": 21.9,
+    "t": 5.23,
+    "air": 0.83,
+    "to": "gap1_land",
+    "impact": 4.5,
+    "upDot": 0.95,
+    "crashed": false
+   },
+   {
+    "from": "kicker3",
+    "v": 24.7,
+    "t": 11.15,
+    "air": 0.93,
+    "to": "gap4_run",
+    "impact": 8.3,
+    "upDot": 0.89,
+    "crashed": false
+   },
+   {
+    "from": "gap4_gap",
+    "v": 24.2,
+    "t": 13.12,
+    "air": 0.95,
+    "to": "gap4_land",
+    "impact": 4.9,
+    "upDot": 0.94,
+    "crashed": false
+   },
+   {
+    "from": "kicker5",
+    "v": 25.8,
+    "t": 18.13,
+    "air": 0.97,
+    "to": "sbend6_a",
+    "impact": 8.2,
+    "upDot": 0.94,
+    "crashed": false
+   },
+   {
+    "from": "kicker8",
+    "v": 21.5,
+    "t": 24.25,
+    "air": 0.82,
+    "to": "kicker8",
+    "impact": 7.3,
+    "upDot": 0.91,
+    "crashed": false
+   },
+   {
+    "from": "stepup9_gap",
+    "v": 21.1,
+    "t": 26.82,
+    "air": 1.28,
+    "to": "stepup9_land",
+    "impact": 5.8,
+    "upDot": 0.9,
+    "crashed": false
+   },
+   {
+    "from": "gap13_gap",
+    "v": 23.4,
+    "t": 39.92,
+    "air": 0.73,
+    "to": "gap13_land",
+    "impact": 4.3,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "gap15_gap",
+    "v": 28.6,
+    "t": 47.02,
+    "air": 0.88,
+    "to": "gap15_land",
+    "impact": 5.3,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "stepdown16_gap",
+    "v": 26.1,
+    "t": 51,
+    "air": 1.98,
+    "to": "stepdown16_land",
+    "impact": 9.2,
+    "upDot": 0.95,
+    "crashed": false
+   },
+   {
+    "from": "stepdown19_gap",
+    "v": 22.7,
+    "t": 69.43,
+    "air": 1.78,
+    "to": "stepdown19_land",
+    "impact": 8.1,
+    "upDot": 0.92,
+    "crashed": false
+   }
+  ],
+  "id": "2",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 89.42,
+  "length": 2198,
+  "predicted": 87.3,
+  "planned": [
+   {
+    "name": "stepup1",
+    "kind": "stepUp",
+    "vLip": 21.4,
+    "gap": 12.9,
+    "knuckle": 2,
+    "landGrade": 0.22,
+    "mismatchDeg": 23.4,
+    "ok": true
+   },
+   {
+    "name": "gap3",
+    "kind": "gap",
+    "vLip": 24.9,
+    "gap": 15.7,
+    "knuckle": -0.5,
+    "landGrade": 0.24,
+    "mismatchDeg": 16.7,
+    "ok": true
+   },
+   {
+    "name": "stepup6",
+    "kind": "stepUp",
+    "vLip": 22.7,
+    "gap": 14.4,
+    "knuckle": 2.1,
+    "landGrade": 0.22,
+    "mismatchDeg": 22.9,
+    "ok": true
+   },
+   {
+    "name": "stepdown21",
+    "kind": "stepDown",
+    "vLip": 25.4,
+    "gap": 26,
+    "knuckle": -5.6,
+    "landGrade": 0.59,
+    "mismatchDeg": 18.4,
+    "ok": true
+   },
+   {
+    "name": "mega26",
+    "kind": "mega",
+    "vLip": 31,
+    "gap": 21.6,
+    "knuckle": -0.5,
+    "landGrade": 0.18,
+    "mismatchDeg": 15.3,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "stepup1_gap",
+    "v": 20,
+    "t": 5.53,
+    "air": 1.25,
+    "to": "stepup1_land",
+    "impact": 5.9,
+    "upDot": 0.81,
+    "crashed": false
+   },
+   {
+    "from": "gap3_gap",
+    "v": 23,
+    "t": 13.67,
+    "air": 1.05,
+    "to": "gap3_land",
+    "impact": 5.1,
+    "upDot": 0.93,
+    "crashed": false
+   },
+   {
+    "from": "stepup6_gap",
+    "v": 20.9,
+    "t": 23.5,
+    "air": 1.3,
+    "to": "stepup6_land",
+    "impact": 6.1,
+    "upDot": 0.87,
+    "crashed": false
+   },
+   {
+    "from": "kicker12",
+    "v": 24.1,
+    "t": 37.7,
+    "air": 1.03,
+    "to": "drop13",
+    "impact": 6.7,
+    "upDot": 0.93,
+    "crashed": false
+   },
+   {
+    "from": "kicker20",
+    "v": 22.1,
+    "t": 52.83,
+    "air": 0.87,
+    "to": "stepdown21_run",
+    "impact": 8.1,
+    "upDot": 0.86,
+    "crashed": false
+   },
+   {
+    "from": "stepdown21_gap",
+    "v": 22.9,
+    "t": 54.98,
+    "air": 1.68,
+    "to": "stepdown21_land",
+    "impact": 6.7,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "kicker22",
+    "v": 29.9,
+    "t": 60.92,
+    "air": 1.05,
+    "to": "sbend23_a",
+    "impact": 8.8,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "mega26_gap",
+    "v": 30.7,
+    "t": 85.92,
+    "air": 1.27,
+    "to": "mega26_land",
+    "impact": 7.1,
+    "upDot": 0.96,
+    "crashed": false
+   }
+  ],
+  "id": "3",
+  "errors": []
+ }
+]

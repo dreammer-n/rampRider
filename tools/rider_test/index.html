@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rider track test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game build's debug HUD over a sunny dirt practice track
+   IDEA: the in-game test track a studio uses to check a new character on its vehicle
+   PICTURE: full-screen WebGL scene, rider on bike_1 riding the loop, posing, flying, crashing
+   COLOUR and TYPE: sky and dirt fill the screen; HUD in black glass, white text, electric blue accent; Barlow Condensed
+   LAYOUT: stats card top-left, control bar along the bottom, wraps on phones */
+:root{color-scheme:dark;--glass:rgba(10,14,20,.74);--line:rgba(255,255,255,.14);--ink:#f3f6fa;--dim:#aab4c2;--acc:#2f6bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#9fc0dc;color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0}
+#app canvas{display:block;width:100%;height:100%;touch-action:none}
+.card{position:absolute;left:14px;top:14px;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:12px 16px;backdrop-filter:blur(8px);width:min(330px,calc(100% - 28px))}
+.card h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em;display:inline}
+.card summary{cursor:pointer;list-style:none;min-height:32px}.card summary::-webkit-details-marker{display:none}
+.card summary::after{content:"▾";color:var(--dim);margin-left:8px;font-size:18px}.card:not([open]) summary::after{content:"▸"}
+.card summary:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+.card:not([open]){width:auto}
+.card .sub{color:var(--dim);font-size:14px;margin:2px 0 8px}
+.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;font-size:14px}
+.stats span:nth-child(odd){color:var(--dim);white-space:nowrap}
+.stats span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(8px);width:max-content;max-width:calc(100% - 28px)}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.lbl{font:600 13px "Barlow Condensed",sans-serif;color:var(--dim);margin-right:2px}
+button,select{font:600 16px "Barlow Condensed",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:9px;min-height:40px;min-width:44px;padding:0 12px;cursor:pointer}
+select{padding:0 8px;background:#1b2230}
+button:hover{background:rgba(255,255,255,.16)}
+button:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+#bCrash{background:#c8371e;border-color:#c8371e}
+#bCrash[aria-pressed=true]{background:#2a8a45;border-color:#2a8a45}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#8fb4d6,#c9b08c)}
+#load>div{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:18px 22px;width:min(360px,86vw)}
+#load b{font:700 24px "Barlow Condensed",sans-serif;display:block}
+#load p{margin:6px 0 10px;color:var(--dim)}
+.prog{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.hint{position:absolute;right:14px;top:14px;color:#fff;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+@media(max-width:900px),(max-height:560px){.card{padding:8px 12px;left:8px;top:8px}.card h1{font-size:22px}.card .sub{display:none}.stats{font-size:13px}.hint{display:none}
+  .bar{bottom:8px;left:8px;right:8px;transform:none;width:auto;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:12px;padding:8px}
+  .grp{flex-wrap:nowrap;flex:none}button,select{min-height:38px;padding:0 9px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<details class="card" id="hud" open>
+  <summary><h1>rider_female_01 on bike_1</h1></summary>
+  <div class="sub">In-engine test: three.js r170 · skinning, ride poses, IK, springs, correctives, ragdoll</div>
+  <div class="stats">
+    <span>Files</span><span id="sFile">loading…</span>
+    <span>Triangles · calls</span><span id="sTri">–</span>
+    <span>Frame rate</span><span id="sFps">–</span>
+    <span>Pose blend</span><span id="sPose">–</span>
+    <span>Hand drift before IK</span><span id="sDrift">–</span>
+    <span>Knee L / R</span><span id="sKnee">–</span>
+    <span>Ponytail swing</span><span id="sHair">–</span>
+    <span>Ragdoll</span><span id="sRag">off</span>
+  </div>
+</details>
+<div class="hint">Space: ride/pause · X: crash · C: camera · L: LOD</div>
+<div class="bar" role="toolbar" aria-label="Scene controls">
+  <div class="grp"><button id="bPlay" aria-pressed="true">Riding</button><button id="bSlow" aria-pressed="false">Slow-mo</button><button id="bCrash" aria-pressed="false">Crash</button></div>
+  <div class="grp"><span class="lbl">Camera</span><button data-cam="chase" aria-pressed="true">Chase</button><button data-cam="close" aria-pressed="false">Close</button><button data-cam="side" aria-pressed="false">Trackside</button><button data-cam="orbit" aria-pressed="false">Orbit</button></div>
+  <div class="grp"><label class="lbl" for="pSel">Pose</label><select id="pSel"><option value="auto">Auto (track)</option></select></div>
+  <div class="grp"><span class="lbl">Systems</span><button data-sys="ik" aria-pressed="true">Limb IK</button><button data-sys="spring" aria-pressed="true">Springs</button><button data-sys="corr" aria-pressed="true">Correctives</button><button data-sys="col" aria-pressed="false">Colliders</button><button data-sys="bones" aria-pressed="false">Bones</button></div>
+</div>
+<div id="load"><div><b>Loading track test</b><p id="lMsg">Starting…</p><div class="prog"><i id="lBar"></i></div></div></div>
+
+<script>/* plain .glb files, repo layout: tools/rider_test/ -> assets/export/ */window.GLB_BASE="../../assets/export/";</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {Sky} from 'three/addons/objects/Sky.js';
+import * as CANNON from 'cannon-es';
+{
+const $=id=>document.getElementById(id);
+const app=$('app');
+if(matchMedia('(max-width:900px),(max-height:560px)').matches)$('hud').open=false;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.62;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xc4d6e6,70,430);
+const camera=new THREE.PerspectiveCamera(55,1,0.05,3000);
+camera.position.set(30,4,-40);
+
+/* ---------- sky + light ---------- */
+const sunDir=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(55),THREE.MathUtils.degToRad(135));
+const sky=new Sky();sky.scale.setScalar(5000);
+const su=sky.material.uniforms;su.turbidity.value=5;su.rayleigh.value=1.2;su.mieCoefficient.value=0.004;su.mieDirectionalG.value=0.82;su.sunPosition.value.copy(sunDir);
+scene.add(sky);
+const pmrem=new THREE.PMREMGenerator(renderer);
+const envScene=new THREE.Scene();const sky2=new Sky();sky2.scale.setScalar(5000);sky2.material.uniforms.sunPosition.value.copy(sunDir);
+for(const k of ['turbidity','rayleigh','mieCoefficient','mieDirectionalG'])sky2.material.uniforms[k].value=su[k].value;
+envScene.add(sky2);
+scene.environment=pmrem.fromScene(envScene).texture;
+scene.environmentIntensity=0.85;
+scene.add(new THREE.HemisphereLight(0xcfe3ff,0x7a5f40,0.5));
+const sun=new THREE.DirectionalLight(0xfff1dc,3.0);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sc=sun.shadow.camera;sc.left=-9;sc.right=9;sc.top=9;sc.bottom=-9;sc.near=1;sc.far=90;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;
+scene.add(sun,sun.target);
+
+/* ---------- procedural textures ---------- */
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+const R0=rng(7);
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);
+  t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+function noise(g,w,h,base,amp,blot,blotCols){g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<blot;i++){const x=R0()*w,y=R0()*h,r=8+R0()*60;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,blotCols[i%blotCols.length]);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  const d=g.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(R0()-.5)*amp;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)}
+const grassTex=canvasTex(512,512,(g,w,h)=>noise(g,w,h,'#7d8f45',34,90,['rgba(150,140,70,.35)','rgba(70,95,40,.35)','rgba(120,100,60,.25)']),[90,90]);
+const dirtTex=canvasTex(512,512,(g,w,h)=>noise(g,w,h,'#9a7754',30,70,['rgba(120,90,60,.4)','rgba(170,140,100,.35)']),[1,1]);
+const trackTex=canvasTex(256,512,(g,w,h)=>{noise(g,w,h,'#8e6a47',36,40,['rgba(110,80,52,.5)','rgba(165,130,92,.35)']);
+  for(const u of [.36,.44,.58,.66]){const gr=g.createLinearGradient(u*w-14,0,u*w+14,0);gr.addColorStop(0,'rgba(60,40,25,0)');gr.addColorStop(.5,'rgba(60,40,25,.45)');gr.addColorStop(1,'rgba(60,40,25,0)');g.fillStyle=gr;g.fillRect(u*w-14,0,28,h)}
+},[1,1]);
+const plankTex=canvasTex(256,512,(g,w,h)=>{for(let y=0;y<h;y+=32){const c=150+R0()*30|0;g.fillStyle=`rgb(${c},${c*.72|0},${c*.47|0})`;g.fillRect(0,y,w,32);g.fillStyle='rgba(40,25,10,.55)';g.fillRect(0,y,w,2)}
+  const d=g.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(R0()-.5)*22;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)},[1,3]);
+const tapeTex=canvasTex(128,16,(g,w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w,h);g.fillStyle='#d8262b';g.fillRect(0,0,w/2,h)},[1,1]);
+const bannerTex=canvasTex(1024,192,(g,w,h)=>{g.fillStyle='#1747d6';g.fillRect(0,0,w,h);g.fillStyle='#0b0f16';
+  for(let i=0;i<3;i++){g.beginPath();g.moveTo(40+i*44,h);g.lineTo(80+i*44,0);g.lineTo(104+i*44,0);g.lineTo(64+i*44,h);g.fill()}
+  g.fillStyle='#fff';g.font='italic 700 120px "Barlow Condensed",Impact,sans-serif';g.textBaseline='middle';g.fillText('RAMPWORKS',230,h/2+6);
+  g.fillStyle='#0b0f16';g.font='600 40px "Barlow Condensed",sans-serif';g.fillText('PRACTICE TRACK',740,h/2+6)});
+
+/* ---------- track path ---------- */
+const R=22,L=60,HALF=L/2,ARC=Math.PI*R,TOTAL=2*L+2*ARC,W=8;
+function pathAt(s){s=((s%TOTAL)+TOTAL)%TOTAL;
+  if(s<L)return{x:R,z:-HALF+s,dx:0,dz:1,k:0};s-=L;
+  if(s<ARC){const t=s/R;return{x:R*Math.cos(t),z:HALF+R*Math.sin(t),dx:-Math.sin(t),dz:Math.cos(t),k:1/R}}s-=ARC;
+  if(s<L)return{x:-R,z:HALF-s,dx:0,dz:-1,k:0};s-=L;
+  const t=Math.PI+s/R;return{x:R*Math.cos(t),z:-HALF+R*Math.sin(t),dx:-Math.sin(t),dz:Math.cos(t),k:1/R}}
+const A=18,B=24,C=36,D=42,H=1.3,K=H/(B-A),G=K/(C-B);
+function heightAt(s){s=((s%TOTAL)+TOTAL)%TOTAL;if(s<A||s>=D)return[0,0];
+  if(s<B)return[K*(s-A),K];if(s<C){const u=s-B;return[H+K*u-G*u*u,K-2*G*u]}return[H-K*(s-C),-K]}
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshStandardMaterial({map:grassTex,roughness:.95}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function ribbon(fn,step,mat){const pos=[],uv=[],nor=[],idx=[];let n=0;
+  for(let s=0;s<=TOTAL+0.001;s+=step){const p=pathAt(s),nx=p.dz,nz=-p.dx;const [a,b]=fn(p,nx,nz);pos.push(...a,...b);
+    uv.push(0,s/6,1,s/6);nor.push(0,1,0,0,1,0);if(n){const i=2*n;idx.push(i-2,i-1,i,i-1,i+1,i)}n++}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);return new THREE.Mesh(g,mat)}
+const track=ribbon((p,nx,nz)=>[[p.x-nx*W/2,.02,p.z-nz*W/2],[p.x+nx*W/2,.02,p.z+nz*W/2]],.5,new THREE.MeshStandardMaterial({map:trackTex,roughness:.97,side:THREE.DoubleSide}));
+track.receiveShadow=true;scene.add(track);
+const berm=ribbon((p,nx,nz)=>[[p.x+nx*W/2,.02,p.z+nz*W/2],[p.x+nx*(W/2+2.2),.02,p.z+nz*(W/2+2.2)]],.5,new THREE.MeshStandardMaterial({map:dirtTex,roughness:1,side:THREE.DoubleSide}));
+berm.receiveShadow=true;scene.add(berm);
+const tapeMat=new THREE.MeshStandardMaterial({map:tapeTex,roughness:.6,side:THREE.DoubleSide});tapeTex.repeat.set(8,1);
+for(const y of [.55,1.0]){const t=ribbon((p,nx,nz)=>{const o=W/2+3.4;return[[p.x+nx*o,y,p.z+nz*o],[p.x+nx*o,y+.07,p.z+nz*o]]},.5,tapeMat);
+  t.geometry.attributes.uv.array.forEach((v,i,a)=>{if(i%2===0)a[i]=a[i+1]*1;else a[i]=(i%4===1)?0:1});t.geometry.attributes.uv.needsUpdate=true;scene.add(t)}
+{const posts=[];for(let s=0;s<TOTAL;s+=3){const p=pathAt(s),o=W/2+3.4;posts.push([p.x+p.dz*o,p.z-p.dx*o])}
+  const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.05,.05,1.2,6),new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.5}),posts.length);
+  const M=new THREE.Matrix4();posts.forEach(([x,z],i)=>{M.makeTranslation(x,.6,z);m.setMatrixAt(i,M)});m.castShadow=true;scene.add(m)}
+const sideMat=new THREE.MeshStandardMaterial({color:0x6b4a2c,roughness:.9}),topMat=new THREE.MeshStandardMaterial({map:plankTex,roughness:.8});
+function wedge(s0,s1,h0,h1){const len=s1-s0,g=new THREE.BoxGeometry(5,1,len),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const t=(p.getZ(i)+len/2)/len;p.setY(i,p.getY(i)>0?Math.max(.03,h0+(h1-h0)*t):0)}
+  g.computeVertexNormals();const m=new THREE.Mesh(g,[sideMat,sideMat,topMat,sideMat,sideMat,sideMat]);
+  m.position.set(R,0,-HALF+(s0+s1)/2);m.castShadow=m.receiveShadow=true;scene.add(m)}
+wedge(A,B,0,H);wedge(C,D,H,0);
+{const s=52,z=-HALF+s,mat=new THREE.MeshStandardMaterial({color:0x22262c,roughness:.5,metalness:.6});
+  for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.25,4.6,.25),mat);p.position.set(R+sx*(W/2+.8),2.3,z);p.castShadow=true;scene.add(p)}
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(W+2,.25,.25),mat);beam.position.set(R,4.5,z);beam.castShadow=true;scene.add(beam);
+  const ban=new THREE.Mesh(new THREE.PlaneGeometry(W+1.2,1.3),new THREE.MeshStandardMaterial({map:bannerTex,roughness:.7,side:THREE.DoubleSide}));
+  ban.position.set(R,3.7,z);ban.rotation.y=Math.PI;ban.castShadow=true;scene.add(ban)}
+{const tyres=[];for(const cz of [HALF,-HALF])for(let a=10;a<=170;a+=16){const t=THREE.MathUtils.degToRad(a)*(cz>0?1:-1),r=R-W/2-1.6;
+    for(let k=0;k<3;k++)tyres.push([r*Math.cos(t),.14+k*.27,cz+r*Math.sin(t)])}
+  const m=new THREE.InstancedMesh(new THREE.TorusGeometry(.34,.14,8,16),new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.85}),tyres.length);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0)),S=new THREE.Vector3(1,1,1);
+  tyres.forEach((p,i)=>{M.compose(new THREE.Vector3(...p),Q,S);m.setMatrixAt(i,M)});m.castShadow=m.receiveShadow=true;scene.add(m)}
+{const bales=[];for(const sx of [-1,1])for(let z=-HALF+4;z<=HALF-4;z+=7)bales.push([sx*(R-W/2-1.4),z]);
+  const hayTex=canvasTex(128,128,(g,w,h)=>noise(g,w,h,'#c9a85c',50,20,['rgba(220,190,110,.5)','rgba(150,120,60,.4)']));
+  const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,.6,1.3,14),new THREE.MeshStandardMaterial({map:hayTex,roughness:1}),bales.length);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0)),S=new THREE.Vector3(1,1,1);
+  bales.forEach(([x,z],i)=>{M.compose(new THREE.Vector3(x,.6,z),Q,S);m.setMatrixAt(i,M)});m.castShadow=m.receiveShadow=true;scene.add(m)}
+{const n=140,cone=new THREE.InstancedMesh(new THREE.ConeGeometry(2.4,7,8),new THREE.MeshStandardMaterial({color:0x3d5a2a,roughness:.9}),n),
+  trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.3,2,6),new THREE.MeshStandardMaterial({color:0x5a4030,roughness:1}),n),M=new THREE.Matrix4();
+  for(let i=0;i<n;i++){const a=R0()*Math.PI*2,r=75+R0()*170,s=.7+R0()*.8,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    M.makeScale(s,s,s).setPosition(x,(1+3.5)*s,z);cone.setMatrixAt(i,M);M.makeScale(s,s,s).setPosition(x,s,z);trunk.setMatrixAt(i,M)}
+  cone.castShadow=trunk.castShadow=true;scene.add(cone,trunk)}
+{const mat=new THREE.MeshStandardMaterial({color:0x6c8250,roughness:1,flatShading:true});
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2+R0(),r=330+R0()*120,h=new THREE.Mesh(new THREE.IcosahedronGeometry(90+R0()*60,2),mat);
+    h.scale.y=.22+R0()*.15;h.position.set(Math.cos(a)*r,-6,Math.sin(a)*r);scene.add(h)}}
+const DN=320,dPos=new Float32Array(DN*3),dAge=new Float32Array(DN).fill(1),dVel=new Float32Array(DN*3);let dNext=0;
+const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));dGeo.setAttribute('aAge',new THREE.BufferAttribute(dAge,1));
+const dust=new THREE.Points(dGeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uScale:{value:1}},
+  vertexShader:'attribute float aAge;varying float vA;uniform float uScale;void main(){vA=aAge;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(0.35+1.4*aAge)*uScale/-mv.z;}',
+  fragmentShader:'varying float vA;void main(){if(vA>=1.)discard;float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.66,.54,.41,smoothstep(.5,0.,d)*(1.-vA)*.42);}'}));
+dust.frustumCulled=false;scene.add(dust);
+
+/* ---------- physics world (ragdoll + crashed bike) ---------- */
+const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.81,0)});
+world.broadphase=new CANNON.SAPBroadphase(world);world.solver.iterations=20;world.allowSleep=false;
+world.defaultContactMaterial.friction=.55;world.defaultContactMaterial.restitution=.08;
+const GW=1,GR=2,GB=4;
+function staticBody(shape,pos,quat){const b=new CANNON.Body({mass:0,collisionFilterGroup:GW,collisionFilterMask:GR|GB});b.addShape(shape);
+  if(pos)b.position.copy(pos);if(quat)b.quaternion.copy(quat);world.addBody(b);return b}
+staticBody(new CANNON.Plane(),null,new CANNON.Quaternion().setFromEuler(-Math.PI/2,0,0));
+for(const [s0,s1,up] of [[A,B,1],[C,D,-1]]){const len=Math.hypot(s1-s0,H),ang=Math.atan2(H,s1-s0)*up;
+  staticBody(new CANNON.Box(new CANNON.Vec3(2.5,.05,len/2)),new CANNON.Vec3(R,H/2-.05,-HALF+(s0+s1)/2),new CANNON.Quaternion().setFromEuler(-ang,0,0))}
+
+/* ---------- bike + rider hierarchy ---------- */
+const yawG=new THREE.Group(),pitchG=new THREE.Group(),leanG=new THREE.Group(),wheelieG=new THREE.Group(),bikeOff=new THREE.Group();
+yawG.add(pitchG);pitchG.add(leanG);leanG.add(wheelieG);wheelieG.add(bikeOff);scene.add(yawG);
+let bk=null,rd=null,ready=false;
+function setMsg(t,f){$('lMsg').textContent=t;if(f!=null)$('lBar').style.width=(f*100).toFixed(0)+'%'}
+/* Two ways to get the GLBs, same bytes either way:
+   GLB_BASE set (tools/rider_test): plain .glb files fetched from that folder (needs an http server).
+   GLB_BASE unset (claude.ai artifact): base64 .txt copies next to the page (that host does not serve .glb). */
+const GLB_BASE=window.GLB_BASE||null;
+async function fetchGLB(name,approxBytes,label){const r=await fetch(GLB_BASE?GLB_BASE+name:name+'.b64.txt');if(!r.ok)throw new Error('HTTP '+r.status+' '+name);
+  const rdr=r.body.getReader(),parts=[];let got=0;const total=GLB_BASE?approxBytes:Math.ceil(approxBytes*4/3),k=GLB_BASE?1:.75;
+  for(;;){const {done,value}=await rdr.read();if(done)break;parts.push(value);got+=value.length;
+    setMsg(`${label}: ${(got*k/1024|0)} of ${(approxBytes/1024|0)} KB`,Math.min(1,got/total))}
+  const ab=await new Blob(parts).arrayBuffer();if(GLB_BASE)return ab;
+  const txt=new TextDecoder().decode(ab).trim(),bin=atob(txt),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+/* every export is EXT_meshopt_compression (decoder is bundled with three, no CDN worker); Draco is not used */
+async function loadGLB(name,bytes,label){const buf=await fetchGLB(name,bytes,label);setMsg('Decoding '+label+'…',1);
+  return new Promise((res,rej)=>{const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+  const to=setTimeout(()=>rej(new Error('timeout')),25000);
+  ld.parse(buf,'',g=>{clearTimeout(to);res(g)},e=>{clearTimeout(to);rej(e)})})}
+function findNode(root,name){let hit=null;root.traverse(o=>{if(!hit&&o.name===name)hit=o});return hit}
+/* helmet_retro_01.glb is stored at the A-pose rest (extras attach_bone='head', attach_space='rest_world'):
+   local = inverse(head bone rest world) * helmet world, taken once at load before any pose */
+function attachHelmet(rider,helmet){rider.updateMatrixWorld(true);helmet.updateMatrixWorld(true);
+  const parts=[];helmet.traverse(o=>{if(o.userData.attach_bone)parts.push(o)});
+  for(const o of parts){const bone=findNode(rider,o.userData.attach_bone);if(!bone)continue;
+    const m=new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(o.matrixWorld);
+    bone.add(o);m.decompose(o.position,o.quaternion,o.scale)}}
+let riderScene=null,lodLevel=0;
+const isLOD1=o=>{for(let p=o;p;p=p.parent)if(/_LOD1/.test(p.name))return true;return false};
+function setLOD(root,l){root.traverse(o=>{if(o.isMesh&&!colGroup.includes(o))o.visible=isLOD1(o)===(l===1)})}
+function lodTris(root,l){let t=0;root.traverse(o=>{if(o.isMesh&&!colGroup.includes(o)&&isLOD1(o)===(l===1))t+=o.geometry.index?o.geometry.index.count/3:o.geometry.attributes.position.count/3});return t}
+function prepMeshes(root){root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;
+  for(const m of [].concat(o.material))for(const t of ['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[t])m[t].anisotropy=renderer.capabilities.getMaxAnisotropy()}})}
+/* rider_gear is procedural in Blender: per-face _gear id picks leather / metal / rubber / navy, plus a fine grain (same table as the .blend) */
+function gearMaterial(m){if(m.userData.gear)return;m.userData.gear=true;m.color.set(0xffffff);m.roughness=1;m.metalness=1;m.map=null;
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float _gear;varying float vGear;varying vec3 vObjP;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvGear=_gear;vObjP=position;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGear;varying vec3 vObjP;\nfloat gHash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}')
+      .replace('#include <color_fragment>','#include <color_fragment>\nint gid=int(vGear+.5);vec3 gc=gid==1?vec3(.62,.62,.64):gid==2?vec3(.018):gid==3?vec3(.016,.031,.11):vec3(.012,.012,.013);\nfloat gn=.5+.16*(gHash(floor(vObjP*900.))-.5);diffuseColor.rgb=gc*(.75+.25*gn*2.);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gid==1?.22:gid==2?.8:gid==3?.52:.42;')
+      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=gid==1?1.:0.;')};
+  m.needsUpdate=true}
+
+const POSES=[['ride_sit','Sit'],['ride_lean_forward','Lean forward'],['ride_lean_back','Lean back'],['ride_lean_left','Lean left'],['ride_lean_right','Lean right'],
+  ['ride_stand','Stand'],['ride_wheelie','Wheelie'],['ride_air_superman','Superman'],['ride_air_nohands','No hands']];
+const SHORT={ride_sit:'sit',ride_lean_forward:'fwd',ride_lean_back:'back',ride_lean_left:'lean L',ride_lean_right:'lean R',ride_stand:'stand',ride_wheelie:'wheelie',ride_air_superman:'superman',ride_air_nohands:'no hands'};
+const pSel=$('pSel');for(const [k,n] of POSES){const o=document.createElement('option');o.value=k;o.textContent=n;pSel.appendChild(o)}
+const SPRING_LEN={hair_tail_1:.0871,hair_tail_2:.102,chest_soft_L:.0502,chest_soft_R:.0502,glute_soft_L:.045,glute_soft_R:.045};
+
+/* temporaries */
+const v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),v4=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),m1=new THREE.Matrix4();
+const wpos=(o,v)=>o.getWorldPosition(v),wquat=(o,q)=>o.getWorldQuaternion(q);
+function setWorldQuat(b,q){b.parent.getWorldQuaternion(q2);b.quaternion.copy(q2.invert().multiply(q));b.updateMatrixWorld(true)}
+function rotWorld(b,q){wquat(b,q1);setWorldQuat(b,q1.premultiply(q))}
+
+function buildRider(g){
+  const root=g.scene,B={};root.traverse(o=>{if(o.isBone)B[o.name]=o});
+  const meshes={};root.traverse(o=>{if(o.isMesh)meshes[o.name]=o});
+  /* single-key ride poses: read each clip's key per bone and blend them ourselves every frame
+     (AnimationMixer skips writing values that did not change, so IK/spring edits would pile up) */
+  const clips={};
+  for(const c of g.animations){const P={};
+    for(const t of c.tracks){const [bn,prop]=t.name.split('.');if(!B[bn])continue;P[bn]=P[bn]||{};
+      if(prop==='quaternion')P[bn].q=new THREE.Quaternion().fromArray(t.values,0);else if(prop==='position')P[bn].p=new THREE.Vector3().fromArray(t.values,0)}
+    clips[c.name]=P}
+  const rest={};for(const n in B)rest[n]=B[n].quaternion.clone();
+  root.updateMatrixWorld(true);
+  const bindWQ={};for(const n in B)bindWQ[n]=wquat(B[n],new THREE.Quaternion());
+  const kneeRest={};for(const s of 'LR')kneeRest[s]=THREE.MathUtils.radToDeg(bindWQ['thigh_'+s].angleTo(bindWQ['shin_'+s]));
+  const corr={};for(const s of 'LR'){const j=JSON.parse(B['shin_'+s].userData.rd_corrective);corr[s]=j}
+  const rag=[];root.traverse(o=>{if(o.isBone&&o.userData.rd_ragdoll)rag.push(o)});
+  const springs=Object.keys(SPRING_LEN).map(n=>({b:B[n],len:SPRING_LEN[n],k:B[n].userData.spring_stiffness,c:B[n].userData.spring_damping,
+    max:B[n].userData.spring_max_offset_cm/100,col:B[n].userData.spring_collide||[],p:new THREE.Vector3(),v:new THREE.Vector3(),tPrev:new THREE.Vector3(),init:false,off:0}));
+  return {root,B,meshes,clips,rest,bindWQ,kneeRest,corr,rag,springs,w:Object.fromEntries(POSES.map(([k])=>[k,k==='ride_sit'?1:0])),ik:{}};
+}
+const _aq=new THREE.Quaternion(),_ap=new THREE.Vector3();
+function applyWeights(r,w){let sum=0;for(const k in w)sum+=w[k]||0;sum=sum||1;
+  for(const n in r.B){let qw=0,pw=0;_aq.set(0,0,0,0);_ap.set(0,0,0);
+    for(const k in r.clips){const wk=(w[k]||0)/sum,e=r.clips[k][n];if(wk<1e-5||!e)continue;
+      if(e.q){const s=(_aq.x*e.q.x+_aq.y*e.q.y+_aq.z*e.q.z+_aq.w*e.q.w)<0?-wk:wk;_aq.x+=e.q.x*s;_aq.y+=e.q.y*s;_aq.z+=e.q.z*s;_aq.w+=e.q.w*s;qw+=wk}
+      if(e.p){_ap.addScaledVector(e.p,wk);pw+=wk}}
+    const b=r.B[n];
+    if(qw>0)b.quaternion.copy(_aq.normalize());else b.quaternion.copy(r.rest[n]);
+    if(pw>0)b.position.copy(_ap.multiplyScalar(1/pw));else if(r.restPos)b.position.copy(r.restPos[n])}
+  r.root.updateMatrixWorld(true)}
+/* per-pose hand target in fork space and foot target in bike space, measured from each solved pose */
+function captureIK(r){const fi=new THREE.Matrix4().copy(bk.fork.matrixWorld).invert(),bi=new THREE.Matrix4().copy(bk.root.matrixWorld).invert();
+  for(const [p] of POSES){const w={};w[p]=1;applyWeights(r,w);r.ik[p]={};
+    for(const s of 'LR'){r.ik[p]['hand'+s]=m1.copy(fi).multiply(r.B['hand_'+s].matrixWorld).clone();r.ik[p]['foot'+s]=m1.copy(bi).multiply(r.B['foot_'+s].matrixWorld).clone()}}
+  applyWeights(r,r.w)}
+function blendTarget(r,key,ref,skip){const P=new THREE.Vector3(),Q=new THREE.Quaternion(),tp=new THREE.Vector3(),tq=new THREE.Quaternion(),ts=new THREE.Vector3();let acc=0;
+  for(const [p] of POSES){const w=r.w[p];if(w<1e-4||p===skip)continue;m1.multiplyMatrices(ref.matrixWorld,r.ik[p][key]).decompose(tp,tq,ts);
+    acc+=w;P.addScaledVector(tp,w);if(acc===w)Q.copy(tq);else Q.slerp(tq,w/acc)}
+  return acc>0?{p:P.multiplyScalar(1/acc),q:Q,w:acc}:null}
+function twoBone(a,b,c,T,TQ){
+  const A=wpos(a,new THREE.Vector3()),Bp=wpos(b,new THREE.Vector3()),Cp=wpos(c,new THREE.Vector3());
+  const l1=A.distanceTo(Bp),l2=Bp.distanceTo(Cp),d=THREE.MathUtils.clamp(A.distanceTo(T),Math.abs(l1-l2)+1e-3,l1+l2-1e-3);
+  const ba=v1.subVectors(A,Bp),bc=v2.subVectors(Cp,Bp),cur=ba.angleTo(bc),want=Math.acos(THREE.MathUtils.clamp((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1));
+  const n=v3.crossVectors(ba,bc);if(n.lengthSq()>1e-10){n.normalize();rotWorld(b,q1.setFromAxisAngle(n,want-cur).clone())}
+  wpos(c,Cp);v1.subVectors(Cp,A).normalize();v2.subVectors(T,A).normalize();rotWorld(a,new THREE.Quaternion().setFromUnitVectors(v1,v2));
+  if(TQ)setWorldQuat(c,TQ)}
+function limbIK(r,on){const drift={};
+  for(const s of 'LR'){
+    const h=blendTarget(r,'hand'+s,bk.fork,'ride_air_nohands'),hw=wpos(r.B['hand_'+s],new THREE.Vector3());
+    drift[s]=h?hw.distanceTo(h.p)*1000:0;
+    if(on&&h){const T=hw.clone().lerp(h.p,h.w),TQ=wquat(r.B['hand_'+s],new THREE.Quaternion()).slerp(h.q,h.w);twoBone(r.B['upperarm_'+s],r.B['forearm_'+s],r.B['hand_'+s],T,TQ)}
+    const f=blendTarget(r,'foot'+s,bk.root,'ride_air_superman');
+    if(on&&f){const fw=wpos(r.B['foot_'+s],new THREE.Vector3()),T=fw.lerp(f.p,f.w),TQ=wquat(r.B['foot_'+s],new THREE.Quaternion()).slerp(f.q,f.w);twoBone(r.B['thigh_'+s],r.B['shin_'+s],r.B['foot_'+s],T,TQ)}}
+  return drift}
+function correctives(r,on){const out={};
+  for(const s of 'LR'){const deg=THREE.MathUtils.radToDeg(wquat(r.B['thigh_'+s],q1).angleTo(wquat(r.B['shin_'+s],q2)))-r.kneeRest[s];
+    const c=r.corr[s],w=on?THREE.MathUtils.clamp((deg-c.start_deg)/(c.full_deg-c.start_deg),0,1):0;out[s]=[deg,w];
+    for(const mn of c.meshes){const m=r.meshes[mn];if(m&&m.morphTargetDictionary&&c.shape in m.morphTargetDictionary)m.morphTargetInfluences[m.morphTargetDictionary[c.shape]]=w}}
+  return out}
+/* spring bones: world-space particle at the bone tail, damped toward the animated tail, gravity relative to the bind frame */
+const GRAV=new THREE.Vector3(0,-9.81,0);
+/* frame the baked ride poses were authored in: the bike/rider root while riding, the pelvis (relative to the crash moment) as a ragdoll */
+function frameQ(r,out){if(rag)return wquat(r.B.pelvis,out).multiply(rag.pelInv).multiply(rag.rootQ);return wquat(r.root,out)}
+function collider(b){const u=b.userData,c=new THREE.Vector3().fromArray(u.rd_center||[0,0,0]);
+  if(u.rd_shape==='sphere')return{a:b.localToWorld(c.clone()),b:null,r:u.rd_radius};
+  const h=(u.rd_length||0)/2;return{a:b.localToWorld(c.clone().setY(c.y-h)),b:b.localToWorld(c.clone().setY(c.y+h)),r:u.rd_radius}}
+const _seg=new THREE.Line3(),_cp=new THREE.Vector3();
+const closest=(col,p,out)=>col.b?_seg.set(col.a,col.b).closestPointToPoint(p,true,out):out.copy(col.a);
+/* push out of a collider, but never further than the animated pose itself sits: the modelled ponytail rests on the suit */
+function pushOut(p,col,pad,ti){const rr=Math.min(col.r+pad,ti.distanceTo(closest(col,ti,_cp)));
+  closest(col,p,_cp);const d=p.distanceTo(_cp);if(d<rr&&d>1e-6)p.sub(_cp).multiplyScalar(rr/d).add(_cp)}
+function springs(r,dt,on,reset){let hair=0;
+  for(const S of r.springs){const b=S.b;b.updateMatrixWorld(true);
+    const head=wpos(b,new THREE.Vector3()),T=b.localToWorld(new THREE.Vector3(0,S.len,0));
+    if(!on||reset||!S.init||S.p.distanceTo(T)>1){S.p.copy(T);S.v.set(0,0,0);S.tPrev.copy(T);S.init=true;S.off=0;continue}
+    if(dt>0){const n=4,h=dt/n,vt=v1.subVectors(T,S.tPrev).divideScalar(dt);
+      frameQ(r,q1);
+      const gx=v2.copy(GRAV).applyQuaternion(q1).negate().add(GRAV);
+      const cols=S.col.map(n=>collider(r.B[n]));
+      for(let i=1;i<=n;i++){const ti=v3.lerpVectors(S.tPrev,T,i/n);
+        const a=v4.subVectors(ti,S.p).multiplyScalar(S.k).addScaledVector(S.v.clone().sub(vt),-S.c).add(gx);
+        S.v.addScaledVector(a,h);S.p.addScaledVector(S.v,h);
+        const off=S.p.clone().sub(ti);if(off.length()>S.max){off.setLength(S.max);S.p.copy(ti).add(off)}
+        for(const c of cols)pushOut(S.p,c,.02,ti)}
+      S.tPrev.copy(T)}
+    S.off=S.p.distanceTo(T);if(b.name.startsWith('hair'))hair=Math.max(hair,S.off);
+    rotWorld(b,new THREE.Quaternion().setFromUnitVectors(v1.subVectors(T,head).normalize(),v2.subVectors(S.p,head).normalize()))}
+  return hair}
+
+/* collider + bone overlays */
+const colGroup=[];let bonesHelper=null;
+function buildOverlays(r){const mat=new THREE.MeshBasicMaterial({color:0x37e0ff,wireframe:true,transparent:true,opacity:.55,depthTest:false});
+  for(const b of r.rag){const u=b.userData;let g;
+    if(u.rd_shape==='capsule')g=new THREE.CapsuleGeometry(u.rd_radius,u.rd_length,3,10);
+    else if(u.rd_shape==='box'){const e=u.rd_half_extents;g=new THREE.BoxGeometry(e[0]*2,e[1]*2,e[2]*2)}
+    else g=new THREE.SphereGeometry(u.rd_radius,12,8);
+    const m=new THREE.Mesh(g,mat);m.position.fromArray(u.rd_center||[0,0,0]);
+    if(u.rd_box_rotation){const q=u.rd_box_rotation;m.quaternion.set(q[1],q[2],q[3],q[0])}
+    m.renderOrder=5;m.visible=false;b.add(m);colGroup.push(m)}
+  const smat=new THREE.MeshBasicMaterial({color:0xffc400,depthTest:false});
+  for(const S of r.springs){S.dot=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),smat);S.dot.renderOrder=6;S.dot.visible=false;scene.add(S.dot)}
+  bonesHelper=new THREE.SkeletonHelper(r.root);bonesHelper.visible=false;scene.add(bonesHelper)}
+
+/* ragdoll from rd_* extras */
+let rag=null;
+function eulerMid(lim){const ord=(lim.order||'XYZ').split('').reverse().join(''),m=k=>THREE.MathUtils.degToRad(((lim[k]||[0,0])[0]+(lim[k]||[0,0])[1])/2);
+  return new THREE.Quaternion().setFromEuler(new THREE.Euler(m('x'),m('y'),m('z'),ord))}
+const half=(lim,k)=>THREE.MathUtils.degToRad(Math.abs((lim[k]||[0,0])[1]-(lim[k]||[0,0])[0])/2);
+const cv=v=>new CANNON.Vec3(v.x,v.y,v.z),cq=q=>new CANNON.Quaternion(q.x,q.y,q.z,q.w);
+function startCrash(vel){const r=rd;r.root.updateMatrixWorld(true);
+  scene.attach(r.root);scene.attach(bk.root);r.root.updateMatrixWorld(true);
+  const bodies={},cons=[];
+  for(const b of r.rag){const u=b.userData,bp=wpos(b,new THREE.Vector3()),bq=wquat(b,new THREE.Quaternion());
+    const ctr=new THREE.Vector3().fromArray(u.rd_center||[0,0,0]),pos=ctr.clone().applyQuaternion(bq).add(bp);
+    const body=new CANNON.Body({mass:u.rd_mass,collisionFilterGroup:GR,collisionFilterMask:GW,linearDamping:.05,angularDamping:.35});
+    if(u.rd_shape==='capsule'){const rr=u.rd_radius,l=u.rd_length;body.addShape(new CANNON.Cylinder(rr,rr,l,8));
+      body.addShape(new CANNON.Sphere(rr),new CANNON.Vec3(0,l/2,0));body.addShape(new CANNON.Sphere(rr),new CANNON.Vec3(0,-l/2,0))}
+    else if(u.rd_shape==='box'){const e=u.rd_half_extents,qr=u.rd_box_rotation||[1,0,0,0];body.addShape(new CANNON.Box(new CANNON.Vec3(...e)),new CANNON.Vec3(),new CANNON.Quaternion(qr[1],qr[2],qr[3],qr[0]))}
+    else body.addShape(new CANNON.Sphere(u.rd_radius));
+    body.position.copy(cv(pos));body.quaternion.copy(cq(bq));
+    body.velocity.set(vel.x+(Math.random()-.5)*.6,vel.y+2.2+Math.random()*.6,vel.z+(Math.random()-.5)*.6);
+    world.addBody(body);bodies[b.name]={body,ctr,b}}
+  for(const b of r.rag){const pb=b.parent;if(!pb||!bodies[pb.name])continue;const lim=JSON.parse(b.userData.rd_limits||'{}');if(lim.space==='free_root')continue;
+    const A=bodies[pb.name].body,Bd=bodies[b.name].body,piv=cv(wpos(b,new THREE.Vector3()));
+    const pA=A.pointToLocalFrame(piv),pB=Bd.pointToLocalFrame(piv);
+    const rq=r.rest[b.name],axisA=new THREE.Vector3(0,1,0).applyQuaternion(rq.clone().multiply(eulerMid(lim)));
+    const axisB=new THREE.Vector3(0,1,0);
+    /* body frames hold rd_center offsets only along bone Y, so pivots sit on the bone axis; express axisB in child body frame = bone frame */
+    const ang=Math.max(half(lim,'x'),half(lim,'z'),.03),tw=Math.max(half(lim,'y'),.03);
+    const c=new CANNON.ConeTwistConstraint(A,Bd,{pivotA:pA,pivotB:pB,axisA:cv(axisA),axisB:cv(axisB),angle:ang,twistAngle:tw,maxForce:1e5,collideConnected:false});
+    world.addConstraint(c);cons.push(c);
+    if(half(lim,'y')<.01&&half(lim,'z')<.01&&half(lim,'x')>.1){const ax=new THREE.Vector3(1,0,0).applyQuaternion(rq);
+      const hc=new CANNON.HingeConstraint(A,Bd,{pivotA:pA,pivotB:pB,axisA:cv(ax),axisB:new CANNON.Vec3(1,0,0),maxForce:1e5,collideConnected:false});world.addConstraint(hc);cons.push(hc)}}
+  /* bike: one box body from its bounds */
+  const bb=new THREE.Box3().setFromObject(bk.body0),ctr=bb.getCenter(new THREE.Vector3()),hs=bb.getSize(new THREE.Vector3()).multiplyScalar(.5);
+  const bq=wquat(bk.root,new THREE.Quaternion()),bl=bk.root.worldToLocal(ctr.clone());
+  const bike=new CANNON.Body({mass:105,collisionFilterGroup:GB,collisionFilterMask:GW,linearDamping:.1,angularDamping:.2});
+  bike.addShape(new CANNON.Box(new CANNON.Vec3(Math.min(hs.x,.3),hs.y*.8,hs.z*.9)));bike.position.copy(cv(ctr));bike.quaternion.copy(cq(bq));
+  bike.velocity.set(vel.x*.55,vel.y+1,vel.z*.55);const fw=new THREE.Vector3(0,0,1).applyQuaternion(bq);bike.angularVelocity.set(fw.x*3,fw.y*3+1.5,fw.z*3);world.addBody(bike);
+  const keep={};for(const S of r.springs)keep[S.b.name]=S.b.quaternion.clone();
+  rag={bodies,cons,bike,bl,keep,t:0,pelInv:wquat(r.B.pelvis,new THREE.Quaternion()).invert(),rootQ:wquat(r.root,new THREE.Quaternion())};$('sRag').textContent=`${Object.keys(bodies).length} bodies · ${cons.length} joints`}
+function stepRagdoll(dt){if(dt>0)world.step(1/120,dt,10);rag.t+=dt;
+  const r=rd,tq=new THREE.Quaternion(),tp=new THREE.Vector3();
+  for(const b of r.rag){const e=rag.bodies[b.name];if(!e)continue;const bq=e.body.quaternion,bp=e.body.position;tq.set(bq.x,bq.y,bq.z,bq.w);
+    if(!b.parent.isBone||!rag.bodies[b.parent.name]){tp.set(bp.x,bp.y,bp.z).sub(e.ctr.clone().applyQuaternion(tq));b.parent.updateMatrixWorld(true);b.position.copy(b.parent.worldToLocal(tp))}
+    setWorldQuat(b,tq)}
+  for(const S of r.springs)S.b.quaternion.copy(rag.keep[S.b.name]);r.root.updateMatrixWorld(true);
+  const bb=rag.bike,q=new THREE.Quaternion(bb.quaternion.x,bb.quaternion.y,bb.quaternion.z,bb.quaternion.w);
+  bk.root.quaternion.copy(q);bk.root.position.set(bb.position.x,bb.position.y,bb.position.z).sub(rag.bl.clone().applyQuaternion(q))}
+function endCrash(){for(const e of Object.values(rag.bodies))world.removeBody(e.body);for(const c of rag.cons)world.removeConstraint(c);world.removeBody(rag.bike);rag=null;
+  for(const o of [rd.root,bk.root]){bikeOff.add(o);o.position.set(0,0,0);o.quaternion.identity()}
+  for(const n in rd.B){rd.B[n].quaternion.copy(rd.rest[n]);rd.B[n].position.copy(rd.restPos[n])}
+  $('sRag').textContent='off';$('bCrash').textContent='Crash';$('bCrash').setAttribute('aria-pressed','false');springReset=true}
+
+/* ---------- load ---------- */
+(async()=>{let g,label;
+  try{g=await loadGLB('bike_1.glb',1145360,'bike_1');label='bike_1'}catch(e){setMsg('Could not load the bike: '+(e.message||e));return}
+  let gr,gh;try{gr=await loadGLB('rider_female_01.glb',683860,'rider_female_01');gh=await loadGLB('helmet_retro_01.glb',226400,'helmet_retro_01')}catch(e){setMsg('Could not load the rider: '+(e.message||e));return}
+  const root=g.scene;prepMeshes(root);bikeOff.add(root);
+  const mk=(n,sfx)=>{const o=findNode(root,n+sfx);o.userData.q0=o.quaternion.clone();o.userData.s0=o.scale.clone();return o};
+  const body0=findNode(root,'bike_body'),body1=findNode(root,'bike_body_LOD1');if(body1)body1.visible=false;
+  bk={root,body0,fork:mk('fork',''),wf:mk('wheel_front',''),wr:mk('wheel_rear',''),sa:mk('swingarm',''),sh:mk('shock_rear','')};
+  root.updateMatrixWorld(true);const ax=root.worldToLocal(wpos(bk.wr,new THREE.Vector3()));wheelieG.position.copy(ax);bikeOff.position.copy(ax).negate();
+  attachHelmet(gr.scene,gh.scene);prepMeshes(gr.scene);/* gear shader only on rider_gear: LOD1 carries _gear on its rider_body primitive too, and rider_body is shared with LOD0 (that was the black face) */
+  gr.scene.traverse(o=>{if(o.isMesh&&o.geometry.attributes._gear&&o.material.name==='rider_gear')gearMaterial(o.material)});setLOD(gr.scene,0);bikeOff.add(gr.scene);rd=buildRider(gr);rd.restPos={};for(const n in rd.B)rd.restPos[n]=rd.B[n].position.clone();
+  scene.updateMatrixWorld(true);captureIK(rd);buildOverlays(rd);
+  riderScene=gr.scene;const tris=lodTris(gr.scene,0),tris1=lodTris(gr.scene,1);
+  $('sFile').textContent=`${label} · rider ${(tris/1000).toFixed(1)}k / LOD1 ${(tris1/1000).toFixed(1)}k tris (L), all meshopt: bike 1.15, rider 0.68, helmet 0.23 MB`;$('load').remove();ready=true})();
+
+/* ---------- controls ---------- */
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enabled=false;orbit.enableDamping=true;orbit.minDistance=.8;orbit.maxDistance=40;orbit.maxPolarAngle=Math.PI*.495;
+let playing=true,slow=false,camMode='chase',poseMode='auto',springReset=false;const sys={ik:true,spring:true,corr:true,col:false,bones:false};
+const press=(sel,el)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b===el?'true':'false'));
+function setPlay(v){playing=v;const b=$('bPlay');b.textContent=v?'Riding':'Paused';b.setAttribute('aria-pressed',String(v))}
+$('bPlay').onclick=()=>setPlay(!playing);
+$('bSlow').onclick=e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',String(slow))};
+function toggleCrash(){if(!ready)return;if(rag){endCrash();return}
+  const p=pathAt(s),[,dh]=heightAt(s);const vel=new THREE.Vector3(p.dx,dh,p.dz).normalize().multiplyScalar(V);startCrash(vel);
+  $('bCrash').textContent='Back on bike';$('bCrash').setAttribute('aria-pressed','true')}
+$('bCrash').onclick=toggleCrash;
+function setCam(m){camMode=m;orbit.enabled=m==='orbit';press('[data-cam]',document.querySelector(`[data-cam="${m}"]`));
+  if(m==='orbit'){orbit.target.copy(focus);lastT.copy(focus)}if(m!=='side')camera.fov=55;camera.updateProjectionMatrix()}
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
+pSel.onchange=()=>{poseMode=pSel.value};
+document.querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{const k=b.dataset.sys;sys[k]=!sys[k];b.setAttribute('aria-pressed',String(sys[k]));
+  if(k==='col'){colGroup.forEach(m=>m.visible=sys.col);rd&&rd.springs.forEach(S=>S.dot.visible=sys.col)}if(k==='bones'&&bonesHelper)bonesHelper.visible=sys.bones;if(k==='spring')springReset=true});
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&e.code==='Space')return;if(e.target.tagName==='SELECT')return;
+  if(e.code==='Space'){e.preventDefault();setPlay(!playing)}if(e.code==='KeyX')toggleCrash();if(e.code==='KeyL'&&riderScene){lodLevel^=1;setLOD(riderScene,lodLevel)}
+  if(e.code==='KeyC'){const m=['chase','close','side','orbit'];setCam(m[(m.indexOf(camMode)+1)%4])}});
+
+/* ---------- ride choreography: which pose the track asks for ---------- */
+const ss=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+let lap=0;
+function trackPose(s,leanFrac){const w={};for(const [k] of POSES)w[k]=0;
+  if(s<L){if(s<6)w.ride_sit=1;else if(s<17)w.ride_stand=1;else if(s<B)w.ride_lean_forward=1;
+    else if(s<C){const trick=['ride_air_superman','ride_air_nohands','ride_stand'][lap%3],k=ss(B+.5,B+3.5,s)*(1-ss(C-4,C-1,s));w[trick]+=k;w.ride_stand+=1-k}
+    else if(s<D+3)w.ride_lean_back=1;else w.ride_sit=1;return{w,wh:0}}
+  if(s>=L+ARC&&s<2*L+ARC){const u=s-L-ARC;let wh=0;
+    if(u>=8&&u<40){wh=ss(8,11,u)*(1-ss(36,40,u));w.ride_wheelie=wh;w.ride_sit=1-wh}else if(u>=40&&u<50)w.ride_lean_forward=1;else w.ride_sit=1;return{w,wh}}
+  w.ride_lean_right=leanFrac;w.ride_sit=1-leanFrac;return{w,wh:0}}
+
+/* ---------- loop ---------- */
+const V=12.5,LEANMAX=Math.atan(V*V/(9.81*R));
+const bikePos=new THREE.Vector3(),focus=new THREE.Vector3(),lastT=new THREE.Vector3(),fwd=new THREE.Vector3(),tmp=new THREE.Vector3(),look=new THREE.Vector3();
+const qx=new THREE.Quaternion(),qy=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0);
+const SIDE_CAM=new THREE.Vector3(R+10,1.7,-HALF+30);
+let s=2,lean=0,steer=0,spinF=0,spinR=0,wasAir=false,landT=9,fpsT=0,fpsN=0,first=true,wheelie=0,drift={L:0,R:0},knee=null,hair=0;
+const clock=new THREE.Clock();
+function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  dust.material.uniforms.uScale.value=h*renderer.getPixelRatio()*.9}
+new ResizeObserver(resize).observe(app);resize();
+renderer.setAnimationLoop(()=>{const raw=clock.getDelta(),rdt=Math.min(raw,.05),dt=playing?rdt*(slow?.25:1):0;
+  const moving=!rag;if(moving){const ns=s+V*dt;if(ns>=TOTAL)lap++;s=ns%TOTAL}
+  const p=pathAt(s),[h,dh]=heightAt(s),ahead=pathAt(s+4),air=s>B&&s<C;
+  if(wasAir&&!air)landT=0;wasAir=air;landT+=dt;
+  const comp=.05*Math.exp(-landT*5)*Math.abs(Math.cos(landT*9));
+  bikePos.set(p.x,h,p.z);
+  if(moving){yawG.position.copy(bikePos);yawG.rotation.y=Math.atan2(p.dx,p.dz);pitchG.rotation.x=-Math.atan(dh);
+    const leanT=ahead.k?LEANMAX:0;lean+=(leanT-lean)*(1-Math.exp(-dt*3));leanG.rotation.z=lean;
+    steer+=((ahead.k?-.07:0)-steer)*(1-Math.exp(-dt*3));leanG.position.y=-comp*.6+(air?0:Math.sin(s*1.1)*.002);
+    spinF+=V*dt/.346;spinR+=V*dt/.339}
+  fwd.set(p.dx,dh,p.dz).normalize();
+  if(ready){
+    const tp=trackPose(s,lean/LEANMAX);let want=tp.w;
+    if(poseMode!=='auto'){want={};for(const [k] of POSES)want[k]=k===poseMode?1:0}
+    const wt=poseMode==='auto'?tp.wh:(poseMode==='ride_wheelie'?1:0);wheelie+=(wt-wheelie)*(1-Math.exp(-(dt>0?dt:rdt)*4));wheelieG.rotation.x=-wheelie*THREE.MathUtils.degToRad(24);
+    const saAng=comp*1.3+(air?-.06:0);const r=bk;
+    if(moving){r.fork.quaternion.copy(r.fork.userData.q0).multiply(qy.setFromAxisAngle(Y,steer));
+      r.wf.quaternion.copy(r.wf.userData.q0).multiply(qx.setFromAxisAngle(X,spinF));r.wr.quaternion.copy(r.wr.userData.q0).multiply(qx.setFromAxisAngle(X,spinR));
+      r.sa.quaternion.copy(r.sa.userData.q0).multiply(qx.setFromAxisAngle(X,saAng));r.sh.scale.copy(r.sh.userData.s0);r.sh.scale.y*=1-saAng*1.1}
+    scene.updateMatrixWorld(true);
+    if(rag)stepRagdoll(dt);
+    else{const k=1-Math.exp(-(dt>0?dt:rdt)*7);for(const key in rd.w)rd.w[key]+=(want[key]-rd.w[key])*k;
+      applyWeights(rd,rd.w);const d=limbIK(rd,sys.ik);drift.L+=(d.L-drift.L)*.1;drift.R+=(d.R-drift.R)*.1}
+    knee=correctives(rd,sys.corr);hair=springs(rd,dt,sys.spring,springReset);springReset=false;
+    if(sys.col)for(const S of rd.springs)S.dot.position.copy(S.p.lengthSq()?S.p:S.b.getWorldPosition(tmp));
+    wpos(rag?rd.B.pelvis:bk.root,focus);if(!rag)focus.y+=.9;
+    if(!air&&dt>0&&moving){const n=Math.min(6,Math.round(V*dt*5+R0()));for(let i=0;i<n;i++){const j=dNext++%DN;
+      tmp.set(0,0,-.78).applyAxisAngle(Y,yawG.rotation.y).add(bikePos);dPos.set([tmp.x+(R0()-.5)*.3,tmp.y+.05,tmp.z+(R0()-.5)*.3],j*3);
+      dVel.set([-fwd.x*2+(R0()-.5)*1.2,.5+R0()*.8,-fwd.z*2+(R0()-.5)*1.2],j*3);dAge[j]=0}}}
+  else focus.copy(bikePos);
+  for(let j=0;j<DN;j++)if(dAge[j]<1){dAge[j]=Math.min(1,dAge[j]+rdt*(slow?.25:1)/1.7);for(let k=0;k<3;k++)dPos[j*3+k]+=dVel[j*3+k]*dt;dVel[j*3+1]*=.98}
+  dGeo.attributes.position.needsUpdate=true;dGeo.attributes.aAge.needsUpdate=true;
+  /* camera */
+  const camK=first?1:1-Math.exp(-rdt*4);first=false;
+  if(camMode==='chase'){if(rag)tmp.set(-fwd.x*5,2.4,-fwd.z*5).add(focus);else{tmp.set(-p.dx*4.6,1.7,-p.dz*4.6).add(bikePos);tmp.y=Math.max(tmp.y,h*.6+1.4)}
+    camera.position.lerp(tmp,camK);look.copy(focus);if(!rag)look.addScaledVector(fwd,2).y-=.1;camera.lookAt(look)}
+  else if(camMode==='close'){if(rag)tmp.set(2.2,1.4,2.2).add(focus);else tmp.set(-1.7,1.55,2.1).applyQuaternion(yawG.quaternion).add(bikePos);
+    camera.position.lerp(tmp,first?1:1-Math.exp(-rdt*8));look.copy(focus);if(!rag)look.y+=.25;camera.lookAt(look)}
+  else if(camMode==='side'){camera.position.copy(SIDE_CAM);const d=camera.position.distanceTo(focus);
+    camera.fov=THREE.MathUtils.clamp(2*THREE.MathUtils.radToDeg(Math.atan(2.4/d)),6,60);camera.updateProjectionMatrix();camera.lookAt(focus)}
+  else{tmp.subVectors(focus,lastT);camera.position.add(tmp);orbit.target.add(tmp);orbit.update()}
+  lastT.copy(focus);
+  sun.position.copy(focus).addScaledVector(sunDir,40);sun.target.position.copy(focus);
+  renderer.render(scene,camera);
+  fpsT+=raw;fpsN++;if(fpsT>.5){$('sFps').textContent=Math.round(fpsN/fpsT)+' fps';fpsT=0;fpsN=0;
+    $('sTri').textContent=renderer.info.render.triangles.toLocaleString()+' · '+renderer.info.render.calls;
+    if(ready){const top=Object.entries(rd.w).filter(([,w])=>w>.04).sort((a,b)=>b[1]-a[1]).slice(0,2);
+      $('sPose').textContent=rag?'ragdoll':top.map(([k,w])=>`${SHORT[k]} ${Math.round(w*100)}%`).join(' · ');
+      $('sDrift').textContent=rag?'–':`${drift.L.toFixed(0)} / ${drift.R.toFixed(0)} mm${sys.ik?' (IK on)':''}`;
+      if(knee)$('sKnee').textContent=`${knee.L[0].toFixed(0)}° / ${knee.R[0].toFixed(0)}° · morph ${Math.round(knee.L[1]*100)}% / ${Math.round(knee.R[1]*100)}%`;
+      $('sHair').textContent=sys.spring?`${(hair*100).toFixed(1)} cm`:'off'}}});
+}
+</script>
+</body>

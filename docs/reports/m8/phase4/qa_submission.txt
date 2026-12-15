@@ -1,0 +1,39 @@
+== A. build folder (dist/)
+PASS  index.html at the archive root
+PASS  total size < 250 MiB (YouTube), < 300 MB (Playgama); aim ≤ 15 MiB  9.29 MiB
+PASS  file count ≤ 8000  55
+PASS  every file < 30 MiB  assets/rapier-fydst1je.js 4.13 MiB
+WARN  no file over 512 KiB (YouTube SHOULD)  assets/rapier-fydst1je.js 4231 KiB, assets/bike_1-CSpwy4Eg.glb 1119 KiB, assets/three-BtnWdKSK.js 800 KiB, assets/rider_female_01-D4k_BSlp.glb 671 KiB
+PASS  file names: letters, digits, _ - . only  []
+PASS  index.html references are relative (data: favicon allowed)  ["./playgama-bridge.js","data:,","./assets/index-DuxyW9HA.js","./assets/rolldown-runtime-P3Pd_6ND.js","./assets/three-BtnWdKSK.js","./assets/rapier-fydst1je.js","./assets/index-DHpymiYC.css"]
+PASS  Bridge SDK is the first script in <head>
+   absolute URLs as strings in our bundle (never requested, see B): assets/three-BtnWdKSK.js: http://www.w3.org/1999/xhtml
+
+== B. production build in the browser (real Playgama Bridge, local → platform "mock")
+PASS  Playgama Bridge initialised; the game talks only to Bridge  {"sdk":"2.5.3","platform":"mock"}
+PASS  game_ready sent, and only after the loader is gone  {"readySent":true,"loaderGone":true}
+PASS  playable < 5 s (YouTube SHOULD)  first frame + input 3855 ms, game_ready 4186 ms after navigation start (headless desktop, local server, cold cache)
+PASS  initial download (before game ready) ≤ 15 MiB, aim ≤ 8 MiB  4.42 MiB
+   loaded after game ready (lazy): sky_cloudtop2_4096-BOdDEs3j.webp, tuning-BIPLqrtW.js, underline2-CVgsygaE.svg, underline1-BfKc0UWJ.svg, spray-BaSiqUo1.svg
+PASS  no AudioContext before the first input
+PASS  language from the platform only, stored in the save  en
+PASS  audio starts on the first input  {"ctx":"running"}
+PASS  rotation / resize mid-ride keeps the run (same level, clock and distance keep going)  {"before":{"level":"1","t":7.6333333333333115,"d":135.5,"wallet":0},"after":{"level":"1","t":10.683333333333444,"d":209.16804224391157,"wallet":0,"w":390}}
+PASS  aspect 9x21 (360×840): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  aspect 9x16 (405×720): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  aspect 3x4 (600×800): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  aspect 1x1 (640×640): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  aspect 4x3 (800×600): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  aspect 16x9 (1280×720): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  aspect 21x9 (1260×540): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  aspect 32x9 (1600×450): fills the viewport, no page scroll, title buttons on screen  {"fill":true,"scroll":false,"over":[]}
+PASS  JS heap < 512 MB  46.75 MiB
+PASS  save data < 500 KiB (SHOULD) / 3 MiB (MUST)  now 843 B, worst case (200 items owned + tried + ad progress) 9489 B
+PASS  no external requests (load, first ride, shop, title, 8 aspect ratios)  52 requests, all local
+PASS  no page errors  []
+PASS  no console errors  []
+
+29/29 checks passed (1 SHOULD items as WARN)
+
+bundle breakdown: game code (.js) 5.25 MiB · models (.glb) 2.12 MiB · images 0.98 MiB · sounds 0.43 MiB · Playgama Bridge SDK 0.39 MiB · fonts 0.07 MiB · other 0.05 MiB
+largest files: assets/rapier-fydst1je.js 4231 KiB · assets/bike_1-CSpwy4Eg.glb 1119 KiB · assets/three-BtnWdKSK.js 800 KiB · assets/rider_female_01-D4k_BSlp.glb 671 KiB · playgama-bridge.js 404 KiB · assets/index-DuxyW9HA.js 329 KiB · assets/sky_cloudtop2_4096-BOdDEs3j.webp 292 KiB · assets/cloud_sea_1024-ClIjBwSC.webp 270 KiB · assets/helmet_retro_01-D6p_2NRx.glb 221 KiB · assets/rider_female_01_anims-DFciJ40h.glb 157 KiB

@@ -1,0 +1,235 @@
+{
+ "total": 9741549,
+ "count": 55,
+ "breakdown": {
+  "game code (.js)": 5504494,
+  "models (.glb)": 2219568,
+  "Playgama Bridge SDK": 413254,
+  "images": 1027511,
+  "sounds": 453564,
+  "other": 48638,
+  "fonts": 74520
+ },
+ "files": [
+  {
+   "path": "assets/rapier-fydst1je.js",
+   "size": 4332813
+  },
+  {
+   "path": "assets/bike_1-CSpwy4Eg.glb",
+   "size": 1145596
+  },
+  {
+   "path": "assets/three-BtnWdKSK.js",
+   "size": 819369
+  },
+  {
+   "path": "assets/rider_female_01-D4k_BSlp.glb",
+   "size": 686980
+  },
+  {
+   "path": "playgama-bridge.js",
+   "size": 413254
+  },
+  {
+   "path": "assets/index-DuxyW9HA.js",
+   "size": 337363
+  },
+  {
+   "path": "assets/sky_cloudtop2_4096-BOdDEs3j.webp",
+   "size": 299506
+  },
+  {
+   "path": "assets/cloud_sea_1024-ClIjBwSC.webp",
+   "size": 276352
+  },
+  {
+   "path": "assets/helmet_retro_01-D6p_2NRx.glb",
+   "size": 226400
+  },
+  {
+   "path": "assets/rider_female_01_anims-DFciJ40h.glb",
+   "size": 160592
+  },
+  {
+   "path": "assets/sky_cloudtop2_2048-DWI8_dvE.webp",
+   "size": 126624
+  },
+  {
+   "path": "assets/stroke2-BeJTYTJB.svg",
+   "size": 63765
+  },
+  {
+   "path": "assets/stroke1-Bzp69YqV.svg",
+   "size": 63723
+  },
+  {
+   "path": "assets/stroke3-o2dbAJtl.svg",
+   "size": 61582
+  },
+  {
+   "path": "assets/metal_impact-BAZMaGfc.mp3",
+   "size": 58514
+  },
+  {
+   "path": "assets/woohoo-B_jteCgR.mp3",
+   "size": 57061
+  },
+  {
+   "path": "assets/aaaaaah-DUpbcH4q.mp3",
+   "size": 45809
+  },
+  {
+   "path": "assets/index-DHpymiYC.css",
+   "size": 44629
+  },
+  {
+   "path": "assets/woooo-D14j0_yf.mp3",
+   "size": 38286
+  },
+  {
+   "path": "assets/ui_click-Cuomnb9a.mp3",
+   "size": 37622
+  },
+  {
+   "path": "assets/oooo-BLO5vrGN.mp3",
+   "size": 32643
+  },
+  {
+   "path": "assets/barrel-DEC1PTxX.mp3",
+   "size": 25389
+  },
+  {
+   "path": "assets/cone-6DboUEJ5.mp3",
+   "size": 25389
+  },
+  {
+   "path": "assets/metal_clank-CLs6YFUC.mp3",
+   "size": 25389
+  },
+  {
+   "path": "assets/spray-BaSiqUo1.svg",
+   "size": 23359
+  },
+  {
+   "path": "assets/aaah-M9fCu6mk.mp3",
+   "size": 22612
+  },
+  {
+   "path": "assets/saira-stencil-one-latin-400-normal-CaP09Fmm.woff2",
+   "size": 20896
+  },
+  {
+   "path": "assets/oof-DDy0OUxY.mp3",
+   "size": 19478
+  },
+  {
+   "path": "assets/grunt-CvK15GU_.mp3",
+   "size": 18224
+  },
+  {
+   "path": "assets/saira-condensed-latin-500-normal-DIdKjHXc.woff2",
+   "size": 18044
+  },
+  {
+   "path": "assets/saira-condensed-latin-700-normal-BpDqMSKw.woff2",
+   "size": 17808
+  },
+  {
+   "path": "assets/saira-condensed-latin-900-normal-D8eC782l.woff2",
+   "size": 17772
+  },
+  {
+   "path": "assets/woho-FgGDFsgR.mp3",
+   "size": 17597
+  },
+  {
+   "path": "assets/mark_block-DUOT7q47.svg",
+   "size": 16999
+  },
+  {
+   "path": "assets/hah-D2hcobCQ.mp3",
+   "size": 16970
+  },
+  {
+   "path": "assets/dab3-CSudAk83.svg",
+   "size": 16244
+  },
+  {
+   "path": "assets/dab2-92sOozBu.svg",
+   "size": 15838
+  },
+  {
+   "path": "assets/knob-C_vGu8zK.svg",
+   "size": 15420
+  },
+  {
+   "path": "assets/dab1-XrE6-oOl.svg",
+   "size": 14486
+  },
+  {
+   "path": "assets/hup-Dbv2ViJ4.mp3",
+   "size": 12581
+  },
+  {
+   "path": "assets/underline1-BfKc0UWJ.svg",
+   "size": 9494
+  },
+  {
+   "path": "assets/underline2-CVgsygaE.svg",
+   "size": 9381
+  },
+  {
+   "path": "assets/grain-YDfeEH1m.svg",
+   "size": 7384
+  },
+  {
+   "path": "assets/audioPanel-CR5SMRkI.js",
+   "size": 4694
+  },
+  {
+   "path": "assets/engine.worklet-B8BwIo33.js",
+   "size": 4669
+  },
+  {
+   "path": "assets/mark_arrow-BdXkWm-E.svg",
+   "size": 4316
+  },
+  {
+   "path": "assets/tuning-BIPLqrtW.js",
+   "size": 3237
+  },
+  {
+   "path": "index.html",
+   "size": 3146
+  },
+  {
+   "path": "assets/animTest-CoYz-ZXU.js",
+   "size": 2129
+  },
+  {
+   "path": "assets/tape2-D2JmC7Ki.svg",
+   "size": 1013
+  },
+  {
+   "path": "assets/tape1-CIuxyI6w.svg",
+   "size": 966
+  },
+  {
+   "path": "playgama-bridge-config.json",
+   "size": 863
+  },
+  {
+   "path": "assets/streaks-BsS7ZYyn.svg",
+   "size": 659
+  },
+  {
+   "path": "assets/tread-CvwEeVw9.svg",
+   "size": 400
+  },
+  {
+   "path": "assets/rolldown-runtime-P3Pd_6ND.js",
+   "size": 220
+  }
+ ]
+}

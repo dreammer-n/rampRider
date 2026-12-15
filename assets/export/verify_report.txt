@@ -1,0 +1,162 @@
+=== bike_1.glb (size limit 1258291 bytes)
+JSON: bytes 1145360 limit 1258291 extensions ['EXT_meshopt_compression', 'KHR_materials_clearcoat', 'KHR_materials_emissive_strength', 'EXT_texture_webp']
+JSON: images [('bike_1_normal_1k', 'image/webp', 204384), ('bike_1_orm_1k', 'image/webp', 172208), ('bike_1_basecolor_1k', 'image/webp', 139430)]
+JSON: tris {'wheel_front': 2064, 'fork': 2987, 'shock_rear': 340, 'wheel_rear': 2363, 'swingarm': 972, 'bike_body': 6369, 'wheel_front_LOD1': 823, 'fork_LOD1': 1194, 'shock_rear_LOD1': 171, 'wheel_rear_LOD1': 944, 'swingarm_LOD1': 388, 'bike_body_LOD1': 2546}
+JSON: bike hierarchy problems []
+JSON: hand_L at (np.float64(0.405), np.float64(-0.218), np.float64(1.212)) (Blender), error 0.0 mm
+JSON: hand_R at (np.float64(-0.405), np.float64(-0.224), np.float64(1.205)) (Blender), error 0.0 mm
+JSON: LOD0 tris 15095 LOD1 tris 6066 ratio 0.40
+JSON: materials ['body', 'paint', 'glass_emissive']
+IMPORT mesh bike_body              verts  9569 max_infl 0 unweighted 9569 sum_err 0.0000 keys []
+IMPORT mesh bike_body_LOD1         verts  4587 max_infl 0 unweighted 4587 sum_err 0.0000 keys []
+IMPORT mesh fork                   verts  5145 max_infl 0 unweighted 5145 sum_err 0.0000 keys []
+IMPORT mesh fork_LOD1              verts  2382 max_infl 0 unweighted 2382 sum_err 0.0000 keys []
+IMPORT mesh shock_rear             verts   698 max_infl 0 unweighted 698 sum_err 0.0000 keys []
+IMPORT mesh shock_rear_LOD1        verts   405 max_infl 0 unweighted 405 sum_err 0.0000 keys []
+IMPORT mesh swingarm               verts  1645 max_infl 0 unweighted 1645 sum_err 0.0000 keys []
+IMPORT mesh swingarm_LOD1          verts   748 max_infl 0 unweighted 748 sum_err 0.0000 keys []
+IMPORT mesh wheel_front            verts  2083 max_infl 0 unweighted 2083 sum_err 0.0000 keys []
+IMPORT mesh wheel_front_LOD1       verts  1146 max_infl 0 unweighted 1146 sum_err 0.0000 keys []
+IMPORT mesh wheel_rear             verts  2392 max_infl 0 unweighted 2392 sum_err 0.0000 keys []
+IMPORT mesh wheel_rear_LOD1        verts  1284 max_infl 0 unweighted 1284 sum_err 0.0000 keys []
+RESULT: PASS
+=== bike_1_hq.glb (size limit 2516582 bytes)
+JSON: bytes 2239940 limit 2516582 extensions ['EXT_meshopt_compression', 'KHR_materials_clearcoat', 'KHR_materials_emissive_strength', 'EXT_texture_webp']
+JSON: images [('bike_1_normal', 'image/webp', 708088), ('bike_1_orm', 'image/webp', 513070), ('bike_1_basecolor', 'image/webp', 389390)]
+JSON: tris {'wheel_front': 2064, 'fork': 2987, 'shock_rear': 340, 'wheel_rear': 2363, 'swingarm': 972, 'bike_body': 6369, 'wheel_front_LOD1': 823, 'fork_LOD1': 1194, 'shock_rear_LOD1': 171, 'wheel_rear_LOD1': 944, 'swingarm_LOD1': 388, 'bike_body_LOD1': 2546}
+JSON: bike hierarchy problems []
+JSON: hand_L at (np.float64(0.405), np.float64(-0.218), np.float64(1.212)) (Blender), error 0.0 mm
+JSON: hand_R at (np.float64(-0.405), np.float64(-0.224), np.float64(1.205)) (Blender), error 0.0 mm
+JSON: LOD0 tris 15095 LOD1 tris 6066 ratio 0.40
+JSON: materials ['body', 'paint', 'glass_emissive']
+IMPORT mesh bike_body              verts  9569 max_infl 0 unweighted 9569 sum_err 0.0000 keys []
+IMPORT mesh bike_body_LOD1         verts  4587 max_infl 0 unweighted 4587 sum_err 0.0000 keys []
+IMPORT mesh fork                   verts  5145 max_infl 0 unweighted 5145 sum_err 0.0000 keys []
+IMPORT mesh fork_LOD1              verts  2382 max_infl 0 unweighted 2382 sum_err 0.0000 keys []
+IMPORT mesh shock_rear             verts   698 max_infl 0 unweighted 698 sum_err 0.0000 keys []
+IMPORT mesh shock_rear_LOD1        verts   405 max_infl 0 unweighted 405 sum_err 0.0000 keys []
+IMPORT mesh swingarm               verts  1645 max_infl 0 unweighted 1645 sum_err 0.0000 keys []
+IMPORT mesh swingarm_LOD1          verts   748 max_infl 0 unweighted 748 sum_err 0.0000 keys []
+IMPORT mesh wheel_front            verts  2083 max_infl 0 unweighted 2083 sum_err 0.0000 keys []
+IMPORT mesh wheel_front_LOD1       verts  1146 max_infl 0 unweighted 1146 sum_err 0.0000 keys []
+IMPORT mesh wheel_rear             verts  2392 max_infl 0 unweighted 2392 sum_err 0.0000 keys []
+IMPORT mesh wheel_rear_LOD1        verts  1284 max_infl 0 unweighted 1284 sum_err 0.0000 keys []
+RESULT: PASS
+=== helmet_retro_01.glb (size limit 262144 bytes)
+JSON: bytes 226400 limit 262144 extensions ['EXT_meshopt_compression', 'KHR_materials_clearcoat', 'EXT_texture_webp']
+JSON: images [('helmet_normal_512', 'image/webp', 45032), ('helmet_basecolor', 'image/webp', 53862), ('helmet_orm_512', 'image/webp', 48914)]
+JSON: tris {'helmet_retro_01': 2239, 'helmet_retro_01_LOD1': 998}
+JSON: nodes ['helmet_retro_01', 'helmet_retro_01_LOD1'] [{'attach_bone': 'head', 'attach_space': 'rest_world'}, {'attach_bone': 'head', 'attach_space': 'rest_world'}]
+IMPORT mesh helmet_retro_01        verts  2520 max_infl 0 unweighted 2520 sum_err 0.0000 keys []
+IMPORT mesh helmet_retro_01_LOD1   verts  1323 max_infl 0 unweighted 1323 sum_err 0.0000 keys []
+RESULT: PASS
+=== rider_female_01.glb (size limit 838861 bytes)
+JSON: bytes 686980 limit 838861 extensions ['EXT_meshopt_compression', 'KHR_materials_specular', 'EXT_texture_webp']
+JSON: images [('rider_female_normal_1k', 'image/webp', 52048), ('rider_female_orm_1k', 'image/webp', 39706), ('rider_female_basecolor_1k', 'image/webp', 23100)]
+JSON: tris {'belt_01': 1212, 'body_female': 2700, 'boots_01': 3084, 'collar_01': 1080, 'gloves_01': 1774, 'hair_female_01': 1082, 'rider_female_01_LOD1': 4740, 'zip_01': 868}
+JSON: joints with missing extras []
+JSON: total rd_mass 75.5
+JSON: animations 9 ['ride_air_nohands', 'ride_air_superman', 'ride_lean_back', 'ride_lean_forward', 'ride_lean_left', 'ride_lean_right', 'ride_sit', 'ride_stand', 'ride_wheelie']
+JSON: morphs {'body_female': ['corr_knee_L', 'corr_knee_R'], 'boots_01': ['corr_knee_L', 'corr_knee_R']}
+JSON: _GEAR on ['belt_01', 'boots_01', 'collar_01', 'gloves_01', 'rider_female_01_LOD1', 'zip_01']
+JSON: LOD0 tris 11800 LOD1 tris 4740
+IMPORT: bones 23 unexpected [] wrong parents []
+IMPORT: actions ['ride_air_nohands', 'ride_air_superman', 'ride_lean_back', 'ride_lean_forward', 'ride_lean_left', 'ride_lean_right', 'ride_sit', 'ride_stand', 'ride_wheelie']
+IMPORT mesh belt_01                verts   618 max_infl 3 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh body_female.001        verts  1528 max_infl 4 unweighted 0 sum_err 0.0000 keys ['Basis', 'corr_knee_L', 'corr_knee_R']
+IMPORT mesh boots_01               verts  1604 max_infl 2 unweighted 0 sum_err 0.0000 keys ['Basis', 'corr_knee_L', 'corr_knee_R']
+IMPORT mesh collar_01              verts   649 max_infl 2 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh gloves_01              verts  1126 max_infl 2 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh hair_female_01         verts   607 max_infl 3 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh rider_female_01_LOD1   verts  3351 max_infl 4 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh zip_01                 verts   515 max_infl 3 unweighted 0 sum_err 0.0000 keys []
+RESULT: PASS
+=== rider_female_01_hq.glb (size limit 1887436 bytes)
+JSON: bytes 898592 limit 1887436 extensions ['EXT_meshopt_compression', 'KHR_materials_specular', 'EXT_texture_webp']
+JSON: images [('rider_female_normal', 'image/webp', 173942), ('rider_female_orm', 'image/webp', 96434), ('rider_female_basecolor', 'image/webp', 56094)]
+JSON: tris {'belt_01': 1212, 'body_female': 2700, 'boots_01': 3084, 'collar_01': 1080, 'gloves_01': 1774, 'hair_female_01': 1082, 'rider_female_01_LOD1': 4740, 'zip_01': 868}
+JSON: joints with missing extras []
+JSON: total rd_mass 75.5
+JSON: animations 9 ['ride_air_nohands', 'ride_air_superman', 'ride_lean_back', 'ride_lean_forward', 'ride_lean_left', 'ride_lean_right', 'ride_sit', 'ride_stand', 'ride_wheelie']
+JSON: morphs {'body_female': ['corr_knee_L', 'corr_knee_R'], 'boots_01': ['corr_knee_L', 'corr_knee_R']}
+JSON: _GEAR on ['belt_01', 'boots_01', 'collar_01', 'gloves_01', 'rider_female_01_LOD1', 'zip_01']
+JSON: LOD0 tris 11800 LOD1 tris 4740
+IMPORT: bones 23 unexpected [] wrong parents []
+IMPORT: actions ['ride_air_nohands', 'ride_air_superman', 'ride_lean_back', 'ride_lean_forward', 'ride_lean_left', 'ride_lean_right', 'ride_sit', 'ride_stand', 'ride_wheelie']
+IMPORT mesh belt_01                verts   618 max_infl 3 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh body_female.001        verts  1528 max_infl 4 unweighted 0 sum_err 0.0000 keys ['Basis', 'corr_knee_L', 'corr_knee_R']
+IMPORT mesh boots_01               verts  1604 max_infl 2 unweighted 0 sum_err 0.0000 keys ['Basis', 'corr_knee_L', 'corr_knee_R']
+IMPORT mesh collar_01              verts   649 max_infl 2 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh gloves_01              verts  1126 max_infl 2 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh hair_female_01         verts   607 max_infl 3 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh rider_female_01_LOD1   verts  3351 max_infl 4 unweighted 0 sum_err 0.0000 keys []
+IMPORT mesh zip_01                 verts   515 max_infl 3 unweighted 0 sum_err 0.0000 keys []
+RESULT: PASS
+
+=== rider_female_01_anims.glb (2026-12-13, pre-M6) ===
+JSON: bytes 133408 limit 409600 extensions ['EXT_meshopt_compression']
+JSON: images []
+JSON: tris {}
+JSON: animations 14
+JSON: anim sit_idle                  4.00s layer upper loop True  nodes 10 free {'R': [2.4, 3.25]} base ride_sit
+JSON: anim cel_fist_pump             2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.35]} base ride_sit
+JSON: anim cel_wave                  2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.38]} base ride_sit
+JSON: anim cel_point                 2.20s layer upper loop False nodes 10 free {'L': [0.12, 2.05]} base ride_sit
+JSON: anim cel_arms_up               2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.38], 'R': [0.12, 2.38]} base ride_sit
+JSON: anim cel_stand_fist_pump       2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.35]} base ride_stand
+JSON: anim stand_idle                4.00s layer full  loop True  nodes 15 free None base None
+JSON: anim stand_confident           4.00s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_thumbs_up           3.00s layer full  loop False nodes 16 free None base None
+JSON: anim stand_dance               3.47s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_dance_hiphop        3.47s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_dance_maraschino    3.23s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_dance_silly         3.47s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_dance_twerk         3.47s layer full  loop True  nodes 17 free None base None
+IMPORT: node hierarchy problems []
+IMPORT: actions 14 ['cel_arms_up', 'cel_fist_pump', 'cel_point', 'cel_stand_fist_pump', 'cel_wave', 'sit_idle', 'stand_confident', 'stand_dance', 'stand_dance_hiphop', 'stand_dance_maraschino', 'stand_dance_silly', 'stand_dance_twerk', 'stand_idle', 'stand_thumbs_up']
+RESULT: PASS
+
+=== bike_1.glb re-export with stand_point (2026-12-13) ===
+JSON: bytes 1145596 limit None extensions ['EXT_meshopt_compression', 'KHR_materials_clearcoat', 'KHR_materials_emissive_strength', 'EXT_texture_webp']
+JSON: images [('bike_1_normal_1k', 'image/webp', 204384), ('bike_1_orm_1k', 'image/webp', 172208), ('bike_1_basecolor_1k', 'image/webp', 139430)]
+JSON: tris {'wheel_front': 2064, 'fork': 2987, 'shock_rear': 340, 'wheel_rear': 2363, 'swingarm': 972, 'bike_body': 6369, 'wheel_front_LOD1': 823, 'fork_LOD1': 1194, 'shock_rear_LOD1': 171, 'wheel_rear_LOD1': 944, 'swingarm_LOD1': 388, 'bike_body_LOD1': 2546}
+JSON: bike hierarchy problems []
+JSON: hand_L at (np.float64(0.405), np.float64(-0.218), np.float64(1.212)) (Blender), error 0.0 mm
+JSON: hand_R at (np.float64(-0.405), np.float64(-0.224), np.float64(1.205)) (Blender), error 0.0 mm
+JSON: LOD0 tris 15095 LOD1 tris 6066 ratio 0.40
+JSON: materials ['body', 'paint', 'glass_emissive']
+IMPORT mesh bike_body              verts  9569 max_infl 0 unweighted 9569 sum_err 0.0000 keys []
+IMPORT mesh bike_body_LOD1         verts  4587 max_infl 0 unweighted 4587 sum_err 0.0000 keys []
+IMPORT mesh fork                   verts  5145 max_infl 0 unweighted 5145 sum_err 0.0000 keys []
+IMPORT mesh fork_LOD1              verts  2382 max_infl 0 unweighted 2382 sum_err 0.0000 keys []
+IMPORT mesh shock_rear             verts   698 max_infl 0 unweighted 698 sum_err 0.0000 keys []
+IMPORT mesh shock_rear_LOD1        verts   405 max_infl 0 unweighted 405 sum_err 0.0000 keys []
+IMPORT mesh swingarm               verts  1645 max_infl 0 unweighted 1645 sum_err 0.0000 keys []
+IMPORT mesh swingarm_LOD1          verts   748 max_infl 0 unweighted 748 sum_err 0.0000 keys []
+IMPORT mesh wheel_front            verts  2083 max_infl 0 unweighted 2083 sum_err 0.0000 keys []
+IMPORT mesh wheel_front_LOD1       verts  1146 max_infl 0 unweighted 1146 sum_err 0.0000 keys []
+IMPORT mesh wheel_rear             verts  2392 max_infl 0 unweighted 2392 sum_err 0.0000 keys []
+IMPORT mesh wheel_rear_LOD1        verts  1284 max_infl 0 unweighted 1284 sum_err 0.0000 keys []
+RESULT: PASS
+
+=== rider_female_01_anims.glb (twerk removed, 2026-12-13) ===
+JSON: bytes 121512 limit 409600 extensions ['EXT_meshopt_compression']
+JSON: images []
+JSON: tris {}
+JSON: animations 13
+JSON: anim sit_idle                  4.00s layer upper loop True  nodes 10 free {'R': [2.4, 3.25]} base ride_sit
+JSON: anim cel_fist_pump             2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.35]} base ride_sit
+JSON: anim cel_wave                  2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.38]} base ride_sit
+JSON: anim cel_point                 2.20s layer upper loop False nodes 10 free {'L': [0.12, 2.05]} base ride_sit
+JSON: anim cel_arms_up               2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.38], 'R': [0.12, 2.38]} base ride_sit
+JSON: anim cel_stand_fist_pump       2.50s layer upper loop False nodes 10 free {'L': [0.12, 2.35]} base ride_stand
+JSON: anim stand_idle                4.00s layer full  loop True  nodes 15 free None base None
+JSON: anim stand_confident           4.00s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_thumbs_up           3.00s layer full  loop False nodes 16 free None base None
+JSON: anim stand_dance               3.47s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_dance_hiphop        3.47s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_dance_maraschino    3.23s layer full  loop True  nodes 17 free None base None
+JSON: anim stand_dance_silly         3.47s layer full  loop True  nodes 17 free None base None
+IMPORT: node hierarchy problems []
+IMPORT: actions 13 ['cel_arms_up', 'cel_fist_pump', 'cel_point', 'cel_stand_fist_pump', 'cel_wave', 'sit_idle', 'stand_confident', 'stand_dance', 'stand_dance_hiphop', 'stand_dance_maraschino', 'stand_dance_silly', 'stand_idle', 'stand_thumbs_up']
+RESULT: PASS

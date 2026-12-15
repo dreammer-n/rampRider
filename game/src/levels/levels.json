@@ -1,0 +1,1150 @@
+[
+  {
+    "id": "1",
+    "name": "First Flight",
+    "seed": 1001,
+    "difficulty": 1,
+    "lengthSec": 62,
+    "width": [
+      11,
+      13
+    ],
+    "narrow": 0,
+    "rails": 1,
+    "checkpoints": 2,
+    "encounters": 2,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "ribbon"
+    ],
+    "introduce": [
+      "slalom",
+      "ringKicker",
+      "blocked",
+      "hammer"
+    ],
+    "weights": {
+      "straight": 2,
+      "curve": 3,
+      "banked": 1,
+      "sbend": 1,
+      "kicker": 3,
+      "gap": 2,
+      "climb": 1,
+      "drop": 1
+    },
+    "gap": [
+      8,
+      11
+    ],
+    "step": [
+      2,
+      3
+    ],
+    "lipDeg": [
+      12,
+      15
+    ],
+    "curveDeg": [
+      30,
+      60
+    ],
+    "radius": [
+      45,
+      60
+    ],
+    "opening": [
+      {
+        "type": "kicker",
+        "size": 1,
+        "formation": "ringKicker"
+      },
+      {
+        "type": "ribbon"
+      },
+      {
+        "type": "gap",
+        "size": 10
+      }
+    ],
+    "finale": [
+      {
+        "type": "mega",
+        "size": 12
+      }
+    ],
+    "medals": { "gold": 63, "silver": 69.5, "bronze": 81.5 },
+    "elements": {
+      "moving": {
+        "hammer": 1
+      },
+      "statics": {
+        "slalom": 1,
+        "chicane": 1
+      },
+      "ordered": true,
+      "movingShare": 0.35,
+      "perSection": 1,
+      "rollers": 0,
+      "boosts": 1,
+      "rings": true
+    },
+    "tutorial": true
+  },
+  {
+    "id": "2",
+    "name": "Harbour Hop",
+    "seed": 2002,
+    "difficulty": 2,
+    "lengthSec": 68,
+    "width": [
+      10,
+      12
+    ],
+    "narrow": 0.1,
+    "rails": 1,
+    "checkpoints": 3,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 2,
+      "gap": 3,
+      "stepUp": 1,
+      "stepDown": 1,
+      "climb": 1,
+      "drop": 1,
+      "halfpipe": 1
+    },
+    "gap": [
+      10,
+      15
+    ],
+    "step": [
+      1.5,
+      2.2
+    ],
+    "lipDeg": [
+      13,
+      18
+    ],
+    "curveDeg": [
+      35,
+      75
+    ],
+    "radius": [
+      38,
+      55
+    ],
+    "opening": [
+      {
+        "type": "gap",
+        "size": 12
+      },
+      {
+        "type": "banked",
+        "turn": -70
+      },
+      {
+        "type": "kicker",
+        "size": 1.3,
+        "formation": "ringKicker"
+      }
+    ],
+    "finale": [
+      {
+        "type": "stepDown",
+        "size": 5
+      },
+      {
+        "type": "halfpipe"
+      }
+    ],
+    "medals": { "gold": 76, "silver": 84, "bronze": 98.5 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "wall": 1,
+        "crates": 1,
+        "chicane": 1
+      },
+      "movingShare": 0.75,
+      "perSection": 1,
+      "rollers": 1,
+      "boosts": 2,
+      "rings": true
+    },
+    "encounters": 2,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "ribbon"
+    ],
+    "introduce": [
+      "hills",
+      "narrow",
+      "spinner",
+      "jumpOver",
+      "pusher",
+      "boostjump"
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Sky Bridge",
+    "seed": 3003,
+    "difficulty": 3,
+    "lengthSec": 84,
+    "width": [
+      9,
+      11
+    ],
+    "narrow": 0.25,
+    "rails": 0.85,
+    "checkpoints": 3,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 1
+    },
+    "gap": [
+      13,
+      20
+    ],
+    "step": [
+      1.8,
+      2.4
+    ],
+    "lipDeg": [
+      14,
+      20
+    ],
+    "curveDeg": [
+      40,
+      90
+    ],
+    "radius": [
+      35,
+      50
+    ],
+    "opening": [
+      {
+        "type": "stepUp",
+        "size": 2
+      },
+      {
+        "type": "sbend",
+        "turn": 35,
+        "radius": 45
+      },
+      {
+        "type": "gap",
+        "size": 16
+      }
+    ],
+    "finale": [
+      {
+        "type": "mega",
+        "size": 16
+      }
+    ],
+    "medals": { "gold": 108, "silver": 119.5, "bronze": 140 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1
+      },
+      "movingShare": 0.6,
+      "perSection": 1.6,
+      "rollers": 2,
+      "boosts": 2,
+      "rings": true
+    },
+    "encounters": 3,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "ribbon",
+      "skydrop"
+    ],
+    "introduce": [
+      "skydrop",
+      "bridge",
+      "curveCones",
+      "alternating"
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Dockside Drop",
+    "seed": 4004,
+    "difficulty": 4,
+    "lengthSec": 86,
+    "width": [
+      9,
+      11
+    ],
+    "narrow": 0.3,
+    "rails": 0.8,
+    "checkpoints": 3,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 1
+    },
+    "gap": [
+      14,
+      21
+    ],
+    "step": [
+      1.6,
+      2.2
+    ],
+    "lipDeg": [
+      15,
+      21
+    ],
+    "curveDeg": [
+      40,
+      90
+    ],
+    "radius": [
+      34,
+      50
+    ],
+    "opening": [
+      {
+        "type": "drop",
+        "size": 6
+      },
+      {
+        "type": "banked",
+        "turn": 60
+      },
+      {
+        "type": "gap",
+        "size": 17
+      }
+    ],
+    "finale": [
+      {
+        "type": "stepUp",
+        "size": 2.4
+      },
+      {
+        "type": "halfpipe"
+      }
+    ],
+    "medals": { "gold": 106, "silver": 117.5, "bronze": 138 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1,
+        "slalom": 1
+      },
+      "movingShare": 0.65,
+      "perSection": 1.6,
+      "rollers": 2,
+      "boosts": 2,
+      "rings": true
+    },
+    "encounters": 3,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "split",
+      "dip",
+      "crumble",
+      "broken",
+      "crates",
+      "ribbon",
+      "skydrop"
+    ],
+    "introduce": [
+      "split",
+      "dip",
+      "crumble",
+      "broken"
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Crane Line",
+    "seed": 5005,
+    "difficulty": 5,
+    "lengthSec": 90,
+    "width": [
+      8.5,
+      10.5
+    ],
+    "narrow": 0.35,
+    "rails": 0.75,
+    "checkpoints": 3,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 1
+    },
+    "gap": [
+      15,
+      22
+    ],
+    "step": [
+      1.9,
+      2.6
+    ],
+    "lipDeg": [
+      15,
+      21
+    ],
+    "curveDeg": [
+      40,
+      95
+    ],
+    "radius": [
+      33,
+      48
+    ],
+    "opening": [
+      {
+        "type": "kicker",
+        "size": 1.5,
+        "formation": "ringKicker"
+      },
+      {
+        "type": "sbend",
+        "turn": 40,
+        "radius": 40
+      },
+      {
+        "type": "gap",
+        "size": 18
+      }
+    ],
+    "finale": [
+      {
+        "type": "mega",
+        "size": 17
+      }
+    ],
+    "medals": { "gold": 112, "silver": 124, "bronze": 145.5 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1,
+        "slalom": 1
+      },
+      "movingShare": 0.7,
+      "perSection": 1.7,
+      "rollers": 2,
+      "boosts": 2,
+      "rings": true
+    },
+    "encounters": 3,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "split",
+      "dip",
+      "crumble",
+      "broken",
+      "crates",
+      "crusher",
+      "ribbon",
+      "skydrop"
+    ],
+    "introduce": [
+      "crusher"
+    ]
+  },
+  {
+    "id": "6",
+    "name": "Tower Run",
+    "seed": 6006,
+    "difficulty": 6,
+    "lengthSec": 96,
+    "width": [
+      8,
+      10
+    ],
+    "narrow": 0.4,
+    "rails": 0.7,
+    "checkpoints": 4,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 2
+    },
+    "gap": [
+      16,
+      23
+    ],
+    "step": [
+      1.7,
+      2.2
+    ],
+    "lipDeg": [
+      15,
+      22
+    ],
+    "curveDeg": [
+      40,
+      95
+    ],
+    "radius": [
+      32,
+      48
+    ],
+    "opening": [
+      {
+        "type": "stepUp",
+        "size": 1.5
+      },
+      {
+        "type": "gap",
+        "size": 19
+      },
+      {
+        "type": "banked",
+        "turn": -80
+      }
+    ],
+    "finale": [
+      {
+        "type": "stepDown",
+        "size": 6
+      },
+      {
+        "type": "halfpipe"
+      }
+    ],
+    "medals": { "gold": 115, "silver": 127.5, "bronze": 149.5 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1,
+        "slalom": 1
+      },
+      "movingShare": 0.75,
+      "perSection": 1.8,
+      "rollers": 2,
+      "boosts": 2,
+      "rings": true
+    },
+    "encounters": 3,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "split",
+      "dip",
+      "crumble",
+      "broken",
+      "crates",
+      "crusher",
+      "bridgeCurve",
+      "ribbon",
+      "skydrop"
+    ],
+    "introduce": [
+      "bridgeCurve"
+    ]
+  },
+  {
+    "id": "7",
+    "name": "Wind Tunnel",
+    "seed": 7007,
+    "difficulty": 7,
+    "lengthSec": 100,
+    "width": [
+      8,
+      9.5
+    ],
+    "narrow": 0.45,
+    "rails": 0.65,
+    "checkpoints": 4,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 2
+    },
+    "gap": [
+      17,
+      24
+    ],
+    "step": [
+      1.8,
+      2.2
+    ],
+    "lipDeg": [
+      16,
+      22
+    ],
+    "curveDeg": [
+      45,
+      100
+    ],
+    "radius": [
+      32,
+      46
+    ],
+    "opening": [
+      {
+        "type": "gap",
+        "size": 20
+      },
+      {
+        "type": "sbend",
+        "turn": -45,
+        "radius": 38
+      },
+      {
+        "type": "kicker",
+        "size": 1.6,
+        "formation": "ringKicker"
+      }
+    ],
+    "finale": [
+      {
+        "type": "mega",
+        "size": 18
+      }
+    ],
+    "medals": { "gold": 141.5, "silver": 156.5, "bronze": 183.5 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1,
+        "slalom": 1
+      },
+      "movingShare": 0.8,
+      "perSection": 1.9,
+      "rollers": 3,
+      "boosts": 2,
+      "rings": true
+    },
+    "encounters": 2,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "split",
+      "dip",
+      "crumble",
+      "broken",
+      "crates",
+      "crusher",
+      "bridgeCurve",
+      "ribbon",
+      "tube",
+      "skydrop"
+    ],
+    "introduce": [
+      "tube"
+    ]
+  },
+  {
+    "id": "8",
+    "name": "High Wire",
+    "seed": 8008,
+    "difficulty": 8,
+    "lengthSec": 106,
+    "width": [
+      7.5,
+      9.5
+    ],
+    "narrow": 0.5,
+    "rails": 0.6,
+    "checkpoints": 4,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 2
+    },
+    "gap": [
+      18,
+      25
+    ],
+    "step": [
+      1.9,
+      2.3
+    ],
+    "lipDeg": [
+      16,
+      22
+    ],
+    "curveDeg": [
+      45,
+      100
+    ],
+    "radius": [
+      31,
+      45
+    ],
+    "opening": [
+      {
+        "type": "drop",
+        "size": 8
+      },
+      {
+        "type": "gap",
+        "size": 21
+      },
+      {
+        "type": "banked",
+        "turn": 75
+      }
+    ],
+    "finale": [
+      {
+        "type": "stepUp",
+        "size": 2.6
+      },
+      {
+        "type": "halfpipe"
+      }
+    ],
+    "medals": { "gold": 130.5, "silver": 144, "bronze": 169 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1,
+        "slalom": 1
+      },
+      "movingShare": 0.85,
+      "perSection": 2,
+      "rollers": 3,
+      "boosts": 3,
+      "rings": true
+    },
+    "encounters": 4,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "split",
+      "dip",
+      "crumble",
+      "broken",
+      "crates",
+      "crusher",
+      "bridgeCurve",
+      "ribbon",
+      "tube",
+      "skydrop"
+    ],
+    "introduce": []
+  },
+  {
+    "id": "9",
+    "name": "Storm Deck",
+    "seed": 9009,
+    "difficulty": 9,
+    "lengthSec": 100,
+    "width": [
+      7.5,
+      9
+    ],
+    "narrow": 0.55,
+    "rails": 0.55,
+    "checkpoints": 4,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 2
+    },
+    "gap": [
+      19,
+      26
+    ],
+    "step": [
+      1.8,
+      2.2
+    ],
+    "lipDeg": [
+      16,
+      23
+    ],
+    "curveDeg": [
+      45,
+      105
+    ],
+    "radius": [
+      30,
+      44
+    ],
+    "opening": [
+      {
+        "type": "kicker",
+        "size": 1.8,
+        "formation": "ringKicker"
+      },
+      {
+        "type": "gap",
+        "size": 22
+      },
+      {
+        "type": "sbend",
+        "turn": 50,
+        "radius": 36
+      }
+    ],
+    "finale": [
+      {
+        "type": "mega",
+        "size": 19
+      }
+    ],
+    "medals": { "gold": 139, "silver": 154, "bronze": 180.5 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1,
+        "slalom": 1
+      },
+      "movingShare": 0.9,
+      "perSection": 2,
+      "rollers": 3,
+      "boosts": 3,
+      "rings": true
+    },
+    "encounters": 2,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "split",
+      "dip",
+      "crumble",
+      "broken",
+      "crates",
+      "crusher",
+      "bridgeCurve",
+      "ribbon",
+      "tube",
+      "skydrop"
+    ],
+    "introduce": []
+  },
+  {
+    "id": "10",
+    "name": "Skyline Mega",
+    "seed": 10010,
+    "difficulty": 10,
+    "lengthSec": 120,
+    "width": [
+      7,
+      9
+    ],
+    "narrow": 0.6,
+    "rails": 0.5,
+    "checkpoints": 4,
+    "weights": {
+      "straight": 1,
+      "curve": 2,
+      "banked": 2,
+      "sbend": 2,
+      "kicker": 1,
+      "gap": 3,
+      "stepUp": 2,
+      "stepDown": 2,
+      "climb": 1,
+      "drop": 2,
+      "halfpipe": 2
+    },
+    "gap": [
+      20,
+      27
+    ],
+    "step": [
+      1.9,
+      2.3
+    ],
+    "lipDeg": [
+      17,
+      23
+    ],
+    "curveDeg": [
+      45,
+      110
+    ],
+    "radius": [
+      30,
+      44
+    ],
+    "opening": [
+      {
+        "type": "drop",
+        "size": 9
+      },
+      {
+        "type": "gap",
+        "size": 23
+      },
+      {
+        "type": "banked",
+        "turn": -85
+      }
+    ],
+    "finale": [
+      {
+        "type": "halfpipe"
+      },
+      {
+        "type": "mega",
+        "size": 20
+      }
+    ],
+    "medals": { "gold": 173, "silver": 191, "bronze": 224 },
+    "elements": {
+      "moving": {
+        "hammer": 1,
+        "pusher": 1,
+        "spinner": 1
+      },
+      "statics": {
+        "chicane": 1,
+        "wall": 1,
+        "crates": 1,
+        "slalom": 1
+      },
+      "movingShare": 0.9,
+      "perSection": 2,
+      "rollers": 3,
+      "boosts": 3,
+      "rings": true
+    },
+    "encounters": 3,
+    "features": [
+      "slalom",
+      "blocked",
+      "hammer",
+      "ringKicker",
+      "hills",
+      "narrow",
+      "chicane",
+      "curveCones",
+      "spinner",
+      "pusher",
+      "jumpOver",
+      "boostjump",
+      "bridge",
+      "alternating",
+      "wall",
+      "split",
+      "dip",
+      "crumble",
+      "broken",
+      "crates",
+      "crusher",
+      "bridgeCurve",
+      "ribbon",
+      "tube",
+      "skydrop"
+    ],
+    "introduce": []
+  }
+]

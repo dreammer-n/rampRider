@@ -1,0 +1,26 @@
+[
+ {
+  "name": "frontflip",
+  "ok": true,
+  "crashed": null,
+  "landing": "perfect 3.9° 0.6 m/s",
+  "combo": [
+   "RING + FRONTFLIP ×2 · PERFECT (+2895, 33 coins)"
+  ],
+  "score": 2895,
+  "coins": 33,
+  "frames": 16
+ },
+ {
+  "name": "combo",
+  "ok": true,
+  "crashed": null,
+  "landing": "good 15.9° 5.9 m/s",
+  "combo": [
+   "RING + NO-HANDER + BACKFLIP ×3 · GOOD (+3194, 31 coins)"
+  ],
+  "score": 3194,
+  "coins": 31,
+  "frames": 13
+ }
+]

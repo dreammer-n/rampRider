@@ -1,0 +1,2324 @@
+[
+ {
+  "finished": true,
+  "time": 60.1,
+  "lost": 0,
+  "cleanTime": 60.1,
+  "length": 1593,
+  "predicted": 61.2,
+  "planned": [
+   {
+    "name": "gap3",
+    "kind": "gap",
+    "vLip": 26.5,
+    "angle": 8.33,
+    "gap": 10.2,
+    "knuckle": -0.5,
+    "landGrade": 0.11,
+    "mismatchDeg": 10.8,
+    "ok": true
+   },
+   {
+    "name": "gap9",
+    "kind": "gap",
+    "vLip": 26.2,
+    "angle": 8,
+    "gap": 9.7,
+    "knuckle": -0.5,
+    "landGrade": 0.13,
+    "mismatchDeg": 10.8,
+    "ok": true
+   },
+   {
+    "name": "mega15",
+    "kind": "mega",
+    "vLip": 28.2,
+    "angle": 26,
+    "gap": 39.5,
+    "knuckle": -6,
+    "landGrade": 0.59,
+    "mismatchDeg": 18,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "kicker1",
+    "v": 20.6,
+    "t": 4.47,
+    "air": 0.8,
+    "to": "kicker1",
+    "impact": 7.3,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "gap3_gap",
+    "v": 25.9,
+    "t": 15.18,
+    "air": 0.67,
+    "to": "gap3_land",
+    "impact": 4.3,
+    "upDot": 1,
+    "crashed": false
+   },
+   {
+    "from": "kicker6",
+    "v": 25.4,
+    "t": 23.13,
+    "air": 0.98,
+    "to": "kicker6",
+    "impact": 8.5,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "gap9_gap",
+    "v": 25.3,
+    "t": 31.47,
+    "air": 0.65,
+    "to": "gap9_land",
+    "impact": 4,
+    "upDot": 1,
+    "crashed": false
+   },
+   {
+    "from": "kicker13",
+    "v": 24.3,
+    "t": 41.28,
+    "air": 0.93,
+    "to": "kicker13",
+    "impact": 8.2,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "mega15_gap",
+    "v": 27.8,
+    "t": 54.18,
+    "air": 2.28,
+    "to": "mega15_land",
+    "impact": 9.1,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst11",
+    "kinds": "blocked",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst12",
+    "kinds": "hammer",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 24,
+  "rings": 4,
+  "stunts": 1478,
+  "id": "1",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 72.95,
+  "lost": 0,
+  "cleanTime": 72.95,
+  "length": 1938,
+  "predicted": 72.6,
+  "planned": [
+   {
+    "name": "gap1",
+    "kind": "gap",
+    "vLip": 23.1,
+    "angle": 14.15,
+    "gap": 12,
+    "knuckle": -0.5,
+    "landGrade": 0.18,
+    "mismatchDeg": 15.1,
+    "ok": true
+   },
+   {
+    "name": "stepdown11",
+    "kind": "stepDown",
+    "vLip": 26,
+    "angle": 13.57,
+    "gap": 21.9,
+    "knuckle": -3.6,
+    "landGrade": 0.55,
+    "mismatchDeg": 16.9,
+    "ok": true
+   },
+   {
+    "name": "gap17",
+    "kind": "gap",
+    "vLip": 31.5,
+    "angle": 9,
+    "gap": 14.7,
+    "knuckle": -0.5,
+    "landGrade": 0.09,
+    "mismatchDeg": 10.7,
+    "ok": true
+   },
+   {
+    "name": "stepdown19",
+    "kind": "stepDown",
+    "vLip": 26,
+    "angle": 16.92,
+    "gap": 25.9,
+    "knuckle": -5,
+    "landGrade": 0.59,
+    "mismatchDeg": 18.2,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "gap1_gap",
+    "v": 21.9,
+    "t": 5.23,
+    "air": 0.85,
+    "to": "gap1_land",
+    "impact": 4.7,
+    "upDot": 1,
+    "crashed": false
+   },
+   {
+    "from": "kicker3",
+    "v": 24.9,
+    "t": 10.85,
+    "air": 0.95,
+    "to": "kicker3",
+    "impact": 8.6,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "kicker8",
+    "v": 22.8,
+    "t": 25.88,
+    "air": 0.87,
+    "to": "kicker8",
+    "impact": 7.8,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "stepdown11_gap",
+    "v": 25.3,
+    "t": 34.38,
+    "air": 1.75,
+    "to": "stepdown11_land",
+    "impact": 7.9,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "gap17_gap",
+    "v": 29.8,
+    "t": 58.52,
+    "air": 0.77,
+    "to": "gap17_land",
+    "impact": 5,
+    "upDot": 1,
+    "crashed": false
+   },
+   {
+    "from": "stepdown19_gap",
+    "v": 26,
+    "t": 63.67,
+    "air": 2.05,
+    "to": "stepdown19_land",
+    "impact": 9.6,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "blocked",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst6",
+    "kinds": "narrow",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst7",
+    "kinds": "spinner",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.85,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst14",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst15",
+    "kinds": "chicane",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst16",
+    "kinds": "pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe21",
+    "kinds": "roller×1",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 26,
+  "rings": 2,
+  "stunts": 1268,
+  "id": "2",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 103.48,
+  "lost": 0,
+  "cleanTime": 103.48,
+  "length": 2710,
+  "predicted": 101,
+  "planned": [
+   {
+    "name": "stepup1",
+    "kind": "stepUp",
+    "vLip": 21.4,
+    "angle": 31.84,
+    "gap": 12.9,
+    "knuckle": 2,
+    "landGrade": 0.22,
+    "mismatchDeg": 23.4,
+    "ok": true
+   },
+   {
+    "name": "gap3",
+    "kind": "gap",
+    "vLip": 24.9,
+    "angle": 16.8,
+    "gap": 15.7,
+    "knuckle": -0.5,
+    "landGrade": 0.24,
+    "mismatchDeg": 16.7,
+    "ok": true
+   },
+   {
+    "name": "skydrop8_s1",
+    "kind": "stepDown",
+    "vLip": 28.9,
+    "angle": 8,
+    "gap": 26.8,
+    "knuckle": -6.8,
+    "landGrade": 0.59,
+    "mismatchDeg": 15.5,
+    "ok": true
+   },
+   {
+    "name": "skydrop8_s2",
+    "kind": "stepDown",
+    "vLip": 32.5,
+    "angle": 8,
+    "gap": 31.6,
+    "knuckle": -7.2,
+    "landGrade": 0.53,
+    "mismatchDeg": 15.5,
+    "ok": true
+   },
+   {
+    "name": "mega29",
+    "kind": "mega",
+    "vLip": 28.8,
+    "angle": 26,
+    "gap": 40.9,
+    "knuckle": -6,
+    "landGrade": 0.59,
+    "mismatchDeg": 18,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "stepup1_gap",
+    "v": 20,
+    "t": 5.53,
+    "air": 1.28,
+    "to": "stepup1_land",
+    "impact": 6.4,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "gap3_gap",
+    "v": 23,
+    "t": 13.62,
+    "air": 1.07,
+    "to": "gap3_land",
+    "impact": 5.3,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "skydrop8_s1_gap",
+    "v": 27.7,
+    "t": 33.35,
+    "air": 1.78,
+    "to": "skydrop8_s1_land",
+    "impact": 7.8,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "skydrop8_s2_gap",
+    "v": 32.6,
+    "t": 39.8,
+    "air": 1.95,
+    "to": "skydrop8_s2_land",
+    "impact": 9.2,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "banked12",
+    "v": 24.6,
+    "t": 54.45,
+    "air": 0.27,
+    "to": "obst13",
+    "impact": 5,
+    "upDot": 0.95,
+    "crashed": false
+   },
+   {
+    "from": "kicker16",
+    "v": 21.9,
+    "t": 65.25,
+    "air": 0.85,
+    "to": "kicker16",
+    "impact": 7.7,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "mega29_gap",
+    "v": 28.4,
+    "t": 97.47,
+    "air": 2.37,
+    "to": "mega29_land",
+    "impact": 9.6,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "curve5",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst7",
+    "kinds": "pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst13",
+    "kinds": "blocked",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst14",
+    "kinds": "alternating",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst15",
+    "kinds": "hammer",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "curve20",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst22",
+    "kinds": "pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 38,
+  "rings": 3,
+  "stunts": 2200,
+  "id": "3",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 101.92,
+  "lost": 0,
+  "cleanTime": 101.92,
+  "length": 2637,
+  "predicted": 99,
+  "planned": [
+   {
+    "name": "gap3",
+    "kind": "gap",
+    "vLip": 25.9,
+    "angle": 16.52,
+    "gap": 16.7,
+    "knuckle": -0.5,
+    "landGrade": 0.23,
+    "mismatchDeg": 16.5,
+    "ok": true
+   },
+   {
+    "name": "skydrop24_s1",
+    "kind": "stepDown",
+    "vLip": 29.1,
+    "angle": 8,
+    "gap": 27.4,
+    "knuckle": -7,
+    "landGrade": 0.59,
+    "mismatchDeg": 15.5,
+    "ok": true
+   },
+   {
+    "name": "skydrop24_s2",
+    "kind": "stepDown",
+    "vLip": 32.6,
+    "angle": 8,
+    "gap": 32.1,
+    "knuckle": -7.4,
+    "landGrade": 0.52,
+    "mismatchDeg": 15.6,
+    "ok": true
+   },
+   {
+    "name": "stepup26",
+    "kind": "stepUp",
+    "vLip": 26,
+    "angle": 30.88,
+    "gap": 20.1,
+    "knuckle": 2.4,
+    "landGrade": 0.22,
+    "mismatchDeg": 23.3,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "gap3_gap",
+    "v": 23.7,
+    "t": 8.55,
+    "air": 1.05,
+    "to": "gap3_land",
+    "impact": 5,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "split7",
+    "v": 19.8,
+    "t": 24.37,
+    "air": 0.32,
+    "to": "split7",
+    "impact": 2.9,
+    "upDot": 0.85,
+    "crashed": false
+   },
+   {
+    "from": "kicker8",
+    "v": 21.3,
+    "t": 29.28,
+    "air": 0.87,
+    "to": "kicker8",
+    "impact": 8.2,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "kicker16",
+    "v": 24,
+    "t": 56.07,
+    "air": 0.93,
+    "to": "kicker16",
+    "impact": 8.3,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "skydrop24_s1_gap",
+    "v": 27.7,
+    "t": 79.77,
+    "air": 1.7,
+    "to": "skydrop24_s1_land",
+    "impact": 6.9,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "skydrop24_s2_gap",
+    "v": 32.7,
+    "t": 86.32,
+    "air": 1.92,
+    "to": "skydrop24_s2_land",
+    "impact": 9.1,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "stepup26_gap",
+    "v": 26.2,
+    "t": 93.65,
+    "air": 1.78,
+    "to": "stepup26_land",
+    "impact": 10,
+    "upDot": 0.95,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "split7",
+    "kinds": "split",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "curve13",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst15",
+    "kinds": "spinner",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.7,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "kicker16",
+    "kinds": "jumpOver",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst21",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst22",
+    "kinds": "alternating",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst23",
+    "kinds": "pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe28",
+    "kinds": "roller×2",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 30,
+  "rings": 3,
+  "stunts": 1729,
+  "id": "4",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 107.57,
+  "lost": 0,
+  "cleanTime": 107.57,
+  "length": 2777,
+  "predicted": 103.6,
+  "planned": [
+   {
+    "name": "gap3",
+    "kind": "gap",
+    "vLip": 23.7,
+    "angle": 21.06,
+    "gap": 17.1,
+    "knuckle": -0.5,
+    "landGrade": 0.36,
+    "mismatchDeg": 19.1,
+    "ok": true
+   },
+   {
+    "name": "skydrop8_s1",
+    "kind": "stepDown",
+    "vLip": 29.1,
+    "angle": 8,
+    "gap": 27.8,
+    "knuckle": -7.3,
+    "landGrade": 0.59,
+    "mismatchDeg": 15.6,
+    "ok": true
+   },
+   {
+    "name": "skydrop8_s2",
+    "kind": "stepDown",
+    "vLip": 32.7,
+    "angle": 8,
+    "gap": 32.6,
+    "knuckle": -7.7,
+    "landGrade": 0.55,
+    "mismatchDeg": 15.6,
+    "ok": true
+   },
+   {
+    "name": "mega27",
+    "kind": "mega",
+    "vLip": 29,
+    "angle": 26,
+    "gap": 41.2,
+    "knuckle": -6,
+    "landGrade": 0.59,
+    "mismatchDeg": 18,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "kicker1",
+    "v": 20.6,
+    "t": 4.63,
+    "air": 0.87,
+    "to": "kicker1",
+    "impact": 8.4,
+    "upDot": 0.96,
+    "crashed": false
+   },
+   {
+    "from": "gap3_gap",
+    "v": 22.1,
+    "t": 11.92,
+    "air": 1.35,
+    "to": "gap3_land",
+    "impact": 6.2,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "skydrop8_s1_gap",
+    "v": 27.4,
+    "t": 28.9,
+    "air": 1.68,
+    "to": "skydrop8_s1_land",
+    "impact": 6.8,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "skydrop8_s2_gap",
+    "v": 32.8,
+    "t": 35.55,
+    "air": 1.98,
+    "to": "skydrop8_s2_land",
+    "impact": 9.1,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "banked14",
+    "v": 23.6,
+    "t": 54.62,
+    "air": 0.45,
+    "to": "obst15",
+    "impact": 3.7,
+    "upDot": 1,
+    "crashed": false
+   },
+   {
+    "from": "kicker18",
+    "v": 21.7,
+    "t": 65.4,
+    "air": 0.88,
+    "to": "kicker18",
+    "impact": 8.4,
+    "upDot": 0.96,
+    "crashed": false
+   },
+   {
+    "from": "kicker25",
+    "v": 23.8,
+    "t": 86.87,
+    "air": 0.97,
+    "to": "kicker25",
+    "impact": 8.9,
+    "upDot": 0.96,
+    "crashed": false
+   },
+   {
+    "from": "mega27_gap",
+    "v": 28.7,
+    "t": 101.5,
+    "air": 2.33,
+    "to": "mega27_land",
+    "impact": 9.1,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "curve5",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst6",
+    "kinds": "wall",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst7",
+    "kinds": "crusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe12",
+    "kinds": "roller×2",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst15",
+    "kinds": "blocked",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst16",
+    "kinds": "narrow",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst17",
+    "kinds": "spinner+slalom",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.85,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst22",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst23",
+    "kinds": "wall",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst24",
+    "kinds": "pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "kicker25",
+    "kinds": "jumpOver",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 35,
+  "rings": 4,
+  "stunts": 2285,
+  "id": "5",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 110.48,
+  "lost": 0,
+  "cleanTime": 110.48,
+  "length": 2935,
+  "predicted": 108.2,
+  "planned": [
+   {
+    "name": "stepup1",
+    "kind": "stepUp",
+    "vLip": 21.7,
+    "angle": 28.26,
+    "gap": 12.9,
+    "knuckle": 1.5,
+    "landGrade": 0.22,
+    "mismatchDeg": 21.6,
+    "ok": true
+   },
+   {
+    "name": "gap2",
+    "kind": "gap",
+    "vLip": 25.3,
+    "angle": 19.48,
+    "gap": 18.2,
+    "knuckle": -0.5,
+    "landGrade": 0.29,
+    "mismatchDeg": 18.3,
+    "ok": true
+   },
+   {
+    "name": "skydrop8_s1",
+    "kind": "stepDown",
+    "vLip": 29.4,
+    "angle": 8,
+    "gap": 28.5,
+    "knuckle": -7.5,
+    "landGrade": 0.58,
+    "mismatchDeg": 15.6,
+    "ok": true
+   },
+   {
+    "name": "skydrop8_s2",
+    "kind": "stepDown",
+    "vLip": 32.8,
+    "angle": 8,
+    "gap": 33.1,
+    "knuckle": -7.9,
+    "landGrade": 0.53,
+    "mismatchDeg": 15.7,
+    "ok": true
+   },
+   {
+    "name": "stepdown27",
+    "kind": "stepDown",
+    "vLip": 25.5,
+    "angle": 18.92,
+    "gap": 27.5,
+    "knuckle": -6,
+    "landGrade": 0.59,
+    "mismatchDeg": 19.2,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "stepup1_gap",
+    "v": 20.4,
+    "t": 5.52,
+    "air": 1.23,
+    "to": "stepup1_land",
+    "impact": 6.2,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "gap2_gap",
+    "v": 25,
+    "t": 10.43,
+    "air": 1.42,
+    "to": "gap2_land",
+    "impact": 7.6,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "skydrop8_s1_gap",
+    "v": 28,
+    "t": 31.43,
+    "air": 1.77,
+    "to": "skydrop8_s1_land",
+    "impact": 7.7,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "skydrop8_s2_gap",
+    "v": 32.8,
+    "t": 38.12,
+    "air": 2,
+    "to": "skydrop8_s2_land",
+    "impact": 9.7,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "split16",
+    "v": 21.8,
+    "t": 63.25,
+    "air": 0.85,
+    "to": "split16",
+    "impact": 7.7,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "kicker17",
+    "v": 22.6,
+    "t": 67.45,
+    "air": 0.92,
+    "to": "kicker17",
+    "impact": 8.6,
+    "upDot": 0.96,
+    "crashed": false
+   },
+   {
+    "from": "kicker25",
+    "v": 24.3,
+    "t": 95.3,
+    "air": 1,
+    "to": "kicker25",
+    "impact": 9.4,
+    "upDot": 0.96,
+    "crashed": false
+   },
+   {
+    "from": "stepdown27_gap",
+    "v": 24.4,
+    "t": 100.82,
+    "air": 1.97,
+    "to": "stepdown27_land",
+    "impact": 8.9,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst6",
+    "kinds": "alternating",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst7",
+    "kinds": "crusher+slalom",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "curve14",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst15",
+    "kinds": "blocked",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "split16",
+    "kinds": "split",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "kicker17",
+    "kinds": "jumpOver",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst22",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst24",
+    "kinds": "crusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe29",
+    "kinds": "roller×2",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 34,
+  "rings": 4,
+  "stunts": 2340,
+  "id": "6",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 135.87,
+  "lost": 0,
+  "cleanTime": 135.87,
+  "length": 3525,
+  "predicted": 132.4,
+  "planned": [
+   {
+    "name": "gap1",
+    "kind": "gap",
+    "vLip": 22.1,
+    "angle": 24,
+    "gap": 16.5,
+    "knuckle": -0.5,
+    "landGrade": 0.59,
+    "mismatchDeg": 19.9,
+    "ok": true
+   },
+   {
+    "name": "stepdown11",
+    "kind": "stepDown",
+    "vLip": 25.5,
+    "angle": 18.9,
+    "gap": 27.4,
+    "knuckle": -5.9,
+    "landGrade": 0.59,
+    "mismatchDeg": 19.2,
+    "ok": true
+   },
+   {
+    "name": "stepup13",
+    "kind": "stepUp",
+    "vLip": 24.8,
+    "angle": 28.72,
+    "gap": 16.6,
+    "knuckle": 2.2,
+    "landGrade": 0.22,
+    "mismatchDeg": 21.8,
+    "ok": true
+   },
+   {
+    "name": "skydrop18_s1",
+    "kind": "stepDown",
+    "vLip": 27.7,
+    "angle": 8,
+    "gap": 26.9,
+    "knuckle": -7.8,
+    "landGrade": 0.59,
+    "mismatchDeg": 15.9,
+    "ok": true
+   },
+   {
+    "name": "skydrop18_s2",
+    "kind": "stepDown",
+    "vLip": 32.8,
+    "angle": 8,
+    "gap": 33.5,
+    "knuckle": -8.2,
+    "landGrade": 0.57,
+    "mismatchDeg": 15.7,
+    "ok": true
+   },
+   {
+    "name": "mega23",
+    "kind": "mega",
+    "vLip": 29.1,
+    "angle": 26,
+    "gap": 41.5,
+    "knuckle": -6,
+    "landGrade": 0.59,
+    "mismatchDeg": 18,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "gap1_gap",
+    "v": 20.9,
+    "t": 5.5,
+    "air": 1.75,
+    "to": "gap1_land",
+    "impact": 7.4,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "kicker3",
+    "v": 24,
+    "t": 15.27,
+    "air": 0.98,
+    "to": "kicker3",
+    "impact": 9.1,
+    "upDot": 0.96,
+    "crashed": false
+   },
+   {
+    "from": "kicker8",
+    "v": 21.4,
+    "t": 37.93,
+    "air": 0.87,
+    "to": "kicker8",
+    "impact": 8.2,
+    "upDot": 0.96,
+    "crashed": false
+   },
+   {
+    "from": "stepdown11_gap",
+    "v": 24.6,
+    "t": 46.53,
+    "air": 1.97,
+    "to": "stepdown11_land",
+    "impact": 8.9,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "stepup13_gap",
+    "v": 24.1,
+    "t": 57.87,
+    "air": 1.5,
+    "to": "stepup13_land",
+    "impact": 7.8,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "skydrop18_s1_gap",
+    "v": 27.2,
+    "t": 87.48,
+    "air": 1.77,
+    "to": "skydrop18_s1_land",
+    "impact": 8.1,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "skydrop18_s2_gap",
+    "v": 32.9,
+    "t": 94,
+    "air": 2.05,
+    "to": "skydrop18_s2_land",
+    "impact": 9.3,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "mega23_gap",
+    "v": 28.7,
+    "t": 129.8,
+    "air": 2.38,
+    "to": "mega23_land",
+    "impact": 9.7,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst7",
+    "kinds": "spinner+slalom",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.7,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "kicker8",
+    "kinds": "jumpOver",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "curve15",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst16",
+    "kinds": "alternating",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "split17",
+    "kinds": "split",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 26,
+  "rings": 4,
+  "stunts": 1984,
+  "id": "7",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 125.02,
+  "lost": 0,
+  "cleanTime": 125.02,
+  "length": 3094,
+  "predicted": 119.7,
+  "planned": [
+   {
+    "name": "gap2",
+    "kind": "gap",
+    "vLip": 26.4,
+    "angle": 20,
+    "gap": 20,
+    "knuckle": -0.5,
+    "landGrade": 0.3,
+    "mismatchDeg": 18.6,
+    "ok": true
+   },
+   {
+    "name": "stepup44",
+    "kind": "stepUp",
+    "vLip": 24.1,
+    "angle": 31.99,
+    "gap": 16.4,
+    "knuckle": 2.6,
+    "landGrade": 0.22,
+    "mismatchDeg": 23.4,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "gap2_gap",
+    "v": 25.6,
+    "t": 6.92,
+    "air": 1.48,
+    "to": "gap2_land",
+    "impact": 7.7,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "kicker20",
+    "v": 22.1,
+    "t": 54.07,
+    "air": 0.93,
+    "to": "kicker20",
+    "impact": 9,
+    "upDot": 0.95,
+    "crashed": false
+   },
+   {
+    "from": "kicker42",
+    "v": 23.4,
+    "t": 110.75,
+    "air": 0.92,
+    "to": "kicker42",
+    "impact": 8.5,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "stepup44_gap",
+    "v": 22.7,
+    "t": 116.6,
+    "air": 1.5,
+    "to": "stepup44_land",
+    "impact": 7.7,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst6",
+    "kinds": "alternating",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst7",
+    "kinds": "pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "curve17",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst19",
+    "kinds": "crusher+slalom",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe24",
+    "kinds": "roller×3",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst27",
+    "kinds": "blocked",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst28",
+    "kinds": "alternating",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst29",
+    "kinds": "pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "curve39",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst41",
+    "kinds": "hammer+pusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "kicker42",
+    "kinds": "jumpOver",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe46",
+    "kinds": "roller×3",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.85,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 20,
+  "rings": 3,
+  "stunts": 1822,
+  "id": "8",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 133.57,
+  "lost": 0,
+  "cleanTime": 133.57,
+  "length": 3464,
+  "predicted": 131,
+  "planned": [
+   {
+    "name": "gap2",
+    "kind": "gap",
+    "vLip": 24.1,
+    "angle": 24,
+    "gap": 19.3,
+    "knuckle": -0.5,
+    "landGrade": 0.59,
+    "mismatchDeg": 20,
+    "ok": true
+   },
+   {
+    "name": "gap8",
+    "kind": "gap",
+    "vLip": 31.2,
+    "angle": 14.97,
+    "gap": 21.8,
+    "knuckle": -0.5,
+    "landGrade": 0.16,
+    "mismatchDeg": 15.2,
+    "ok": true
+   },
+   {
+    "name": "stepdown11",
+    "kind": "stepDown",
+    "vLip": 25.8,
+    "angle": 17.41,
+    "gap": 24.4,
+    "knuckle": -4.1,
+    "landGrade": 0.59,
+    "mismatchDeg": 18.1,
+    "ok": true
+   },
+   {
+    "name": "skydrop17_s1",
+    "kind": "stepDown",
+    "vLip": 27.9,
+    "angle": 8,
+    "gap": 27.9,
+    "knuckle": -8.3,
+    "landGrade": 0.59,
+    "mismatchDeg": 16,
+    "ok": true
+   },
+   {
+    "name": "skydrop17_s2",
+    "kind": "stepDown",
+    "vLip": 33,
+    "angle": 8,
+    "gap": 34.5,
+    "knuckle": -8.7,
+    "landGrade": 0.59,
+    "mismatchDeg": 15.7,
+    "ok": true
+   },
+   {
+    "name": "mega23",
+    "kind": "mega",
+    "vLip": 29.3,
+    "angle": 26,
+    "gap": 41.8,
+    "knuckle": -6,
+    "landGrade": 0.59,
+    "mismatchDeg": 17.9,
+    "ok": true
+   }
+  ],
+  "crashAt": [],
+  "crashes": [],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "kicker1",
+    "v": 20.6,
+    "t": 4.73,
+    "air": 0.9,
+    "to": "kicker1",
+    "impact": 8.9,
+    "upDot": 0.95,
+    "crashed": false
+   },
+   {
+    "from": "gap2_gap",
+    "v": 22.6,
+    "t": 8.75,
+    "air": 1.88,
+    "to": "gap2_land",
+    "impact": 7.9,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "gap8_gap",
+    "v": 30.6,
+    "t": 35.08,
+    "air": 1.2,
+    "to": "gap8_land",
+    "impact": 6.8,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "stepdown11_gap",
+    "v": 25.4,
+    "t": 43.93,
+    "air": 1.98,
+    "to": "stepdown11_land",
+    "impact": 8.9,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "skydrop17_s1_gap",
+    "v": 27.4,
+    "t": 77.93,
+    "air": 1.78,
+    "to": "skydrop17_s1_land",
+    "impact": 8.2,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "skydrop17_s2_gap",
+    "v": 33.1,
+    "t": 84.65,
+    "air": 2.15,
+    "to": "skydrop17_s2_land",
+    "impact": 9.9,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "mega23_gap",
+    "v": 28.9,
+    "t": 127.48,
+    "air": 2.37,
+    "to": "mega23_land",
+    "impact": 9.4,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst6",
+    "kinds": "wall",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "split7",
+    "kinds": "split",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "curve14",
+    "kinds": "curveCones",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst15",
+    "kinds": "alternating",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst16",
+    "kinds": "spinner+crusher",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.7,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 29,
+  "rings": 3,
+  "stunts": 1843,
+  "id": "9",
+  "errors": []
+ },
+ {
+  "finished": true,
+  "time": 181.78,
+  "lost": 15.87,
+  "cleanTime": 165.92,
+  "length": 4276,
+  "predicted": 160.1,
+  "planned": [
+   {
+    "name": "gap2",
+    "kind": "gap",
+    "vLip": 26,
+    "angle": 22.66,
+    "gap": 21.3,
+    "knuckle": -0.5,
+    "landGrade": 0.52,
+    "mismatchDeg": 19.8,
+    "ok": true
+   },
+   {
+    "name": "gap8",
+    "kind": "gap",
+    "vLip": 31.2,
+    "angle": 14.96,
+    "gap": 21.8,
+    "knuckle": -0.5,
+    "landGrade": 0.19,
+    "mismatchDeg": 15.2,
+    "ok": true
+   },
+   {
+    "name": "gap12",
+    "kind": "gap",
+    "vLip": 24.8,
+    "angle": 24,
+    "gap": 20.4,
+    "knuckle": -0.5,
+    "landGrade": 0.59,
+    "mismatchDeg": 20,
+    "ok": true
+   },
+   {
+    "name": "skydrop27_s1",
+    "kind": "stepDown",
+    "vLip": 28,
+    "angle": 8,
+    "gap": 28.3,
+    "knuckle": -8.5,
+    "landGrade": 0.59,
+    "mismatchDeg": 16.1,
+    "ok": true
+   },
+   {
+    "name": "skydrop27_s2",
+    "kind": "stepDown",
+    "vLip": 33.1,
+    "angle": 8,
+    "gap": 35,
+    "knuckle": -8.9,
+    "landGrade": 0.59,
+    "mismatchDeg": 15.8,
+    "ok": true
+   },
+   {
+    "name": "mega36",
+    "kind": "mega",
+    "vLip": 29.4,
+    "angle": 26,
+    "gap": 42.1,
+    "knuckle": -6,
+    "landGrade": 0.59,
+    "mismatchDeg": 18,
+    "ok": true
+   }
+  ],
+  "crashAt": [
+   "halfpipe20 @74.8s obstacle"
+  ],
+  "crashes": [
+   "5.64s d=1942 crash obstacle speed=21.9"
+  ],
+  "falls": [],
+  "jumps": [
+   {
+    "from": "gap2_gap",
+    "v": 25.2,
+    "t": 6.98,
+    "air": 1.95,
+    "to": "gap2_land",
+    "impact": 8.9,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "gap8_gap",
+    "v": 29.9,
+    "t": 31.32,
+    "air": 1.22,
+    "to": "gap8_land",
+    "impact": 6.5,
+    "upDot": 0.99,
+    "crashed": false
+   },
+   {
+    "from": "gap12_gap",
+    "v": 24,
+    "t": 46.15,
+    "air": 2.05,
+    "to": "gap12_land",
+    "impact": 9,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "split16",
+    "v": 24.8,
+    "t": 62.08,
+    "air": 0.92,
+    "to": "split16",
+    "impact": 8.1,
+    "upDot": 0.97,
+    "crashed": false
+   },
+   {
+    "from": "kicker17",
+    "v": 23.3,
+    "t": 66.08,
+    "air": 1,
+    "to": "kicker17",
+    "impact": 9.6,
+    "upDot": 0.95,
+    "crashed": false
+   },
+   {
+    "from": "skydrop27_s1_gap",
+    "v": 27.5,
+    "t": 119.6,
+    "air": 1.83,
+    "to": "skydrop27_s1_land",
+    "impact": 8.6,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "skydrop27_s2_gap",
+    "v": 33.2,
+    "t": 126.42,
+    "air": 2.17,
+    "to": "skydrop27_s2_land",
+    "impact": 10,
+    "upDot": 0.98,
+    "crashed": false
+   },
+   {
+    "from": "mega36_gap",
+    "v": 29,
+    "t": 175.67,
+    "air": 2.4,
+    "to": "mega36_land",
+    "impact": 9.7,
+    "upDot": 0.97,
+    "crashed": false
+   }
+  ],
+  "sections": [
+   {
+    "name": "obst5",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst7",
+    "kinds": "crusher+hammer",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst14",
+    "kinds": "blocked",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst15",
+    "kinds": "crates",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "split16",
+    "kinds": "split",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "kicker17",
+    "kinds": "jumpOver",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe20",
+    "kinds": "roller×3",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst24",
+    "kinds": "slalom",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst25",
+    "kinds": "wall",
+    "check": {
+     "phases": 1,
+     "passed": 1,
+     "worstK": 1,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "obst26",
+    "kinds": "spinner+slalom",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.85,
+     "ok": true
+    },
+    "removed": 0
+   },
+   {
+    "name": "halfpipe34",
+    "kinds": "roller×3",
+    "check": {
+     "phases": 16,
+     "passed": 16,
+     "worstK": 0.85,
+     "ok": true
+    },
+    "removed": 0
+   }
+  ],
+  "coins": 38,
+  "rings": 5,
+  "stunts": 2774,
+  "id": "10",
+  "errors": []
+ }
+]

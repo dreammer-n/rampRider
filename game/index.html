@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1a2b" />
+    <link rel="icon" href="data:," />
+    <title>Ramp Rider</title>
+    <link rel="stylesheet" href="./src/ui/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+
+      <div id="loading" class="pre">
+        <div class="ld-logo"><span class="l1">RAMP</span><span class="l2">RIDER</span></div>
+        <div class="ld-bar" role="progressbar" aria-label="Loading"><i class="ld-trk"></i><i class="ld-fill" id="loadBar"></i></div>
+        <div class="ld-msg"><span id="loadMsg">LOADING</span><b id="loadPct">0%</b></div>
+      </div>
+
+      <div id="hud" hidden>
+        <div id="timer">
+          <b id="timeVal">0:00.0</b>
+          <div id="progress" aria-hidden="true"><i class="pg-trk"></i><i class="pg-fill" id="pgFill"></i><span id="pgTicks"></span><i class="pg-flag"></i></div>
+          <small id="cpVal"></small>
+        </div>
+        <div id="purse"><b id="coinVal">0</b><small id="scoreVal">0</small></div>
+        <div id="speed"><b id="speedVal">0</b><small>KM/H</small></div>
+        <div id="centerMsg" hidden></div>
+        <div id="hint" hidden></div>
+        <div id="trick" hidden><div id="trickText"></div><div id="trickPts"></div></div>
+        <div id="ctlHints" hidden></div>
+        <div id="boostFx"></div>
+      </div>
+
+      <div id="touch" hidden>
+        <div class="cluster left">
+          <button class="tbtn stunt" data-act="stunt" aria-label="Stunt"><span>STUNT</span></button>
+          <div class="steer-row">
+            <button class="tbtn steer l" data-act="left" aria-label="Steer left"></button>
+            <button class="tbtn steer r" data-act="right" aria-label="Steer right"></button>
+          </div>
+        </div>
+        <div class="cluster right">
+          <button class="tbtn brake" data-act="brake" aria-label="Brake"><span>BRAKE</span></button>
+          <button class="tbtn gas" data-act="gas" aria-label="Gas"><span>GAS</span></button>
+        </div>
+      </div>
+
+      <div id="icons" hidden>
+        <button class="ibtn pa-icon i-pause" data-act="pause" aria-label="Pause"><span class="disc" data-ico="pause"></span></button>
+        <button class="ibtn pa-icon i-respawn" data-act="respawn" aria-label="Respawn"><span class="disc" data-ico="respawn"></span></button>
+        <button class="ibtn pa-icon i-camera" data-act="camera" aria-label="Camera"><span class="disc" data-ico="camera"></span></button>
+      </div>
+
+      <div id="ui"></div>
+
+      <pre id="debug" hidden></pre>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

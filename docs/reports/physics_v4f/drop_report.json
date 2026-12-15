@@ -1,0 +1,53 @@
+[
+ {
+  "drop": "1 m",
+  "impact": "5.7 m/s",
+  "crashed": false,
+  "pelvisDropCm": "6.7",
+  "suspPeakCm": "17/16",
+  "suspSettleS": "0.37",
+  "chestPeakCm": "1.55",
+  "glutePeakCm": "3.13",
+  "chestPeaks": 5,
+  "softSettleS": "0.38",
+  "seatHitMs": "1.70",
+  "seatCompCm": "1.3",
+  "hairPeakCm": "13.1",
+  "hairSettleS": "0.64",
+  "softPeak30_60_120": "1.92/2.59/3.13"
+ },
+ {
+  "drop": "3 m",
+  "impact": "9.9 m/s",
+  "crashed": false,
+  "pelvisDropCm": "7.7",
+  "suspPeakCm": "27/25",
+  "suspSettleS": "0.36",
+  "chestPeakCm": "2.30",
+  "glutePeakCm": "3.46",
+  "chestPeaks": 5,
+  "softSettleS": "0.50",
+  "seatHitMs": "3.56",
+  "seatCompCm": "2.5",
+  "hairPeakCm": "14.7",
+  "hairSettleS": "0.62",
+  "softPeak30_60_120": "3.20/3.38/3.46"
+ },
+ {
+  "drop": "10 m",
+  "impact": "17.6 m/s",
+  "crashed": false,
+  "pelvisDropCm": "7.7",
+  "suspPeakCm": "30/30",
+  "suspSettleS": "0.39",
+  "chestPeakCm": "3.00",
+  "glutePeakCm": "3.49",
+  "chestPeaks": 4,
+  "softSettleS": "0.57",
+  "seatHitMs": "3.32",
+  "seatCompCm": "2.5",
+  "hairPeakCm": "16.0",
+  "hairSettleS": "0.73",
+  "softPeak30_60_120": "3.48/3.50/3.49"
+ }
+]

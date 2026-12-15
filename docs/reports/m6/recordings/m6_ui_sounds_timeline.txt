@@ -1,0 +1,18 @@
+m6_ui_sounds.wav / .mp4  (21.4 s)
+
+  time  event
+  0.00  respawn
+  1.22  ui click – primary button click
+  2.02  ui click – click again (random variation)
+  2.83  ui back
+  3.63  ui tab – tab / toggle
+  4.44  ui tab
+  5.24  ui tick – slider ticks
+  5.83  ui purchase
+  7.35  ui unlock
+  8.87  ui error – error (not enough coins)
+ 10.56  ui medal1 – medal reveal: bronze (1 hit)
+ 12.08  ui medal2 – medal reveal: silver (2 hits)
+ 13.62  ui medal3 – medal reveal: gold (3 hits)
+ 15.16  ring:0 – race cue demo: 4 rings in one jump (pitch climbs)
+ 17.59  checkpoint – race cue demo: checkpoint (same every time)

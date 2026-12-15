@@ -1,0 +1,31 @@
+{
+    "advertisement": {
+        "initialInterstitialDelay": 60,
+        "minimumDelayBetweenInterstitial": 180,
+        "useBuiltInErrorPopup": false,
+        "banner": {
+            "disable": true
+        },
+        "interstitial": {
+            "placements": [
+                { "id": "level_completed" },
+                { "id": "menu_return" }
+            ]
+        },
+        "rewarded": {
+            "placements": [
+                { "id": "double_coins" },
+                { "id": "revive" },
+                { "id": "skip_level" },
+                { "id": "unlock_item" },
+                { "id": "try_item" },
+                { "id": "free_coins" },
+                { "id": "daily_double" },
+                { "id": "try_celebration" }
+            ]
+        }
+    },
+    "leaderboards": [
+        { "id": "total_stunt_score", "isMain": true }
+    ]
+}

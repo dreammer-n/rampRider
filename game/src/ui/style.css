@@ -1,0 +1,221 @@
+/* Portrait-phone first; landscape and desktop adjust below. All sizes scale with the short viewport side.
+   UI style (GAME_DESIGN "UI style"): markings at a stunt site – spray paint, stencils, tape and speed streaks straight on
+   the live scene; one layer, no panels; one accent (skyline coral). The paint kit is in ui/paint/paint.css. */
+:root {
+  --u: min(1vw, 1vh);
+  --short: min(100vw, 100vh);
+  --btn: clamp(64px, calc(var(--short) * 0.2), 120px);
+  --gap: clamp(8px, calc(var(--short) * 0.03), 20px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  /* paint-kit tokens (here so the loading screen has them before any script runs) */
+  --white: #ffffff;
+  --ink: #0b1a2b;          /* near-black navy */
+  --concrete: #9aa0a6;     /* concrete grey */
+  --accent: #ff4b5c;       /* skyline coral: the one accent (ui/theme.ts mirrors it for 3D) */
+  --accent-hi: #ff8a95;
+  --accent-lo: #d6283f;
+  --accent-rgb: 255 75 92;
+  --font: 'Saira Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-display: 'Saira Stencil One', 'Saira Condensed', 'Arial Narrow', sans-serif; /* logo, titles, big numbers, primary buttons */
+  --slant: -10deg;
+  --t-fast: 160ms;
+  --t-mid: 220ms;
+  --shadow: 0 2px 3px rgb(0 0 0 / 0.35), 0 4px 18px rgb(0 0 0 / 0.35);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: #fff;
+  font-family: var(--font);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  touch-action: none; overscroll-behavior: none;
+}
+#app { position: fixed; inset: 0; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+[hidden] { display: none !important; }
+button { font-family: inherit; }
+
+/* ---------------- Loading: logo, slanted tyre-track progress line, real progress ---------------- */
+#loading {
+  position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(24px, 6vh, 56px); background: radial-gradient(120% 75% at 50% 32%, #2b4766 0%, #15273d 48%, var(--ink) 100%);
+  transition: opacity 0.25s ease-out;
+}
+#loading.out { opacity: 0; pointer-events: none; }
+.ld-logo { display: grid; font: 900 clamp(60px, 21vw, 150px) / 0.8 var(--font); filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.4)); }
+.ld-logo span { display: block; transform: skewX(var(--slant)); }
+.ld-logo .l1 { color: var(--white); }
+#loading.pre > * { visibility: hidden; }
+.ld-logo .l2 { color: var(--accent); margin-left: 0.32em; }
+.ld-bar { position: relative; width: min(74vw, 440px); height: clamp(16px, 2.6vh, 24px); transform: rotate(-4deg) skewX(var(--slant)); }
+.ld-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
+.ld-trk { right: 0; background: rgb(255 255 255 / 0.16); }
+.ld-fill { width: 0; background: var(--accent); transition: width 0.15s linear; }
+.ld-trk, .ld-fill {
+  -webkit-mask: url('./paint/tex/tread.svg') left center / 24px 100% repeat-x; mask: url('./paint/tex/tread.svg') left center / 24px 100% repeat-x;
+}
+.ld-msg { display: flex; gap: 0.6em; align-items: baseline; font: 700 clamp(13px, 3.6vw, 18px) / 1 var(--font); letter-spacing: 0.14em; opacity: 0.85; transform: skewX(var(--slant)); }
+.ld-msg b { font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ---------------- HUD ---------------- */
+#hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; color: var(--white); }
+#hud b, #hud small { font-family: var(--font); }
+.hud-shade { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(rgb(4 10 20 / 0.4), rgb(4 10 20 / 0)); }
+
+/* timer + progress line: top centre */
+#timer {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + var(--gap) * 0.8); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+#timeVal {
+  display: inline-block; font: 900 clamp(30px, calc(var(--short) * 0.095), 52px) / 1 var(--font); font-variant-numeric: tabular-nums;
+  transform: skewX(var(--slant)); text-shadow: 0 2px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.4);
+}
+#progress { position: relative; width: clamp(150px, 46vw, 320px); height: 14px; transform: skewX(var(--slant)); }
+#progress i { position: absolute; left: 0; top: 3px; height: 8px; }
+.pg-trk { right: 0; background: rgb(255 255 255 / 0.45); filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+  -webkit-mask: url('./paint/tex/underline2.svg') center / 100% 100% no-repeat; mask: url('./paint/tex/underline2.svg') center / 100% 100% no-repeat; }
+.pg-fill { width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0);
+  -webkit-mask: url('./paint/tex/underline1.svg') center / 100% 100% no-repeat; mask: url('./paint/tex/underline1.svg') center / 100% 100% no-repeat; }
+#pgTicks i { position: absolute; top: -1px; width: 4px; height: 16px; margin-left: -2px; background: var(--white); border-radius: 1px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+#pgTicks i.on { background: var(--accent); }
+.pg-flag { left: auto !important; right: -18px; top: -3px !important; width: 14px; height: 16px !important;
+  background: repeating-conic-gradient(var(--white) 0 25%, var(--ink) 0 50%) 0 0 / 7px 8px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+#cpVal { font: 700 clamp(11px, 3vw, 14px) / 1 var(--font); letter-spacing: 0.14em; opacity: 0.85; text-shadow: var(--shadow); transform: skewX(var(--slant)); }
+
+/* coins + stunt score: top right */
+#purse {
+  position: absolute; right: calc(var(--safe-r) + var(--gap)); top: calc(var(--safe-t) + var(--gap) * 0.9);
+  display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 0.3em; justify-items: end;
+}
+#purse .pa-cash { width: clamp(20px, 6vw, 30px); height: clamp(20px, 6vw, 30px); }
+#coinVal { font: 900 clamp(22px, 7vw, 36px) / 1 var(--font); font-variant-numeric: tabular-nums; transform: skewX(var(--slant)); text-shadow: var(--shadow); }
+#scoreVal { grid-column: 1 / 3; font: 800 clamp(12px, 3.4vw, 17px) / 1 var(--font); letter-spacing: 0.08em; opacity: 0.9; transform: skewX(var(--slant)); text-shadow: var(--shadow); font-variant-numeric: tabular-nums; }
+#scoreVal::before { content: 'STUNTS '; opacity: 0.7; font-weight: 700; }
+#purse.pop .pa-cash { animation: coinpop 0.25s ease-out; }
+@keyframes coinpop { 50% { transform: scale(1.45); } }
+
+/* speed: right edge, above the controls (portrait) */
+#speed {
+  position: absolute; right: calc(var(--safe-r) + var(--gap) * 1.2); bottom: calc(var(--safe-b) + var(--btn) * 1.25 + var(--gap) * 4 + clamp(46px, calc(var(--short) * 0.12), 60px) + 46px);
+  display: flex; flex-direction: column; align-items: flex-end; text-shadow: var(--shadow);
+}
+#speed b { display: inline-block; font: 900 clamp(30px, calc(var(--short) * 0.1), 56px) / 0.95 var(--font); font-variant-numeric: tabular-nums; transform: skewX(var(--slant)); }
+#speed small { font: 700 clamp(11px, 3vw, 14px) / 1 var(--font); letter-spacing: 0.16em; transform: skewX(var(--slant)); opacity: 0.85; }
+#speed small::before { content: ''; display: inline-block; width: 1.6em; height: 0.4em; margin-right: 0.4em; background: var(--accent);
+  -webkit-mask: url('./paint/tex/underline2.svg') center / 100% 100% no-repeat; mask: url('./paint/tex/underline2.svg') center / 100% 100% no-repeat; }
+
+/* tutorial hint: what it is on a hazard tape, what to do below */
+#hint {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 21%); transform: translateX(-50%); width: 94vw;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; animation: hintin 0.22s cubic-bezier(.2,.9,.3,1.2);
+}
+#hint .h1 { position: relative; display: inline-block; padding: 0.3em 0.9em 0.24em; color: var(--ink); font: 900 clamp(14px, calc(var(--short) * 0.042), 22px) / 1 var(--font);
+  letter-spacing: 0.08em; transform: rotate(-2deg); }
+#hint .h1::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-55deg, var(--accent) 0 0.55em, #fff 0.55em 1.1em);
+  -webkit-mask: url('./paint/tex/tape1.svg') center / 100% 100% no-repeat; mask: url('./paint/tex/tape1.svg') center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3)); }
+#hint .h1 span { position: relative; display: inline-block; transform: skewX(var(--slant)); text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
+#hint .h2 { display: inline-block; font: 900 clamp(17px, calc(var(--short) * 0.052), 28px) / 1.1 var(--font); letter-spacing: 0.03em; transform: skewX(var(--slant)); text-shadow: var(--shadow); }
+@keyframes hintin { from { opacity: 0; transform: translateX(-50%) scale(1.2); } }
+
+/* trick / combo text: slanted bold italic, no boxes */
+#trick {
+  position: absolute; left: 50%; top: 31%; transform: translate(-50%, -50%); text-align: center; width: 94vw; line-height: 1.05; text-wrap: balance;
+  text-shadow: 0 2px 2px rgb(0 0 0 / 0.3), 0 4px 18px rgb(0 0 0 / 0.45);
+}
+#trickText { display: inline-block; font: 900 clamp(22px, calc(var(--short) * 0.075), 48px) / 1.05 var(--font); color: var(--white); transform: skewX(var(--slant)); letter-spacing: 0.01em; }
+#trickPts { display: block; margin-top: 4px; font: 900 clamp(16px, calc(var(--short) * 0.05), 30px) / 1 var(--font); color: var(--accent); transform: skewX(var(--slant)); font-variant-numeric: tabular-nums; }
+#trick.perfect #trickText { color: var(--accent); }
+#trick.lost #trickText { color: rgb(255 255 255 / 0.55); text-decoration: line-through 0.08em rgb(255 255 255 / 0.7); }
+#trick.show { animation: trickin 0.18s ease-out; }
+@keyframes trickin { from { transform: translate(-50%, -50%) scale(1.25); opacity: 0.3; } }
+
+#boostFx { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgb(var(--accent-rgb) / 0.18) 75%, rgb(var(--accent-rgb) / 0.34) 100%); }
+#boostFx.on { opacity: 1; transition: opacity 0.08s; }
+
+/* centre messages: countdown, GO, level title, checkpoint split */
+#centerMsg {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) skewX(var(--slant)); white-space: nowrap; text-align: center;
+  font: 900 clamp(18px, calc(var(--short) * 0.06), 34px) / 1 var(--font); text-shadow: 0 2px 2px rgb(0 0 0 / 0.3), 0 6px 22px rgb(0 0 0 / 0.45);
+}
+#centerMsg.count, #centerMsg.go { font-size: clamp(90px, calc(var(--short) * 0.36), 220px); animation: countin 0.25s cubic-bezier(.2,.9,.3,1.2); }
+#centerMsg.go { color: var(--accent); }
+#centerMsg.title { top: 22%; letter-spacing: 0.1em; font-size: clamp(16px, calc(var(--short) * 0.05), 28px); }
+#centerMsg.title::before { content: ''; display: inline-block; width: 1.8em; height: 0.42em; margin-right: 0.5em; vertical-align: middle; background: var(--accent);
+  -webkit-mask: url('./paint/tex/underline2.svg') center / 100% 100% no-repeat; mask: url('./paint/tex/underline2.svg') center / 100% 100% no-repeat; }
+#centerMsg.split { top: 20%; font-size: clamp(15px, calc(var(--short) * 0.045), 24px); letter-spacing: 0.08em; }
+@keyframes countin { from { opacity: 0; transform: translate(-50%, -50%) skewX(var(--slant)) scale(1.6); } }
+
+/* first-launch control hints: short labels by the controls, each fades once that control is used */
+#ctlHints { position: absolute; inset: 0; pointer-events: none; }
+#ctlHints .ch { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+  font: 900 clamp(14px, 4vw, 20px) / 1 var(--font); letter-spacing: 0.08em; text-shadow: var(--shadow); }
+#ctlHints .ch span { display: inline-block; transform: skewX(var(--slant)); }
+#ctlHints .ch::after { content: ''; width: 0.9em; height: 1.2em; background: var(--accent); clip-path: polygon(50% 100%, 0 30%, 30% 30%, 30% 0, 70% 0, 70% 30%, 100% 30%); animation: chbob 0.9s ease-in-out infinite alternate; }
+#ctlHints .ch.used { opacity: 0; }
+#ctlHints .ch.on::after { content: none; }
+#ctlHints .ch.on { font-size: clamp(16px, 4.6vw, 24px); color: var(--accent); }
+#ctlHints .ch { white-space: nowrap; }
+#ctlHints .ch.kb { position: static; flex-direction: row; gap: 0.9em; }
+#ctlHints .ch.kb::after { content: none; }
+#ctlHints .kbrow { position: absolute; left: 50%; bottom: calc(var(--safe-b) + 7vh + clamp(60px, 12vh, 110px)); transform: translateX(-50%); display: flex; gap: 2.2em; white-space: nowrap; }
+#ctlHints kbd { font: inherit; color: var(--accent); }
+@keyframes chbob { to { transform: translateY(5px); } }
+
+/* ---------------- Touch controls: translucent, rough-edged road markings ---------------- */
+#touch { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.cluster { position: absolute; bottom: calc(var(--safe-b) + var(--gap) * 1.2); display: flex; gap: var(--gap); pointer-events: none; }
+.cluster.left { left: calc(var(--safe-l) + var(--gap)); flex-direction: column; align-items: flex-start; }
+.cluster.right { right: calc(var(--safe-r) + var(--gap)); align-items: flex-end; }
+.steer-row { display: flex; gap: calc(var(--gap) * 0.6); }
+.tbtn {
+  position: relative; pointer-events: auto; touch-action: none; width: var(--btn); height: var(--btn); border: 0; padding: 0; background: none;
+  color: var(--white); -webkit-tap-highlight-color: transparent; display: grid; place-items: center;
+}
+.tbtn::before {
+  content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 0.4); transition: background 0.08s;
+  -webkit-mask: url('./paint/tex/mark_block.svg') center / 100% 100% no-repeat; mask: url('./paint/tex/mark_block.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.55)) drop-shadow(0 2px 5px rgb(0 0 0 / 0.3));
+}
+.tbtn > span { position: relative; display: inline-block; font: 900 calc(var(--btn) * 0.22) / 1 var(--font); letter-spacing: 0.06em; transform: skewX(var(--slant)); text-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+.tbtn.steer { width: calc(var(--btn) * 0.95); }
+.tbtn.steer::before { -webkit-mask-image: url('./paint/tex/mark_arrow.svg'); mask-image: url('./paint/tex/mark_arrow.svg'); }
+.tbtn.steer.r::before { transform: scaleX(-1); }
+.tbtn.gas { width: calc(var(--btn) * 1.15); height: calc(var(--btn) * 1.15); }
+.tbtn.gas::before { background: rgb(var(--accent-rgb) / 0.42); }
+.tbtn.brake { width: calc(var(--btn) * 0.95); height: calc(var(--btn) * 0.95); }
+.tbtn.stunt { width: calc(var(--btn) * 1.25); height: calc(var(--btn) * 0.62); }
+.tbtn.stunt > span { font-size: calc(var(--btn) * 0.19); }
+.tbtn.down::before { background: rgb(255 255 255 / 0.62); }
+.tbtn.gas.down::before { background: rgb(var(--accent-rgb) / 0.85); }
+.tbtn.down { transform: scale(0.95); }
+
+/* HUD icons: pause top-left; respawn + camera on the right above the controls (portrait) */
+#icons { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+#icons .ibtn { position: absolute; pointer-events: auto; touch-action: none; --s: clamp(46px, calc(var(--short) * 0.12), 60px); }
+#icons .i-pause { left: calc(var(--safe-l) + var(--gap) * 0.6); top: calc(var(--safe-t) + var(--gap) * 0.6); }
+#icons .i-respawn, #icons .i-camera { right: calc(var(--safe-r) + var(--gap) * 0.6); bottom: calc(var(--safe-b) + var(--btn) * 1.25 + var(--gap) * 2 + 40px); }
+#icons .i-respawn { right: calc(var(--safe-r) + var(--gap) * 0.6 + var(--s) + var(--gap) * 0.5); }
+
+@media (orientation: landscape) {
+  #speed { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-b) + var(--gap)); align-items: center; }
+  #icons .i-respawn, #icons .i-camera { bottom: auto; top: calc(var(--safe-t) + var(--gap) * 0.6 + clamp(56px, 13vh, 84px)); }
+  #trick { top: 30%; }
+  #hint { top: calc(var(--safe-t) + 19%); width: 70vw; }
+}
+
+/* Debug overlay */
+#debug {
+  position: absolute; left: calc(var(--safe-l) + 6px); top: calc(var(--safe-t) + 6px); margin: 0; padding: 6px 8px; z-index: 30;
+  background: #000a; color: #9f9; font: 11px/1.35 ui-monospace, Consolas, monospace; pointer-events: none; white-space: pre;
+}
+
+/* ---------------- display face (Saira Stencil One): logo, titles, big numbers, primary actions ---------------- */
+html .ld-logo, html .pa-head, html .pa-primary, html .pa-stencil, html .pa-num, html .levels .ls-num,
+html .garage .g-name, html #timeVal, html #speed b, html #centerMsg.count, html #centerMsg.go, html .purse .pa-num {
+  font-family: var(--font-display); font-weight: 400;
+}

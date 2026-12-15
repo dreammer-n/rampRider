@@ -1,0 +1,170 @@
+{
+ "checks": [
+  {
+   "name": "first launch goes straight into L1 (no menu)",
+   "pass": true,
+   "detail": {
+    "screen": "none",
+    "level": "1",
+    "hints": 2,
+    "state": "countdown"
+   }
+  },
+  {
+   "name": "control hints shown on the first ride",
+   "pass": true,
+   "detail": 2
+  },
+  {
+   "name": "time to first ride (nav → GO) < 15 s",
+   "pass": true,
+   "detail": {
+    "navToDrivableMs": 3954,
+    "navToReadyHookMs": 4009,
+    "navToGoMs": 8154
+   }
+  },
+  {
+   "name": "finish is saved at once (level 1 record, coins, onboarded)",
+   "pass": true,
+   "detail": {
+    "l1": {
+     "best": 60.15,
+     "medal": "gold",
+     "score": 1628,
+     "coins": 50
+    },
+    "wallet": 180
+   }
+  },
+  {
+   "name": "results → level select",
+   "pass": true
+  },
+  {
+   "name": "daily reward opens by itself once level 1 is finished",
+   "pass": true
+  },
+  {
+   "name": "garage → MORE IN SHOP opens the shop",
+   "pass": true
+  },
+  {
+   "name": "no interstitial in the first session minute",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "reload: title screen, progress kept",
+   "pass": true,
+   "detail": {
+    "screen": "title",
+    "wallet": 230,
+    "state": "ok",
+    "label": "230 DAILY17H 16M ADFREE CASHTOMORROW FEATUREDNEON NIGHTNEW GARAGE LEVELS SHOP SETTINGS LEVEL 2 · HARBOUR HOP + + + + + POWER-UPS · TAP TO TAKE ONE ON THIS RUN RIDE"
+   }
+  },
+  {
+   "name": "no page errors (recording)",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "keyboard hints: none used at start, gas hint fades after W",
+   "pass": true,
+   "detail": [
+    "ch kb used:W GAS",
+    "ch kb:A D STEER",
+    "ch kb:S BRAKE"
+   ]
+  },
+  {
+   "name": "keyboard hints: all gone after gas, steer and brake",
+   "pass": true
+  },
+  {
+   "name": "save: fresh → first ride",
+   "pass": true,
+   "detail": {
+    "loadState": "fresh",
+    "screen": "none",
+    "errs": []
+   }
+  },
+  {
+   "name": "save: corrupt JSON → repaired defaults, game boots",
+   "pass": true,
+   "detail": {
+    "loadState": "repaired",
+    "screen": "none",
+    "errs": []
+   }
+  },
+  {
+   "name": "save: v1 → migrated (progress, settings kept; medals already paid)",
+   "pass": true,
+   "detail": {
+    "loadState": "migrated",
+    "screen": "title",
+    "errs": []
+   }
+  },
+  {
+   "name": "save: tampered fields → clamped / dropped",
+   "pass": true,
+   "detail": {
+    "loadState": "repaired",
+    "screen": "title",
+    "errs": []
+   }
+  },
+  {
+   "name": "save: everything filled stays far below 100 KB",
+   "pass": true,
+   "detail": "1800 bytes"
+  },
+  {
+   "name": "save: debounced (not written at 0.5 s, written by 2 s)",
+   "pass": true
+  },
+  {
+   "name": "save: pause flushes at once",
+   "pass": true,
+   "detail": 4343
+  },
+  {
+   "name": "ads: no interstitial after the first level of a first session",
+   "pass": true,
+   "detail": [
+    "level_completed"
+   ]
+  },
+  {
+   "name": "ads: none during the ride",
+   "pass": true,
+   "detail": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ads: interstitial on NEXT after a later level",
+   "pass": true,
+   "detail": [
+    "level_completed"
+   ]
+  },
+  {
+   "name": "no page errors (ads)",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "timeToFirstRide": {
+  "navToDrivableMs": 3954,
+  "navToReadyHookMs": 4009,
+  "navToGoMs": 8154
+ },
+ "recordingFrames": 28,
+ "maxSaveBytes": 1800
+}
