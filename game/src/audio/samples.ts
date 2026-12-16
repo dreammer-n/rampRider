@@ -10,7 +10,8 @@ import { CODES, fileCodes } from './codes';
 const FILES = import.meta.glob('../../../audio/elevenlabs/*.{mp3,ogg,m4a,aac,wav,webm,opus}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const SOUNDS = import.meta.glob('../../../assets/sounds/**/*.{mp3,ogg,m4a,aac,wav,webm,opus}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-export interface Clip { buf: AudioBuffer; gain: number }
+/** `name`: the file's name without folder or extension (music loop points are keyed by it). */
+export interface Clip { buf: AudioBuffer; gain: number; name: string }
 
 const RX = /^([A-Za-z]{1,2}\d{1,2})(?=$|[_\-. ])/;
 
@@ -23,9 +24,12 @@ export class Samples {
   private clips = new Map<string, Clip[]>();
   private loading = new Map<string, Promise<Clip[]>>();
   private last = new Map<string, number>();
+  /** url → file name without folder / extension */
+  private names = new Map<string, string>();
 
   constructor(private sys: AudioSystem) {
     const add = (code: string, url: string) => (this.urls.get(code) ?? this.urls.set(code, []).get(code)!).push(url);
+    for (const [path, url] of [...Object.entries(SOUNDS), ...Object.entries(FILES)]) this.names.set(url, path.split('/').pop()!.replace(/\.[^.]+$/, ''));
     for (const [path, url] of Object.entries(SOUNDS)) {
       const rel = path.split('/assets/sounds/')[1].replace(/\.[^.]+$/, '');
       const codes = fileCodes(rel).filter((c) => c in CODES);
@@ -53,7 +57,7 @@ export class Samples {
     p = Promise.all(urls.map(async (u) => {
       try {
         const buf = await ctx.decodeAudioData(await (await fetch(u)).arrayBuffer());
-        return { buf, gain: peak ? normalisePeak(buf, target) : normalise(buf, target) };
+        return { buf, gain: peak ? normalisePeak(buf, target) : normalise(buf, target), name: this.names.get(u) ?? '' };
       } catch (e) {
         console.warn(`[audio] ${code}: could not decode ${u}`, e);
         return null;

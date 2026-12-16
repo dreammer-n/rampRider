@@ -32,6 +32,7 @@ export interface Segment {
   warn?: string;                     // warning sign icon placed before this piece (decor.ts)
   role?: string;                     // encounter role (approach, warning, escalation, danger, payoff, recovery): debug / maps
   checkpoint?: boolean;              // respawn point at the start of this segment
+  spawnSpeed?: number;               // m/s: a respawn here starts rolling at this speed (mega deck: the drop needs it)
   finish?: boolean;                  // the finish line is 5 m into this segment
   surface?: Surface;                 // tyre grip (bikeConfig.surfaces); default concrete, kickers are wood
 }

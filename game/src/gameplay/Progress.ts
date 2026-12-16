@@ -23,7 +23,7 @@ export class Progress {
     const cp = this.track.checkpoints[cpIndex];
     const at = Math.min(this.track.frames.length - 1, cp.frame + SPAWN_IN);
     const f = this.track.frames[at];
-    this.bike.teleport(f.pos, f.fwd, f.up, 0);
+    this.bike.teleport(f.pos, f.fwd, f.up, cp.speed);   // the mega deck respawns rolling: from a standstill the jump falls short
     this.frame = at;
     events.emit('respawn', { reason });
   }

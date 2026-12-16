@@ -81,9 +81,17 @@ export function lip(name: string, angleDeg: number, width: number, runway = 24):
 // the drop-in sets the lip speed (hard to arrive slow), so the knuckle is placed for a 92 % rider, not 85 %
 export const MEGA = { lipDeg: 26, lipLen: 20, landDrop: 6, slowFrac: 0.92 };
 
-/** Mega ramp run-up: climb, deck, drop-in and a steep lip (the landing is fitted afterwards, MEGA.landDrop below). */
-export function megaRunup(name: string, h: number, width: number): Lip {
-  const DROP = slopeProfile(h + 8, 0.5, 0.012, 0.02);
+/**
+ * Mega ramp run-up: climb, deck, drop-in and a steep lip (the landing is fitted afterwards, MEGA.landDrop below).
+ * `vDeck` (m/s): the predicted speed over the deck. The drop's crest is shaped for it (v²·k ≤ 0.6 g: the bike stays
+ * planted instead of launching off the top of the drop and landing nose-first on the slope) and so is its bottom
+ * (≤ 2.5 g); the slope eases off (from 0.5) when the two gentle transitions need more of the drop height.
+ */
+export function megaRunup(name: string, h: number, width: number, vDeck = 0): Lip {
+  const H = h + 8, v = Math.max(18, vDeck * 1.05), vBot = Math.sqrt(v * v + 2 * G * H);
+  const kTop = Math.min(0.012, (0.6 * G) / (v * v)), kBot = Math.min(0.02, (2.5 * G) / (vBot * vBot));
+  const slope = Math.min(0.5, 0.98 * Math.sqrt((2 * H) / (1 / kTop + 1 / kBot)));
+  const DROP = slopeProfile(H, slope, kTop, kBot);
   // a long lip keeps the transition at v²·k ≈ 1.8 g at ~29 m/s
   const g = Math.tan(MEGA.lipDeg * deg), L = MEGA.lipLen;
   return {
@@ -91,7 +99,7 @@ export function megaRunup(name: string, h: number, width: number): Lip {
     segs: [
       straight(name + '_approach', 30, width),
       { name: name + '_climb', len: Math.max(70, h * 6.5), width, height: (u) => h * smooth(u) },
-      straight(name + '_deck', 12, width, { checkpoint: true }),
+      straight(name + '_deck', 12, width, { checkpoint: true, spawnSpeed: vDeck > 0 ? vDeck * 0.95 : undefined }),
       { name: name + '_drop', len: DROP.len, width, height: DROP.height },
       { name: name + '_lip', len: L, width, height: (u) => (g * L * u * u) / 2 },
     ],
@@ -249,13 +257,25 @@ export function ribbon(name: string, narrow: number, width: number, turnDeg: num
 }
 
 /**
- * Honeycomb tube: a half-pipe cross-section (you can ride up the walls) dressed as a see-through hex-mesh tube with
- * yellow rings (decor.ts); a yellow strip marks the line on its floor and a boost pad sits just inside the entry.
+ * Honeycomb pipe (2026-12-15 rework): a closed circular pipe (TrackBuilder: narrow flat floor, round walls and a
+ * ceiling) dressed as a dense see-through hex mesh with yellow rings (tube.ts). About 720 m, ≥ 15 s even at the
+ * 170 km/h top speed: a chain of straights and gentle alternating bends (no bank: in a round pipe the bike rides up the
+ * wall in a bend by itself). A boost pad sits just inside the entry.
  */
-export function tube(name: string, floor: number, len: number, width: number): Segment[] {
+export const TUBE_LEN = 722;
+export function tube(name: string, floor: number, width: number, dir: 1 | -1): Segment[] {
+  const T = (n: string, len: number, turnDeg = 0, extra: Partial<Segment> = {}): Segment =>
+    ({ name: `${name}${n}`, len, turn: turnDeg * deg, width: floor, section: 'halfpipe', style: 'tube', ...extra });
+  const bend = (n: string, turnDeg: number, radius: number) => T(n, radius * Math.abs(turnDeg) * deg, turnDeg);
   return [
     { name: name + '_in', len: 24, width: floor, taper: 18 },
-    { name, len, width: floor, section: 'halfpipe', style: 'tube', boost: 0.1 },
+    T('', 110, 0, { boost: 0.1 }),
+    bend('_b1', 35 * dir, 230),
+    T('_s2', 90),
+    bend('_b2', -45 * dir, 210),
+    T('_s3', 80),
+    bend('_b3', 25 * dir, 280),
+    T('_s4', 95),
     { name: name + '_out', len: 24, width, taper: 18 },
   ];
 }

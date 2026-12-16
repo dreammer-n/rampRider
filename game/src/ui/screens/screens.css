@@ -12,14 +12,7 @@
 .shake { animation: shake 0.3s ease-out; }
 
 /* ---------------- Title ---------------- */
-/* no logo and no top shade: the bright sky is the title shot; a lighter bottom shade behind the buttons */
-.title .shade-bottom { height: 32%; background: linear-gradient(rgb(4 10 20 / 0), rgb(4 10 20 / 0.32)); }
-.title .t-bottom {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 3vh);
-  display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
-}
-.title .t-bottom .pa-primary { --w: min(86vw, 560px); }
-.title .t-icons { display: flex; gap: 9vw; margin-top: 0.5vh; }
+/* title: see the 'title' block in the M8 section below */
 
 /* ---------------- Results ---------------- */
 .results .r-back { position: absolute; left: calc(var(--safe-l) + 4vw); top: calc(var(--safe-t) + 2.5vh); --s: clamp(46px, 12vw, 64px); }
@@ -167,10 +160,6 @@
 
 /* ---------------- Landscape / desktop ---------------- */
 @media (orientation: landscape) {
-  .title .t-bottom { left: auto; right: calc(var(--safe-r) + 4vw); bottom: calc(var(--safe-b) + 6vh); align-items: flex-end; }
-  .title .t-bottom .pa-primary { --w: min(44vw, 520px); --fs: clamp(40px, 13vh, 96px); }
-  .title .t-icons { gap: 4vw; }
-  .title .purse { font-size: clamp(22px, 6vh, 40px); }
 
   .results .r-top { display: contents; }
   .results .r-head { position: absolute; right: calc(var(--safe-r) + 6vw); top: calc(var(--safe-t) + 4vh); }
@@ -263,24 +252,81 @@
   background: var(--accent); -webkit-mask: url('../paint/tex/tape2.svg') center / 100% 100% no-repeat; mask: url('../paint/tex/tape2.svg') center / 100% 100% no-repeat;
 }
 
-/* ---- title: left stack (same icon + label style as the bottom row) ---- */
-.title .t-left {
-  position: absolute; left: calc(var(--safe-l) + 4vw); top: calc(var(--safe-t) + 10vh);
-  display: flex; flex-direction: column; align-items: center; gap: 2.2vh;
+/* ---- title: painted top bar + side pills, painted nav row, level banner, power-ups, RIDE (RIDE > level > nav > corners).
+   Everything is spray paint on the scene (sprayed blocks and discs from paint/tex), no boxes or glass panels. ---- */
+.title { --r: 0; --pad: clamp(10px, 3vw, 16px); --bar-h: clamp(44px, 12vw, 56px); }
+.title .shade-bottom { height: 44%; background: linear-gradient(rgb(4 10 20 / 0), rgb(4 10 20 / 0.42) 55%, rgb(4 10 20 / 0.5)); }
+.title .shade-top { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(rgb(4 10 20 / 0.22), rgb(4 10 20 / 0)); pointer-events: none; }
+/* sprayed ink block behind a top-bar item (mark_block: rough sprayed edges) */
+.title .t-glass { position: relative; isolation: isolate; background: none; border: 0; color: var(--white); }
+.title .t-glass::before {
+  content: ''; position: absolute; inset: -14% -9% -14% -7%; z-index: -1; background: var(--ink); opacity: 0.74;
+  -webkit-mask: url('../paint/tex/stroke2.svg') center / 100% 100% no-repeat; mask: url('../paint/tex/stroke2.svg') center / 100% 100% no-repeat;
 }
-.title .t-left .pa-icon { --s: clamp(48px, 13vw, 66px); }
-.title .t-sub { font: 700 clamp(9px, 2.6vw, 12px) / 1 var(--font); letter-spacing: 0.1em; opacity: 0.85; margin-top: -1px; max-width: 24vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.title .t-ad { position: absolute; right: 6%; bottom: 10%; font-size: clamp(9px, 2.4vw, 12px); color: var(--white); background: var(--accent); padding: 0.15em 0.3em; transform: skewX(var(--slant)); }
-.title .t-feat .g-sw { position: absolute; inset: 10%; }
-.title .t-feat .ico { position: relative; width: 38%; height: 38%; }
-.title [data-act=featured] .g-new { left: auto; right: -14%; top: -6%; }
-.title .glow .disc::after {
-  content: ''; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(rgb(var(--accent-rgb) / 0.55), rgb(var(--accent-rgb) / 0) 68%);
-  animation: t-glow 1.6s ease-in-out infinite; pointer-events: none;
+.title button.t-glass { cursor: pointer; font: inherit; padding: 0; -webkit-tap-highlight-color: transparent; transition: transform var(--t-fast); }
+.title button.t-glass:active, .title .t-nav:active { transform: scale(0.94); }
+.title .t-glass .ico { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)); }
+
+/* top bar: settings disc + DAILY REWARD block; cash block on the right, same height */
+.title .t-top { position: absolute; left: calc(var(--safe-l) + 4vw); top: calc(var(--safe-t) + 2.4vh); display: flex; align-items: center; gap: clamp(8px, 2.4vw, 14px); }
+.title .t-gear { flex: none; box-sizing: border-box; width: var(--bar-h); height: var(--bar-h); display: grid; place-items: center; }
+.title .t-gear::before { inset: 0; -webkit-mask-image: url('../paint/tex/spray.svg'); mask-image: url('../paint/tex/spray.svg'); }
+.title .t-gear .ico { width: 50%; height: 50%; }
+.title .t-pill { flex: none; box-sizing: border-box; height: var(--bar-h); display: flex; align-items: center; gap: 0.55em; padding: 0 1.1em 0 0.5em; text-align: left; }
+.title .t-dico { position: relative; box-sizing: border-box; display: grid; place-items: center; width: calc(var(--bar-h) * 0.92); margin: 0 -0.1em 0 -0.35em; aspect-ratio: 1; flex: none; }
+.title .t-dico::before { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 0.16); -webkit-mask: url('../paint/tex/spray.svg') center / 100% 100% no-repeat; mask: url('../paint/tex/spray.svg') center / 100% 100% no-repeat; }
+.title .t-dico > .ico { position: relative; width: 46%; height: 46%; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)); }
+.title .t-txt { display: flex; flex-direction: column; gap: 3px; transform: skewX(var(--slant)); }
+.title .t-txt b { font: 800 clamp(13px, 3.7vw, 17px) / 1 var(--font); letter-spacing: 0.05em; white-space: nowrap; }
+.title .t-txt small { font: 700 clamp(10px, 2.8vw, 12px) / 1 var(--font); letter-spacing: 0.1em; color: rgb(255 255 255 / 0.75); white-space: nowrap; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; }
+.title .t-chev { width: 0.45em; height: 0.45em; border: solid rgb(255 255 255 / 0.85); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg) skewX(-6deg); margin-left: 0.1em; }
+/* daily reward ready: a coral spray disc and coral READY, steady (no blinking); a short wiggle of the gift every 5 s */
+.title .t-daily.glow .t-dico::before { background: var(--accent); }
+.title .t-daily.glow small { color: var(--accent-hi); }
+.title .t-daily.glow .t-dico > .ico { animation: t-nudge 5s ease-in-out 1.2s infinite; }
+@keyframes t-nudge { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-12deg); } 94% { transform: rotate(10deg); } 97% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .title .t-daily.glow .t-dico > .ico { animation: none; } }
+
+.title > .purse { position: absolute; box-sizing: border-box; top: calc(var(--safe-t) + 2.4vh); right: calc(var(--safe-r) + 4vw); height: var(--bar-h); padding: 0 0.7em 0 0.5em; gap: 0.35em; font-size: clamp(20px, 6vw, 30px); }
+.title > .purse svg, .title > .purse img { height: 62%; width: auto; }
+
+/* FREE CASH / FEATURED: same sprayed blocks, stacked under the top bar */
+.title .t-side { position: absolute; left: calc(var(--safe-l) + 4vw); top: calc(var(--safe-t) + 2.4vh + var(--bar-h) + 1.6vh); display: flex; flex-direction: column; align-items: flex-start; gap: 1.2vh; }
+.title .t-side .t-pill { --bar-h: clamp(40px, 10.5vw, 50px); }
+.title .t-ad { font: 900 clamp(9px, 2.4vw, 11px) / 1 var(--font); color: var(--white); background: var(--accent); padding: 0.2em 0.35em; letter-spacing: 0.06em; transform: skewX(var(--slant)); margin-left: 0.2em; }
+.title .t-pill.dim { filter: grayscale(1) brightness(0.85); opacity: 0.75; }
+.title .t-feat .g-sw { position: absolute; inset: 6%; border-radius: 50%; }
+.title .t-feat .ico { position: relative; width: 62%; height: 62%; }
+.title [data-act=featured] .g-new { left: auto; right: -8px; top: -8px; }
+
+/* bottom: nav row (spray discs), level banner with a painted underline, power-ups, RIDE */
+.title .t-bottom {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 2.4vh);
+  display: flex; flex-direction: column; align-items: center; gap: 1.6vh;
 }
-.title .glow .disc::before { background: var(--accent); opacity: 0.9; }
-@keyframes t-glow { 50% { opacity: 0.35; transform: scale(0.9); } }
-.title .t-icons { justify-content: space-evenly; width: min(96vw, 560px); gap: 0; margin: 0 0 0.6vh; }
+.title .t-card { width: min(92vw, 520px); display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+.title .t-icons { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.title .t-nav { --s: clamp(52px, 14vw, 66px); justify-self: center; font: 800 clamp(12px, 3.5vw, 16px) / 1 var(--font); letter-spacing: 0.1em; gap: 4px; }
+.title .t-nav .disc::before { opacity: 0.7; }
+.title .t-level { text-align: center; font: 900 clamp(17px, 5vw, 24px) / 1 var(--font); letter-spacing: 0.06em; text-shadow: var(--shadow); }
+.title .t-level span { display: inline-block; transform: skewX(var(--slant)); }
+.title .t-level span::after { content: ''; display: block; height: 0.32em; margin: 0.25em auto 0; width: 70%; background: var(--accent);
+  -webkit-mask: url('../paint/tex/underline1.svg') center / 100% 100% no-repeat; mask: url('../paint/tex/underline1.svg') center / 100% 100% no-repeat; }
+.title .t-bottom .pa-primary { --w: min(86vw, 520px); filter: saturate(1.2) brightness(1.06); }
+
+/* power-ups on the title: brighter discs, each icon in its own colour (readable at a glance) */
+.title .pstrip .ps-item .disc::before { background: var(--ink); opacity: 0.66; }
+.title .pstrip .ps-item.on .disc::before { background: var(--accent); opacity: 0.9; }
+.title .pstrip .ps-item .ico { opacity: 1; }
+.title .pstrip [data-pu=magnet] .ico { color: #ff5a6a; }
+.title .pstrip [data-pu=double] .ico { color: #ffd34d; }
+.title .pstrip [data-pu=revive] .ico { color: #3ee08f; }
+.title .pstrip [data-pu=shield] .ico { color: #4fb3ff; }
+.title .pstrip [data-pu=nitro] .ico { color: #ffb02e; }
+.title .pstrip .ps-item.empty .ico { opacity: 0.8; }
+.title .pstrip .ps-cap { opacity: 0.8; font-size: clamp(10px, 2.7vw, 12px); }
+
+.title .pstrip .ps-cap { opacity: 0.8; font-size: clamp(10px, 2.7vw, 12px); }
 
 /* ---- pre-run power-up strip ---- */
 .pstrip { display: flex; flex-direction: column; align-items: center; gap: 0.5vh; }
@@ -289,11 +335,12 @@
 .pstrip .ps-item .disc::before { opacity: 0.5; }
 .pstrip .ps-item.on .disc::before { background: var(--accent); opacity: 0.95; }
 .pstrip .ps-item.empty .ico { opacity: 0.5; }
+/* count / "+" straight on the scene: white with a shadow, no box */
 .pstrip .ps-n {
-  position: absolute; right: -6%; bottom: -4%; min-width: 1.4em; padding: 0.12em 0.25em; text-align: center; color: var(--ink); background: var(--white);
-  font: 900 clamp(10px, 2.8vw, 13px) / 1 var(--font); transform: skewX(var(--slant)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  position: absolute; right: -4%; bottom: -6%; min-width: 1em; text-align: center; color: var(--white);
+  font: 900 clamp(13px, 3.6vw, 17px) / 1 var(--font); transform: skewX(var(--slant)); text-shadow: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 6px rgb(0 0 0 / 0.45);
 }
-.pstrip .ps-item.empty .ps-n { background: rgb(255 255 255 / 0.7); }
+.pstrip .ps-item.empty .ps-n { color: var(--white); font-size: clamp(20px, 5.4vw, 26px); right: -8%; bottom: -10%; }
 .pstrip .ps-cap { font: 700 clamp(10px, 2.8vw, 13px) / 1 var(--font); letter-spacing: 0.1em; text-shadow: var(--shadow); transform: skewX(var(--slant)); opacity: 0.9; }
 
 /* ---- daily reward ---- */
@@ -342,10 +389,16 @@
   .shop .g-tabs { --fs: clamp(15px, 4.8vh, 30px); --gap-x: 2.2vw; }
   .garage .g-acts .pa-primary { --w: min(36vw, 420px); --fs: clamp(28px, 8.5vh, 60px); }
   .garage .g-acts .pa-gaffer { --fs: clamp(14px, 4.2vh, 24px); }
-  .title .t-left { top: calc(var(--safe-t) + 18vh); gap: 3vh; }
-  .title .t-left .pa-icon { --s: clamp(44px, 11vh, 64px); }
-  .title .t-icons { width: min(44vw, 520px); }
-  .title .t-bottom .pa-icon { --s: clamp(44px, 11vh, 64px); }
+  .title { --bar-h: clamp(40px, 8.5vh, 56px); }
+  .title .t-txt b { font-size: clamp(13px, 2.9vh, 17px); }
+  .title .t-txt small { font-size: clamp(10px, 2.2vh, 12px); max-width: 22vw; }
+  .title > .purse { font-size: clamp(20px, 5vh, 30px); }
+  .title .t-side .t-pill { --bar-h: clamp(38px, 7.5vh, 50px); }
+  .title .t-bottom { left: auto; right: calc(var(--safe-r) + 3vw); bottom: calc(var(--safe-b) + 4vh); width: min(42vw, 500px); }
+  .title .t-card { width: 100%; gap: 1.6vh; }
+  .title .t-nav { --s: clamp(46px, 11vh, 64px); font-size: clamp(12px, 2.7vh, 16px); }
+  .title .t-level { font-size: clamp(15px, 3.6vh, 22px); }
+  .title .t-bottom .pa-primary { --w: 100%; --fs: clamp(40px, 12vh, 92px); }
   .pstrip .ps-item { --s: clamp(34px, 9vh, 50px); }
   .pstrip .ps-row { gap: 1.4vw; }
   .daily .d-head { top: calc(var(--safe-t) + 4vh); }

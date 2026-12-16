@@ -23,8 +23,8 @@ const COL_UNDER: [number, number, number] = [0.42, 0.42, 0.45];
 
 /** Deck thickness of a piece: bridges are thin slabs, so their exposed edges and the drop below read at a glance. */
 export const deckThickness = (seg: Segment) => (seg.style === 'bridge' || seg.style === 'ribbon' ? 0.55 : DECK_T);
-/** Honeycomb tube: the yellow strip on its floor (m wide) and how far its walls go round (collider). */
-export const TUBE = { strip: 3.6, wallDeg: 100 };
+/** Honeycomb pipe: the yellow strip on its floor (m wide) and the radius of its round walls (they close over the top). */
+export const TUBE = { strip: 1.8, radius: 3.9 };
 const COL_ASPHALT: [number, number, number] = [0.12, 0.125, 0.14]; // linear: × the concrete texture ≈ dark asphalt
 const COL_STRIP: [number, number, number] = [1.6, 0.95, 0.05];
 
@@ -69,7 +69,8 @@ export function crossParts(seg: Segment, f: Frame): P2[][] {
 function crossSection(seg: Segment, W: number, cl = 1, cr = 1): P2[] {
   if (seg.section === 'halfpipe') {
     const tubeWall = seg.style === 'tube';
-    const F = W / 2, R = 6, maxA = THREE.MathUtils.degToRad(tubeWall ? TUBE.wallDeg : 72), deck = 2.5, N = tubeWall ? 16 : 12;
+    // the pipe: narrow flat floor, walls round to the top (180°) and a ceiling closing it (last point back to the start)
+    const F = W / 2, R = tubeWall ? TUBE.radius : 6, maxA = THREE.MathUtils.degToRad(tubeWall ? 180 : 72), deck = 2.5, N = tubeWall ? 18 : 12;
     const right: P2[] = [];
     for (let i = 0; i <= N; i++) {
       const a = (maxA * i) / N;
@@ -78,7 +79,7 @@ function crossSection(seg: Segment, W: number, cl = 1, cr = 1): P2[] {
     const [ex, ey] = right[right.length - 1];
     if (!tubeWall) right.push([ex + 0.35, ey + 0.12], [ex + deck, ey + 0.12]); // coping lip + deck
     const left = right.map(([x, y]) => [-x, y] as P2).reverse();
-    return [...left, ...right];
+    return tubeWall ? [...left, ...right, left[0]] : [...left, ...right];
   }
   // banked pieces twist along their length: a wide deck quad between two rows is then a saddle, and its two triangles
   // sag up to 7 cm below the true surface between the rows (a washboard that unloaded the wheels at the bank's entry
@@ -171,7 +172,7 @@ const at = (f: Frame, x: number, y: number) => f.pos.clone().addScaledVector(f.r
 const _d = new THREE.Vector3();
 
 
-export interface Checkpoint { frame: number; name: string; }
+export interface Checkpoint { frame: number; name: string; speed: number; }
 
 /** Merged geometry of ~CHUNK metres of track: one deck mesh and one collider. */
 const CHUNK = 160;
@@ -254,7 +255,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: Physi
     // flatten frames (skip the duplicated first frame of every segment after the first)
     for (let i = si === 0 ? 0 : 1; i < frames.length; i++) {
       if (seg.section === 'none') track.gapFrames.add(track.frames.length);
-      if (i === (si === 0 ? 0 : 1) && seg.checkpoint) track.checkpoints.push({ frame: track.frames.length, name: seg.name });
+      if (i === (si === 0 ? 0 : 1) && seg.checkpoint) track.checkpoints.push({ frame: track.frames.length, name: seg.name, speed: seg.spawnSpeed ?? 0 });
       if (seg.finish && track.finishFrame < 0 && frames[i].s - frames[0].s >= 5) track.finishFrame = track.frames.length;
       track.frames.push(frames[i]);
     }
@@ -282,8 +283,10 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: Physi
       const lats = frames.map((_, r) => latOf(csAt(r)));
       const tubeSeg = seg.style === 'tube';
       if (tubeSeg) {
-        // the tube: collider for the whole floor + walls, drawn here is only the yellow strip down the middle
-        geo.gridCollider(frames.map((f, r) => csAt(r).map(([x, y]) => at(f, x, y))));
+        // the pipe: collider for the whole round section (rows every 1 m: ~40 columns × 700 m), drawn here is only the
+        // yellow strip down the middle (the walls are the see-through hex shell, tube.ts)
+        const cr = frames.map((_, r) => r).filter((r) => r % 2 === 0 || r === frames.length - 1);
+        geo.gridCollider(cr.map((r) => csAt(r).map(([x, y]) => at(frames[r], x, y))));
         const hs = TUBE.strip / 2;
         geo.grid(frames.map((f) => [at(f, -hs, 0.012), at(f, hs, 0.012)]), (r, c) => [c * TUBE.strip / TEX, frames[r].s / TEX], COL_STRIP, false);
         continue;

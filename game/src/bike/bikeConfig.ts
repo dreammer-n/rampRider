@@ -41,11 +41,11 @@ export const BIKE = {
 
   // ---------------------------------------------------------------- engine and brakes
   accel: 10,                  // m/s² at standstill (traction permitting)
-  vmax: 52,                   // m/s, engine force fades to 0 here; with drag the flat-road top speed is ≈ 41.7 m/s (150 km/h)
+  vmax: 62,                   // m/s, engine force fades to 0 here; with drag the flat-road top speed is ≈ 47.2 m/s (170 km/h)
   brakeDecel: 15,             // m/s² full brake demand (traction permitting)
   brakeFront: 0.65,           // share of braking on the front wheel
   reverseMax: 5,              // m/s
-  drag: 0.001,                // 1/m, aero drag a = drag·v² (balanced with vmax for a 150 km/h top speed)
+  drag: 0.001,                // 1/m, aero drag a = drag·v² (balanced with vmax for a 170 km/h top speed)
   rollResist: 0.15,           // m/s²
   engineBrake: 0.6,           // m/s² off throttle
 

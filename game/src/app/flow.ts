@@ -4,8 +4,9 @@
 //           left stack: daily reward, free cash (rewarded), featured item
 //   ride → pause (resume / restart / settings / skip level after failed attempts / exit) · finish → results
 //   results → next / retry / levels / double (rewarded) / try a new celebration (rewarded, occasional)
-// Interstitials only on NEXT and when returning to the menu, never while riding, never in the first level of a first
-// session, never within 90 s of a rewarded ad; their timing (first delay, gap) is Bridge's (playgama-bridge-config.json).
+// Interstitials at every natural break (NEXT, RETRY / RESTART, RIDE from the menus, back to the menu), never while
+// riding, never within 90 s of a rewarded ad; how often they really show is Bridge's timing (playgama-bridge-config.json:
+// first one after 60 s, then at most one per 90 s – Bridge answers 'failed' to the rest, which costs nothing).
 import type { Platform } from '../platform/Platform';
 import type { LevelConfig } from '../track/generator';
 import type { MenuCamera } from '../camera/MenuCamera';
@@ -80,8 +81,6 @@ export class Flow {
   private trialItem: Item | null = null;
   private trialUsed = false;
   private eqView: Record<Slot, string> = { ...DEFAULT_EQUIP };
-  /** first session of this player (no earlier launch): no interstitial after its first level */
-  private firstSession = false;
   private lastRewarded = -Infinity;
   private dailyAutoShown = false;
   /** time of the last Esc / Backspace handled here (the same key press must not also open the pause screen) */
@@ -104,7 +103,7 @@ export class Flow {
       nudge: () => (this.cur === 'shop' ? this.shop : this.garage).nudge(),
       openShop: (t, g, k) => this.openShop(t, g, k),
     };
-    this.title.on('ride', () => this.ride(this.nextUp()))
+    this.title.on('ride', () => { this.adGate('level_start'); this.ride(this.nextUp()); })
       .on('levels', () => this.openLevels())
       .on('garage', () => this.openGarage())
       .on('shop', () => this.openShop())
@@ -119,7 +118,7 @@ export class Flow {
       openShop: (id) => this.openShop('powerups', '', 'pu:' + id),
     });
     this.levels.on('back', () => this.openTitle());
-    this.levels.onRide = (cfg) => this.ride(cfg);
+    this.levels.onRide = (cfg) => { this.adGate('level_start'); this.ride(cfg); };
     this.garage.on('back', () => this.leaveItems());
     this.shop.on('back', () => this.leaveItems());
     this.daily.on('claim', () => this.claim(false)).on('claim2', () => void this.claim(true)).on('later', () => this.openTitle());
@@ -127,12 +126,12 @@ export class Flow {
     this.settings.onChange = (st, k) => { this.h.applySettings(st, k); s.touch(); };
     this.settings.requestTilt = () => this.h.requestTilt();
     this.pause.on('resume', () => this.resume())
-      .on('restart', () => { this.failed(); this.h.setUserPause(false); this.ride(this.h.level(), false); })
+      .on('restart', () => { this.failed(); this.h.setUserPause(false); this.adGate('level_start'); this.ride(this.h.level(), false); })
       .on('settings', () => this.openSettings('pause'))
       .on('skip', () => void this.skip())
       .on('exit', () => { this.failed(); this.h.setUserPause(false); this.h.mods.endRun(); this.adGate('menu_return'); this.openTitle(); });
     this.results.on('next', () => { const nx = nextLevel(this.h.level()); if (nx) { this.adGate('level_completed'); this.ride(nx); } })
-      .on('retry', () => this.ride(this.h.level()))
+      .on('retry', () => { this.adGate('level_start'); this.ride(this.h.level()); })
       .on('levels', () => { this.adGate('menu_return'); this.openLevels(); })
       .on('double', () => void this.double())
       .on('try', () => void this.tryCelebration());
@@ -167,7 +166,6 @@ export class Flow {
     this.applyEquipped();
     this.h.applySettings(this.h.store.data.settings);
     if (!this.h.store.data.onboarded) {
-      this.firstSession = true;
       this.h.store.data.onboarded = true;
       this.h.store.touch();
       this.ride(this.h.level()); // L1 unless a debug ?level= is given
@@ -388,9 +386,7 @@ export class Flow {
   private saveNow(): void { this.h.store.touch(); this.h.store.flush(); }
 
   private adGate(placement: string): void {
-    const first = LEVELS[0].id;
     const ok = interstitialAllowed({
-      firstSessionFirstLevel: this.firstSession && this.h.level().id === first,
       sinceRewarded: (performance.now() - this.lastRewarded) / 1000,
       riding: false,
     });

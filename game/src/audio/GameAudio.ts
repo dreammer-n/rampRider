@@ -10,10 +10,10 @@ import { checkpoint, finishHit, ring } from './cues';
 import { crashPlaceholder, landingPlaceholder } from './placeholders';
 
 /**
- * Background music is off (user decision, M6: cleaner mix). The MU1–MU4 player stays in music.ts; set this to true to
- * bring it back once the provided tracks exist.
+ * Background music: on since the provided tracks exist (assets/sounds/bgMenu.mp3 = MU3 menus, bgGame.mp3 = MU1 race).
+ * Seamless loops and levels: music.ts / codes.ts. Set to false to silence all music.
  */
-const MUSIC_ON = false;
+const MUSIC_ON = true;
 import { tone, type Synth } from './synth';
 import { events } from '../core/events';
 import type { Obstacles } from '../obstacles/Obstacles';
@@ -116,6 +116,7 @@ export class GameAudio {
       this.voice.preload(VOICE_CODES);
       for (const c of ['A1', 'A3', 'E7', 'E8', 'C1', 'U1']) if (this.samples.has(c)) void this.samples.load(c);
       this.music.resume();
+      if (MUSIC_ON) this.music.preload('MU1');   // race music decoded while the menus play: no wait at GO
     });
     this.listen();
   }

@@ -144,7 +144,7 @@ export class EngineDsp {
       if (this.pt < this.pw * 2.6) {
         const x = this.pt / this.pw;
         const s = x < 1 ? Math.sin(Math.PI * x) : -0.35 * Math.sin((Math.PI * (x - 1)) / 1.6);
-        e = this.pa * (s + wn * 0.18 * (x < 1 ? 1 : 0.3) * (0.3 + load));
+        e = this.pa * (s + wn * c.rasp * (x < 1 ? 1 : 0.3) * (0.3 + load));
         this.pt++;
       }
       if (this.popT < this.popW * 2) {

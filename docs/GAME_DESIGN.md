@@ -592,3 +592,33 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   colliders all use the final widths; 2.6 m floor (`ROAD_MIN_W`) so the narrowest sky ribbons stay rideable.
   **Not yet validated in play: run validate_levels / respawn_check / obstacle_test.**
 - 2026-12-14: **Title pose**: she stands beside the parked bike like in the garage (was sitting on it).
+- 2026-12-15: **Background music on** (user supplied `assets/sounds/bgMenu.mp3` and `bgGame.mp3`). Menus / garage /
+  results play bgMenu, every race plays bgGame (no per-level themes yet: MU2 → MU1, MU4 → MU3). Kept quiet, the race
+  music most of all (−31 dB RMS race, −26 dB menus). Seamless loops cut on the bar grid (docs/AUDIO.md, Music). The race
+  music runs on through crashes, respawns and restarts; it only changes when leaving the race.
+- 2026-12-15: **Title screen re-laid out** (user reference sheet: clearer hierarchy, brighter; but no boxes or glass
+  panels, they clash with the spray-paint style). Top bar: settings spray disc + DAILY REWARD on a navy brush stroke
+  (left), cash on a navy brush stroke (right); FREE CASH / FEATURED as the same strokes under it. Bottom: GARAGE /
+  LEVELS / SHOP spray discs, the level name with a coral painted underline, power-ups, RIDE. Settings moved from the
+  bottom row to the top bar. Daily ready = coral disc + coral READY, steady; the gift gives a short wiggle every 5 s
+  (the old fade/scale pulse read as blinking). Title power-up icons each get their own colour; coral stays the only UI accent.
+- 2026-12-15: **Top speed 170 km/h** (was 150): `vmax` 62 in bikeConfig, gears respaced. **Engine sound** sharper and
+  ~5 dB louder (see AUDIO.md).
+- 2026-12-15: **Checkpoints with a purpose.** Each level is generated twice: a probe pass finds where the designed
+  encounters start, then the checkpoints are spread evenly by riding time and each is moved to just before the nearest
+  encounter (the hard part), never closer than 60 % of the even spacing to the previous one. A checkpoint planned
+  before an encounter that opens with the honeycomb pipe goes just after the pipe (a crash after it must not mean
+  riding the pipe again). A checkpoint left over when the main part runs out is placed before the finale.
+- 2026-12-15: **Honeycomb pipe.** A closed round pipe (2.6 m floor, 3.9 m wall radius, the walls close over the
+  top) of very small see-through hex cells (~0.2 m), yellow rings every 12 m, about 800 m long: ~17 s at top speed, with
+  three gentle alternating bends and no bank. One shell per run of pipe segments; collider rows every 1 m.
+- 2026-12-15: **Interstitials at every natural break** (NEXT, RETRY / RESTART, RIDE from the title or level list,
+  back to the menu; never while riding, none within 90 s of a rewarded ad). The first-level-of-a-first-session block
+  was removed: Playgama's QA tester is always on a first session and never saw an ad. Frequency is Bridge's: first
+  after 60 s, then at most one per 90 s (was 180 s); Bridge answers 'failed' to the rest at no cost.
+- 2026-12-16: **Mega drop shaped for the speed.** At 170 km/h the bike reached the mega deck at ~145 km/h and launched
+  off the drop's crest (1.3 s in the air over the slope, nose-first landing near the bottom: the near-flip and rider
+  glitch on level 1). The drop is now built from the predicted deck speed: crest v²·k ≤ 0.6 g (stays planted), bottom
+  ≤ 2.5 g, slope eased from 0.5 when needed (drops are now ~110–120 m). The deck checkpoint respawns rolling at 95 % of
+  that speed (`spawnSpeed`): from a standstill the jump fell short and crashed on every retry.
+

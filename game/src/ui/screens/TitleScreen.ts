@@ -1,6 +1,7 @@
-// Title (M8): cash top-right; a left stack (DAILY REWARD, FREE CASH, FEATURED) in the same icon + label style as the bottom
-// row; GARAGE / LEVELS / SHOP / SETTINGS evenly spaced; the level line, the power-up strip and the RIDE stroke at the bottom.
-// No logo: the rider and the sky are the title shot. Rewarded entries are hidden when the platform has no rewarded ads.
+// Title (M8, re-laid out 2026-12-15; all spray paint, no boxes): a top bar (settings + DAILY REWARD pill) and the cash pill; FREE CASH / FEATURED
+// pills under the top bar; at the bottom: GARAGE / LEVELS / SHOP, the level banner and the power-up
+// strip; the RIDE stroke under it. No logo: the rider and the sky are the title shot. Rewarded entries are hidden when
+// the platform has no rewarded ads.
 import { Screen } from './Screen';
 import { cashIcon, icon } from '../paint/icons';
 import { fmtInt } from '../paint/paint';
@@ -22,22 +23,27 @@ export class TitleScreen extends Screen {
 
   constructor() {
     super('title', `
+      <div class="shade-top"></div>
       <div class="shade-bottom"></div>
-      <div class="purse pa-rise" style="--d:60ms">${cashIcon()}<b class="pa-num nostreak" data-coins>0</b></div>
-      <nav class="t-left">
-        <button class="pa-icon pa-rise" data-act="daily" style="--d:100ms"><span class="disc">${icon('gift')}</span><small>DAILY</small><small class="t-sub" data-dailysub></small></button>
-        <button class="pa-icon pa-rise" data-act="free" style="--d:140ms"><span class="disc">${icon('play')}<b class="t-ad">AD</b></span><small>FREE CASH</small><small class="t-sub" data-freesub></small></button>
-        <button class="pa-icon pa-rise" data-act="featured" style="--d:180ms"><span class="disc t-feat"><span class="g-sw" data-featsw></span>${icon('star')}</span><small>FEATURED</small><small class="t-sub" data-featname></small><b class="g-new">NEW</b></button>
+      <div class="t-top pa-rise" style="--d:40ms">
+        <button class="t-glass t-gear" data-act="settings" aria-label="Settings">${icon('settings')}</button>
+        <button class="t-glass t-pill t-daily" data-act="daily"><span class="t-dico">${icon('gift')}</span><span class="t-txt"><b>DAILY REWARD</b><small data-dailysub></small></span><i class="t-chev"></i></button>
+      </div>
+      <div class="purse t-glass pa-rise" style="--d:60ms">${cashIcon()}<b class="pa-num nostreak" data-coins>0</b></div>
+      <nav class="t-side">
+        <button class="t-glass t-pill pa-rise" data-act="free" style="--d:100ms"><span class="t-dico">${icon('play')}</span><span class="t-txt"><b>FREE CASH</b><small data-freesub></small></span><b class="t-ad">AD</b></button>
+        <button class="t-glass t-pill pa-rise" data-act="featured" style="--d:140ms"><span class="t-dico t-feat"><span class="g-sw" data-featsw></span>${icon('star')}</span><span class="t-txt"><b>FEATURED</b><small data-featname></small></span><b class="g-new">NEW</b></button>
       </nav>
       <div class="t-bottom">
-        <nav class="t-icons">
-          <button class="pa-icon pa-rise" data-act="garage" style="--d:140ms"><span class="disc">${icon('garage')}</span><small>GARAGE</small></button>
-          <button class="pa-icon pa-rise" data-act="levels" style="--d:170ms"><span class="disc">${icon('levels')}</span><small>LEVELS</small></button>
-          <button class="pa-icon pa-rise" data-act="shop" style="--d:200ms"><span class="disc">${icon('shop')}</span><small>SHOP</small></button>
-          <button class="pa-icon pa-rise" data-act="settings" style="--d:230ms"><span class="disc">${icon('settings')}</span><small>SETTINGS</small></button>
-        </nav>
-        <div class="pa-dash pa-rise" style="--d:40ms"><span data-next></span></div>
-        <div data-strip></div>
+        <div class="t-card pa-rise" style="--d:80ms">
+          <nav class="t-icons">
+            <button class="pa-icon t-nav" data-act="garage"><span class="disc">${icon('garage')}</span><small>GARAGE</small></button>
+            <button class="pa-icon t-nav" data-act="levels"><span class="disc">${icon('levels')}</span><small>LEVELS</small></button>
+            <button class="pa-icon t-nav" data-act="shop"><span class="disc">${icon('shop')}</span><small>SHOP</small></button>
+          </nav>
+          <div class="t-level"><span data-next></span></div>
+          <div data-strip></div>
+        </div>
         <button class="pa-primary" data-act="ride" style="--d:60ms"><span>RIDE</span></button>
       </div>`);
     this.q('[data-strip]').replaceWith(this.strip.el);

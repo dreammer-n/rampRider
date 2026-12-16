@@ -10,8 +10,9 @@ export const ENGINE = {
   // ---------------------------------------------------------------- RPM / gearbox (engineModel.ts)
   idleRpm: 1500,
   limitRpm: 11800,            // rev limiter: ignition cut above this
-  /** overall ratio engine : rear wheel per gear (1st geared for ~38 km/h at the shift point, 6th for ~150 km/h). */
-  gears: [37, 28.9, 22.6, 17.2, 12.8, 9.4],
+  /** overall ratio engine : rear wheel per gear (1st geared for ~38 km/h at the shift point, 6th ≈ 11,000 rpm at the
+   *  170 km/h top speed; 4th–6th a geometric spread). */
+  gears: [37, 28.9, 22.6, 16.2, 11.6, 8.3],
   upShiftLow: 6200,           // rpm: upshift point at light throttle …
   upShiftHigh: 10400,         // … and at full throttle
   downShift: 3700,            // rpm: downshift below this (gear > 1)
@@ -29,27 +30,28 @@ export const ENGINE = {
   brightness: 1.0,            // dev panel: 0.5 = duller … 1.5 = brighter
   dsp: {
     /** exhaust / body resonances (Hz), their Q and gain: a low "thump", the pipe's tone and some bark. */
-    resF: [68, 142, 310, 720, 1550],
-    resQ: [1.8, 2.6, 3.2, 4.0, 4.5],
-    resG: [1.0, 0.85, 0.5, 0.22, 0.08],
+    resF: [72, 150, 330, 820, 2100],
+    resQ: [1.8, 2.4, 3.0, 3.6, 4.0],
+    resG: [1.0, 0.85, 0.62, 0.4, 0.22],
     pipeLen: 1.15,            // m, exhaust length: comb resonance (round trip 2L / 343 m/s)
     pipeFb: 0.42,             // comb feedback (open end: inverted reflection)
-    pulseMsIdle: 3.4,         // ms exhaust pulse width at idle …
-    pulseMsHigh: 1.15,        // … and at the rev limiter (sharper = brighter)
+    pulseMsIdle: 2.8,         // ms exhaust pulse width at idle …
+    pulseMsHigh: 0.8,        // … and at the rev limiter (sharper = brighter)
     idleAmp: 0.24,            // exhaust pulse level off throttle (1 = full load)
-    pre: 1.5,                 // level into the saturation (more = grittier, more compressed)
-    drive: 1.6,               // soft saturation (adds harmonics; never clips)
+    pre: 1.9,                 // level into the saturation (more = grittier, more compressed)
+    drive: 2.3,               // soft saturation (adds harmonics; never clips)
     jitterIdle: 0.05,         // random timing jitter per firing at idle (lumpy "putt-putt") …
     jitterHigh: 0.012,        // … and at high rpm
     ampJitter: 0.14,          // random amplitude jitter per firing
     weakChance: 0.03,         // chance of a weak firing at idle
-    intake: 0.10,             // intake honk layer (quiet; opens up on throttle)
-    mech: 0.035,              // valve-train / mechanical tick layer
-    noise: 0.006,             // broadband noise (only a touch of texture)
+    intake: 0.13,             // intake honk layer (quiet; opens up on throttle)
+    mech: 0.05,              // valve-train / mechanical tick layer
+    noise: 0.012,             // broadband noise (exhaust hiss on load)
+    rasp: 0.32,               // noise inside each exhaust pulse: the raspy edge of a single-cylinder bark
     popChance: 0.06,          // per firing, off throttle above 3,800 rpm: a soft deceleration pop
-    lpLow: 650,               // Hz output low-pass off throttle (duller) …
-    lpHigh: 3600,             // … and at full load (opens up)
-    out: 0.45,                // output gain (calibrated with scripts/engine_offline.ts: full throttle ≈ −20 dBFS RMS, idle ≈ −28)
+    lpLow: 900,               // Hz output low-pass off throttle (duller) …
+    lpHigh: 6500,             // … and at full load (opens up)
+    out: 0.6,                 // output gain (scripts/engine_offline.ts, 2026-12-15 sharper tuning: full throttle ≈ −14.5 dBFS RMS, idle ≈ −22)
   },
 };
 

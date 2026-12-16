@@ -1,7 +1,7 @@
 {
     "advertisement": {
         "initialInterstitialDelay": 60,
-        "minimumDelayBetweenInterstitial": 180,
+        "minimumDelayBetweenInterstitial": 90,
         "useBuiltInErrorPopup": false,
         "banner": {
             "disable": true
@@ -9,6 +9,7 @@
         "interstitial": {
             "placements": [
                 { "id": "level_completed" },
+                { "id": "level_start" },
                 { "id": "menu_return" }
             ]
         },

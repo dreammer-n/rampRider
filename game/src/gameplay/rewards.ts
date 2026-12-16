@@ -101,11 +101,10 @@ export function buyPowerup(save: SaveData, id: PowerupId): boolean {
 // ------------------------------------------------------------------ interstitials (placement rules; timing is Bridge's)
 export interface AdContext {
   /** first session of this player (no earlier launch) and the level just played is the first level */
-  firstSessionFirstLevel: boolean;
   /** seconds since the last completed or attempted rewarded ad (Infinity if none this session) */
   sinceRewarded: number;
   riding: boolean;
 }
 export function interstitialAllowed(c: AdContext): boolean {
-  return !c.riding && !c.firstSessionFirstLevel && c.sinceRewarded >= INTERSTITIAL.afterRewardedSec;
+  return !c.riding && c.sinceRewarded >= INTERSTITIAL.afterRewardedSec;
 }

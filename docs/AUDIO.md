@@ -26,7 +26,7 @@ leading silence trimmed, each file ≤ 512 KB.
 - No sound before the first user interaction: the AudioContext is created on the first tap, click or key. Game
   events before that are silently ignored (tested).
 - Bridge audio off, platform pause and ads all mute and suspend the context; it resumes when audible again.
-- Voice ducks the music bus by 3 dB. Music is currently off (see Music below).
+- Voice ducks the music bus by 3 dB.
 - Obstacle one-shots share 6 positional voices with stealing (quietest / oldest first) and ±5 % pitch.
 
 ## Provided files in use
@@ -55,7 +55,8 @@ leading silence trimmed, each file ≤ 512 KB.
 | V11 | "gold!" results | silent |
 | V12 | "again!" respawn after a crash | silent |
 | V13 | "that was close!" near miss | silent |
-| MU1–MU4 | music: race A / race B / menus / results | **off** (`MUSIC_ON = false` in GameAudio.ts) |
+| MU1 / MU2 | race music (A odd levels / B even levels) | `assets/sounds/bgGame.mp3` = MU1; MU2 has no file and falls back to MU1 |
+| MU3 / MU4 | menus, garage / results | `assets/sounds/bgMenu.mp3` = MU3; MU4 has no file and falls back to MU3 |
 | A1 | crowd cheer at the finish | silent |
 | A3 | claps on the results | silent |
 | E1–E3 | engine loops idle / mid / high (optional) | synth only; files are crossfaded with the synth by RPM |
@@ -97,10 +98,26 @@ V2 and V7 are retired: every crash plays V1, and perfect landings play V5.
     - A locked rear wheel (skid) pulls the clutch, so there are no down-and-up gear hops.
     - A respawn or placement at speed jumps straight to the right gear.
   - Mono, positioned on the bike.
+  - Tuning (2026-12-15, for the 170 km/h bike): sharper and louder. Shorter firing pulses, stronger pre-drive and
+    saturation, more rasp (`rasp` in engineConfig: hiss inside each pulse), brighter body resonators and a higher
+    low-pass ceiling (6.5 kHz). Measured with `engine_offline.ts`: full throttle ≈ −14.5 dBFS RMS (was −19.4),
+    spectral centroid ≈ 1.9 kHz (was 0.94 kHz), idle ≈ −22 dBFS, peaks below −4 dBFS. Gears respaced for 170 km/h.
 
 ## Music
-Off since M6 (user decision: a cleaner mix). The MU1–MU4 player (crossfade, lookahead placeholder) stays in
-`music.ts`; set `MUSIC_ON = true` once the tracks exist.
+On since 2026-12-15 (`MUSIC_ON` in GameAudio.ts). Two provided tracks: `bgMenu.mp3` (title, garage, level select,
+results) and `bgGame.mp3` (every race). Player: `audio/music.ts`.
+- **Seamless loops.** Each file is cut once, at decode, into a loop buffer that the source loops natively. What follows
+  the loop end (reverb tail / fade-out) is laid over the loop start. Measured loop points (`LOOPS` in music.ts):
+  - bgMenu: 119.8 bpm, start 0.150 s, 38 beats (19.038 s), 1.75 s reverb tail laid over the start.
+  - bgGame: ≈85 bpm (bar 2.830 s), the 4-bar body from the first downbeat (start 1.400 s, 11.320 s), skipping the
+    file's fade-in intro and fade-out; 40 ms equal-power crossfade at the seam.
+  - A new file without measured points gets an automatic loop (first to last audible sample, ≤ 1 s crossfade). If a
+    track is replaced, re-measure its loop points or delete its `LOOPS` entry.
+- **Quiet.** Normalised to −31 dB RMS in races (MU1/MU2) and −26 dB in menus (MU3/MU4), under engine, voice and
+  effects. Measured on the production build: race music bus ≈ −32 dB under a ≈ −24 dB mix; menu ≈ −29 dB.
+- **Continuous in a race.** Asking for the track already playing changes nothing: crashes, respawns and restarts don't
+  restart the music. Menu ↔ race switches crossfade (~1.5 s). The race track is decoded while the menus play.
+- A code without a file (and no fallback) is silent: there is no synth placeholder music any more.
 
 ## Dev tools
 - **Dev server (`npm run dev`):** `assets/sounds/` and `audio/elevenlabs/` are watched. Adding or removing a sound

@@ -54,7 +54,33 @@ const CELL = 20;
 /** Width scale applied to every generated piece (1 = the piece builders' own widths). */
 export const ROAD_SCALE = 0.75, ROAD_MIN_W = 2.6;
 
+/**
+ * Checkpoints with a purpose (2026-12-15): evenly spaced in riding time over the middle of the level and placed right
+ * before a challenge (an encounter's start), so a respawn puts you on the run-up to the hard part. Two passes with the
+ * same seed: the first (no regular checkpoints) finds where the encounters start and how long the middle runs; the
+ * plan snaps each evenly spaced checkpoint time to the nearest encounter start; the second pass builds the level with
+ * it. (Before: fixed fractions of a predicted time, so a long encounter could put two or three checkpoints 80–200 m
+ * apart after a 1.6 km stretch with none.) The finale's mega deck keeps its own checkpoint.
+ */
 export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLevel {
+  const n = cfg.checkpoints;
+  if (!n) return generatePass(cfg, pathOnly, []).level;
+  const probe = generatePass(cfg, true, null).probe;
+  const spacing = probe.tMid / (n + 1), plan: number[] = [];
+  let prev = 0;
+  for (let k = 1; k <= n; k++) {
+    const ideal = (k * probe.tMid) / (n + 1);
+    let best = ideal, bd = spacing * 0.35;
+    for (const e of probe.enc) if (e > prev + spacing * 0.55 && Math.abs(e - ideal) < bd) { bd = Math.abs(e - ideal); best = e; }
+    plan.push(best); prev = best;
+  }
+  return generatePass(cfg, pathOnly, plan).level;
+}
+
+interface PassProbe { enc: number[]; tMid: number }
+
+function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | null): { level: GeneratedLevel; probe: PassProbe } {
+  const probe: PassProbe = { enc: [], tMid: 0 };
   const rng = new Rng(cfg.seed);
   const segs: Segment[] = [];
   const jumps: JumpInfo[] = [];
@@ -62,7 +88,7 @@ export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLeve
   let why = '';
   const st: PathState = pathStart(cfg.width[1]);
   const grid = new Map<string, number[]>(); // xz cell → [y, s, …] of earlier frames (overlap test)
-  let v = 0, t = 0, n = 0, cpDone = 0, zDone = 0;
+  let v = 0, t = 0, n = 0, cpDone = 0, zDone = 0, tCp = 0, tLastPlain = 0;   // tCp: riding time the checkpoint straights added
   const W = () => rng.range(cfg.width[0], cfg.width[1]);
   const R = (pr: boolean | undefined) => pr ?? rng.next() < cfg.rails;
   const uid = (p: string) => `${p}${++n}`;
@@ -223,7 +249,7 @@ export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLeve
         }
         return rails(out, false);
       }
-      case 'tube': return tube(uid('tube'), 8, p.len ?? rng.range(70, 90), cfg.width[1]);
+      case 'tube': return tube(uid('tube'), 3.4, cfg.width[1], rng.next() < 0.5 ? 1 : -1);   // floor 3.4 → 2.6 m after ROAD_SCALE
       case 'recovery': return [straight(uid('recovery'), p.len ?? rng.range(40, 52), Math.min(16, cfg.width[1] + 3), { style: 'recovery', taper: 18 })];
       case 'climb': return rails([climb(uid('climb'), p.size ?? (st.pos.y < -40 ? rng.range(12, 20) : rng.range(6, 14)), w)], on);
       case 'drop': return rails([drop(uid('drop'), p.size ?? rng.range(6, 10 + 2 * cfg.difficulty), v, w)], on);
@@ -248,7 +274,12 @@ export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLeve
         const name = uid('stepdown');
         return jump(name, lip(name, rng.range(cfg.lipDeg[0], cfg.lipDeg[1]), w), 'stepDown', p.size ?? rng.range(cfg.step[0] + 2, cfg.step[1] + 4), w, on);
       }
-      case 'mega': { const name = uid('mega'); return jump(name, megaRunup(name, p.size ?? 14, 12), 'mega', 20, 12, true); }
+      case 'mega': {
+        // the drop is shaped for the speed over the deck: predict it with a first run-up (approach, climb, deck)
+        const name = uid('mega'), h = p.size ?? 14;
+        const vDeck = speedAfter(megaRunup(name, h, 12).segs.slice(0, 3));
+        return jump(name, megaRunup(name, h, 12, vDeck), 'mega', 20, 12, true);
+      }
       // obstacle section: a wide flat straight; obstacles are placed afterwards (elements.ts), never right before a jump
       case 'obstacles': {
         const ow = p.width ?? cfg.width[1];
@@ -313,16 +344,34 @@ export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLeve
   const finaleSec = (cfg.finale ?? []).reduce((a, p) => a + (p.type === 'mega' ? 22 : p.type === 'halfpipe' ? 6 : 9), 0);
   const target = cfg.lengthSec - finaleSec;
   let guard = 0, connectors = 0;
+  // the next encounter's pieces, rolled early when a checkpoint needs to look at them; a checkpoint planned before an
+  // encounter that opens with the honeycomb pipe goes just after the pipe instead (a crash after it must not mean
+  // riding its 17 s again)
+  let encPieces: PieceSpec[] | null = null, cpAfterTube = false;
+  const placeCp = () => {
+    cpDone++; tLastPlain = t - tCp;
+    const t0 = t;
+    run([straight(`cp${cpDone}`, 30, cfg.width[1], { checkpoint: true, rails: true })], true);
+    tCp += t - t0;
+  };
   while ((t < target || (planner && zDone < cfg.encounters!)) && guard++ < 200) {
-    if (cpDone < cfg.checkpoints && lastType !== 'cp' && t >= (target * (cpDone + 1)) / (cfg.checkpoints + 1)) {
-      cpDone++;
-      run([straight(`cp${cpDone}`, 30, cfg.width[1], { checkpoint: true, rails: true })], true);
-      lastType = 'cp';
-      continue;
+    const encounterDue = !!planner && zDone < cfg.encounters! && (zDone === 0 || connectors >= 2 || t >= target) && t >= (target * zDone) / (cfg.encounters! + 0.6);
+    // planned checkpoint (see generateLevel): before the encounter it was snapped to, or where it falls if none comes
+    const tPlain = t - tCp, plan = cpPlan?.[cpDone], minGap = (cpPlan?.[0] ?? 0) * 0.6;
+    if (!cpAfterTube && plan !== undefined && lastType !== 'cp' && tPlain - tLastPlain >= minGap && ((encounterDue && tPlain >= plan - 0.5) || tPlain >= plan + 6)) {
+      if (encounterDue && (encPieces ??= planner.next(zDone))[0]?.type === 'tube') cpAfterTube = true;
+      else { placeCp(); lastType = 'cp'; continue; }
     }
-    if (planner && zDone < cfg.encounters! && (zDone === 0 || connectors >= 2 || t >= target) && t >= (target * zDone) / (cfg.encounters! + 0.6)) {
+    if (encounterDue) {
+      if (!cpPlan) probe.enc.push(t);
       // a designed encounter: all of its pieces in a row (a piece that doesn't fit becomes a short straight)
-      for (const p of planner.next(zDone)) if (!tryAdd(p, 4)) tryAdd({ type: 'straight', len: 25, role: p.role }, 4);
+      const list = encPieces ?? planner.next(zDone);
+      encPieces = null;
+      for (const p of list) {
+        if (!tryAdd(p, 4)) tryAdd({ type: 'straight', len: 25, role: p.role }, 4);
+        else if (p.type === 'tube' && cpAfterTube) { cpAfterTube = false; placeCp(); }
+      }
+      if (cpAfterTube) { cpAfterTube = false; placeCp(); }
       zDone++;
       lastType = 'recovery';
       connectors = 0;
@@ -341,6 +390,10 @@ export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLeve
     if (tryAdd(pick, 4)) lastType = pick.type; else tryAdd({ type: 'straight', len: 25 }, 4);
     connectors++;
   }
+  // a checkpoint still planned when the main part runs out (a long piece such as the pipe used up its time): place it
+  // here, before the finale, if it is far enough from the last one
+  if (cpPlan && cpDone < cpPlan.length && lastType !== 'cp' && t - tCp - tLastPlain >= (cpPlan[0] ?? 0) * 0.6) { placeCp(); lastType = 'cp'; }
+  probe.tMid = t - tCp;
   // the finale needs height to come down from: climb first if the track is too low for it
   const need = (cfg.finale ?? []).reduce((a, p) => a + (p.type === 'mega' ? (p.size ?? 14) + 35 + MEGA.landDrop : p.type === 'stepDown' ? (p.size ?? 5) + 35 : 10), 0);
   for (let k = 0; k < 6 && st.pos.y - need < Y_MIN + 5; k++) tryAdd({ type: 'climb', size: 18 }, 4);
@@ -359,5 +412,5 @@ export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLeve
     if (sg.split) sg.split *= ROAD_SCALE;
     if (sg.kicker) { sg.kicker.width *= ROAD_SCALE; if (sg.kicker.x) sg.kicker.x *= ROAD_SCALE; }
   }
-  return { segments: segs, predictedSec: t, jumps, log, elements: pathOnly ? { obstacles: [], rings: [], boosts: [], sections: [] } : placeElements(segs, jumps, cfg.elements, cfg.seed, cfg.difficulty) };
+  return { probe, level: { segments: segs, predictedSec: t, jumps, log, elements: pathOnly ? { obstacles: [], rings: [], boosts: [], sections: [] } : placeElements(segs, jumps, cfg.elements, cfg.seed, cfg.difficulty) } };
 }

@@ -1,17 +1,19 @@
 import * as THREE from 'three';
 import type { Frame, Segment } from './path';
-import type { Track } from './TrackBuilder';
+import { TUBE, type Track } from './TrackBuilder';
 
 /**
- * Honeycomb tube look (road & level design pass): around a tube piece (a half-pipe cross-section, see TrackBuilder)
- * a see-through hex-mesh shell closes over the top, held by yellow rings every 8 m and four long beams. The shell is
- * drawn only (the collider is the half-pipe floor + walls); the sky shows through the floor around the yellow strip.
- * Built once per level: one transparent shell mesh and one structure mesh for all tubes.
+ * Honeycomb pipe look (2026-12-15): around a run of tube segments (a closed round cross-section, TrackBuilder) a
+ * see-through shell of small, dense hex cells, held by yellow rings every 12 m, four long beams and a thick portal at
+ * each end of the run. The shell is drawn only (the collider is TrackBuilder's closed pipe); the sky shows through
+ * the cells all round the yellow floor strip. Built once per level: one transparent shell mesh and one structure
+ * mesh for all pipes.
  */
 type P2 = [number, number];
-const R = 6;                 // wall radius (TrackBuilder halfpipe)
-const RING_EVERY = 8;        // m
-const HEX = 2.4;             // m across one texture tile (3 hex radii)
+const R = TUBE.radius;       // wall radius (TrackBuilder's pipe)
+const STEP = 10;             // degrees between outline points (TrackBuilder uses 180° / 18 too)
+const RING_EVERY = 12;       // m
+const HEX = 0.36;            // m across one texture tile (3 hex radii): cells ~0.2 m wide
 
 let shellMat: THREE.MeshBasicMaterial | null = null;
 let frameMat: THREE.MeshStandardMaterial | null = null;
@@ -21,10 +23,10 @@ function hexCanvas(): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d')!;
-  g.fillStyle = 'rgba(232,244,255,0.09)';
+  g.fillStyle = 'rgba(232,244,255,0.12)';
   g.fillRect(0, 0, w, h);
   g.strokeStyle = 'rgba(255,184,0,1)';
-  g.lineWidth = 6;
+  g.lineWidth = 22;
   g.lineJoin = 'round';
   const hex = (cx: number, cy: number) => {
     g.beginPath();
@@ -44,7 +46,7 @@ function materials(): [THREE.MeshBasicMaterial, THREE.MeshStandardMaterial] {
     const t = new THREE.CanvasTexture(hexCanvas());
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     shellMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false });
     shellMat.name = 'tube_shell';
     frameMat = new THREE.MeshStandardMaterial({ color: 0xffae00, roughness: 0.45, metalness: 0.1 });
@@ -56,9 +58,9 @@ function materials(): [THREE.MeshBasicMaterial, THREE.MeshStandardMaterial] {
 /** Closed outline of the tube (lateral x, height y): floor, right wall up and over, top, left wall down. */
 function profile(F: number): { pts: P2[]; nrm: P2[] } {
   const pts: P2[] = [[-F, 0], [0, 0], [F, 0]];
-  for (let a = 15; a <= 180; a += 15) { const t = (a * Math.PI) / 180; pts.push([F + R * Math.sin(t), R * (1 - Math.cos(t))]); }
+  for (let a = STEP; a <= 180; a += STEP) { const t = (a * Math.PI) / 180; pts.push([F + R * Math.sin(t), R * (1 - Math.cos(t))]); }
   pts.push([0, 2 * R]);
-  for (let a = 180; a >= 15; a -= 15) { const t = (a * Math.PI) / 180; pts.push([-F - R * Math.sin(t), R * (1 - Math.cos(t))]); }
+  for (let a = 180; a >= STEP; a -= STEP) { const t = (a * Math.PI) / 180; pts.push([-F - R * Math.sin(t), R * (1 - Math.cos(t))]); }
   pts.push([-F, 0]);
   // outward normals: away from the nearest arc centre (floor: down, top: up)
   const nrm = pts.map(([x, y]): P2 => {
@@ -98,21 +100,23 @@ export function buildTubes(track: Track): TubeDecor | null {
   const shell = new THREE.BufferGeometry(), sPos: number[] = [], sUv: number[] = [], sIdx: number[] = [];
   const frame = new Quads();
   let tubes = 0;
-  for (let si = 0; si < segs.length; si++) {
-    const s: Segment = segs[si];
-    if (s.style !== 'tube') continue;
-    let i0 = -1, i1 = -1;
-    for (let i = 0; i < F.length; i++) if (F[i].seg === si) { if (i0 < 0) i0 = i; i1 = i; }
-    if (i0 < 0) continue;
+  const isTube = (i: number) => (segs[F[i].seg] as Segment).style === 'tube';
+  for (let i = 0; i < F.length; i++) {
+    if (!isTube(i)) continue;
+    // one run = consecutive tube segments (the pipe's straights and bends): one shell, portals only at its ends
+    const i0 = i;
+    while (i + 1 < F.length && isTube(i + 1)) i++;
+    const i1 = i;
+    if (i1 - i0 < 4) continue;
     tubes++;
-    const { pts, nrm } = profile((s.width ?? 8) / 2);
+    const { pts, nrm } = profile(F[i0].width / 2);   // = the collider's floor (frame width)
     const lat: number[] = [0];
     for (let k = 1; k < pts.length; k++) lat.push(lat[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
     const off = (k: number, d: number): P2 => [pts[k][0] + nrm[k][0] * d, pts[k][1] + nrm[k][1] * d];
 
-    // ---- shell: rows every 1 m, just outside the collider surface
+    // ---- shell: rows every 2 m (gentle bends only), just outside the collider surface
     const rows: number[] = [];
-    for (let i = i0; i <= i1; i += 2) rows.push(i);
+    for (let i = i0; i <= i1; i += 4) rows.push(i);
     if (rows[rows.length - 1] !== i1) rows.push(i1);
     const base = sPos.length / 3, nc = pts.length;
     for (const i of rows) {
@@ -144,13 +148,14 @@ export function buildTubes(track: Track): TubeDecor | null {
     const len = F[i1].s - F[i0].s;
     ringAt(i0 + 1, -0.2, 0.6, 0.45);
     ringAt(i1 - 1, -0.2, 0.6, 0.45);
-    for (let m = RING_EVERY; m < len - 4; m += RING_EVERY) ringAt(i0 + Math.round(m / 0.5), -0.14, 0.22, 0.17);
+    for (let m = RING_EVERY; m < len - 4; m += RING_EVERY) ringAt(Math.min(i1, i0 + Math.round(m / 0.5)), -0.12, 0.2, 0.14);
 
     // ---- four long beams along the shell (60° and 125° round each wall)
-    const beamK = [6, 10, nc - 7, nc - 11]; // profile indices: arc points at 60° / 120° on both sides
+    const k60 = 2 + 60 / STEP, k120 = 2 + 120 / STEP;
+    const beamK = [k60, k120, nc - 1 - k60, nc - 1 - k120]; // profile indices: arc points at 60° / 120° on both sides
     for (const k of beamK) {
-      for (let r = 0; r < rows.length - 1; r += 2) {
-        const A = F[rows[r]], B = F[rows[Math.min(rows.length - 1, r + 2)]];
+      for (let r = 0; r < rows.length - 1; r++) {
+        const A = F[rows[r]], B = F[rows[r + 1]];
         const n = (f: Frame) => f.right.clone().multiplyScalar(nrm[k][0]).addScaledVector(f.up, nrm[k][1]);
         const side = (f: Frame) => n(f).cross(f.fwd).normalize();
         const corner = (f: Frame, d: number, w: number) => at(f, ...off(k, d)).addScaledVector(side(f), w);
