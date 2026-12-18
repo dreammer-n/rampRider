@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 const BASE = process.argv[2] ?? 'http://localhost:4176/';
 const OUT = process.argv[3] ?? '../docs/reports/env';
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 async function open(w, h, level = '1') {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   const errs = [];

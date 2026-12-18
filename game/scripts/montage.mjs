@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync } from 'node:fs';
 const [out, cols, ...files] = process.argv.slice(2);
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true });
 const page = await browser.newPage();
 const imgs = files.map((f) => 'data:image/png;base64,' + readFileSync(f).toString('base64'));
 const labels = files.map((f) => f.split(/[\/]/).pop().replace('.png', ''));

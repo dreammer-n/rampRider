@@ -2,7 +2,7 @@
 // Lists every frame > 60 ms with its track position / program count / LODs, then median fps per 50 m of track.
 // usage: node scripts/frametimes.mjs [show|hide] [port|land]   (hide = rider hidden, for A/B)
 import { chromium } from 'playwright-core';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await browser.newContext({ viewport: process.argv[3] === 'land' ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 const cdp = await ctx.newCDPSession(page);

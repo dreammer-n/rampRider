@@ -3,7 +3,7 @@
 // usage: node scripts/anim_jitter.mjs [baseUrl]
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] ?? 'http://localhost:4176/';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
 await page.goto(BASE + '?debug');
 await page.waitForFunction(() => window.__rr && window.__rr.show.anim, null, { timeout: 90000 });

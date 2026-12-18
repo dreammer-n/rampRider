@@ -93,10 +93,10 @@ export const DAILY = { cash: [50, 60, 75, 90, 110, 130, 300], graceDays: 1, adMu
 /**
  * Timing is Bridge's (playgama-bridge-config.json: initialInterstitialDelay 60 s, minimumDelayBetweenInterstitial
  * 90 s); the web stand-in mimics the same numbers. The game's own rules are placement rules: at natural breaks only
- * (NEXT, RETRY / RESTART, RIDE from a menu, back to the menu); never while riding or crashed; none within
- * `afterRewardedSec` of a rewarded ad. (The first 60 s are ad-free through Bridge's initial delay, so the first ride is.)
+ * (NEXT, RETRY / RESTART, RIDE from a menu, back to the menu); never while riding or crashed. No timing rules of our own
+ * (Bridge required step 7: Bridge alone decides how often). The first 60 s are ad-free through Bridge's initial delay.
  */
-export const INTERSTITIAL = { initialDelaySec: 60, minGapSec: 90, afterRewardedSec: 90 };
+export const INTERSTITIAL = { initialDelaySec: 60, minGapSec: 90 };
 
 /** First gold medal in the game: one random locked celebration, free. */
 export const FIRST_GOLD_GIFT = true;

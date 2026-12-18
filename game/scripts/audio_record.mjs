@@ -15,7 +15,7 @@ const OUT = resolve(process.argv[3] ?? '../docs/reports/m6/recordings');
 const ONLY = (process.argv[4] ?? 'ride,obstacles,ui').split(',');
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({
-  channel: 'msedge', headless: true,
+  channel: process.env.RR_BROWSER || 'chrome', headless: true,
   args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--autoplay-policy=no-user-gesture-required'],
 });
 const W = 540, H = 960;

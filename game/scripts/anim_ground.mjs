@@ -3,7 +3,7 @@
 import { chromium } from 'playwright-core';
 
 const BASE = process.argv[2] ?? 'http://localhost:5173/';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await browser.newContext({ viewport: { width: 420, height: 560 }, deviceScaleFactor: 1 });
 await ctx.addInitScript(() => localStorage.setItem('rr_save', JSON.stringify({ v: 2, onboarded: true, wallet: 9000 })));
 const page = await ctx.newPage();

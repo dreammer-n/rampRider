@@ -9,7 +9,7 @@ const BASE = process.argv[2] ?? 'http://localhost:4175/';
 const LEVELS = (process.argv[3] ?? '1,2,3').split(',');
 const OUT = process.argv[4] ?? '../docs/reports/m4/maps';
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 600, height: 600 } });
 
 for (const id of LEVELS) {

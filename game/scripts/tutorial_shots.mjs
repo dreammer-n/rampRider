@@ -8,7 +8,7 @@ import { mkdirSync } from 'node:fs';
 const BASE = process.argv[2] ?? 'http://localhost:4175/';
 const OUT = '../docs/reports/m4/tutorial';
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const errs = [];
 for (const [name, vp, touch] of [['portrait', { width: 432, height: 936 }, true], ['landscape', { width: 1280, height: 720 }, false]]) {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 });

@@ -4,7 +4,7 @@
 import { chromium } from 'playwright-core';
 const base = process.argv[2] ?? 'http://localhost:5173/';
 const throttle = Number(process.argv[3] ?? 1);
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
 await page.goto(base + '?debug&level=test');
 await page.waitForFunction(() => window.__rr, null, { timeout: 60000 });

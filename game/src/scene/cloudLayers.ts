@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import seaUrl from '@assets/env/cloud_sea_1024.webp?url';
+import seaFirstUrl from '@assets/env/cloud_sea_256.webp?url';
 
 /**
  * The cloud sea under the track (processed image in assets/env; the file is straight
@@ -9,7 +10,8 @@ import seaUrl from '@assets/env/cloud_sea_1024.webp?url';
  *    tiling doesn't repeat visibly) plus a blue base far below. Planes follow the camera horizontally; the texture is
  *    in world space (no sliding) and drifts slowly. 160 m under the level's lowest point.
  * Drawn without tone mapping in display colours like the sky dome, hazing into the image's horizon colour with
- * distance. The texture loads right after start (≈ 270 KB) and fades in; it never blocks the first ride.
+ * distance. A 256 version (30 KB) loads at start and fades in; the 1024 one (≈ 270 KB) replaces it after gameReady
+ * (streamIn). Neither blocks the first ride.
  * No cloud puffs near the road (removed on request: the sky image already has clouds at the horizon; the processed
  * sheet assets/env/cloud_puffs_sheet.webp stays in assets for later).
  * Draw calls: 3 (LOW: 2).
@@ -46,16 +48,34 @@ export class CloudLayers {
   private time = 0;
   private fade = 0;            // 0 → 1 once the textures are in
   private loaded = false;
+  private maxAniso = 1;
+  private streamed = false;
+
+  private loadSea(url: string, done: (t: THREE.Texture) => void): THREE.Texture {
+    const t = new THREE.TextureLoader().load(url, done);
+    t.colorSpace = THREE.NoColorSpace;          // display values, used raw (drawn without tone mapping)
+    t.premultiplyAlpha = true;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = Math.min(8, this.maxAniso);
+    return t;
+  }
+
+  /** after gameReady: swap the small first-load sea texture for the full one (same shader, no recompile) */
+  streamIn(): void {
+    if (this.streamed) return;
+    this.streamed = true;
+    this.loadSea(seaUrl, (t) => {
+      const old = this.seaMats[0].uniforms.map.value as THREE.Texture;
+      for (const m of this.seaMats) m.uniforms.map.value = t;
+      old.dispose();
+    });
+  }
 
   constructor(horizonSrgb: number[], maxAniso: number) {
     this.group.name = 'clouds';
     const horizon = new THREE.Vector3(horizonSrgb[0], horizonSrgb[1], horizonSrgb[2]);
-    const loader = new THREE.TextureLoader();
-    const seaTex = loader.load(seaUrl, () => { this.loaded = true; });
-    seaTex.colorSpace = THREE.NoColorSpace;          // display values, used raw (drawn without tone mapping)
-    seaTex.premultiplyAlpha = true;
-    seaTex.wrapS = seaTex.wrapT = THREE.RepeatWrapping;
-    seaTex.anisotropy = Math.min(8, maxAniso);
+    this.maxAniso = maxAniso;
+    const seaTex = this.loadSea(seaFirstUrl, () => { this.loaded = true; });
     // ---- sea: base (opaque-ish blue), lower layer, top layer
     const seaVs = /* glsl */ `
       varying vec3 vWorld;

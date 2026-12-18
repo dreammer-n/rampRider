@@ -4,7 +4,7 @@
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] ?? 'http://localhost:5173/';
 const IDS = (process.argv[3] ?? '1,2,3,4,5,6,7,8,9,10').split(',');
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const page = await browser.newPage({ viewport: { width: 400, height: 300 } });
 const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));

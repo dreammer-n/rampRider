@@ -1,7 +1,7 @@
 // Runs bench/ragdoll.html headless (Edge, real GPU) at 1x and 4x CPU throttling and prints the table.
 import { chromium } from 'playwright-core';
 const base = process.argv[2] ?? 'http://localhost:5173/';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 for (const rate of [1, 4]) {
   const page = await browser.newPage();
   const errs = [];

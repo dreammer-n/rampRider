@@ -4,13 +4,15 @@ import type { Track } from '../track/TrackBuilder';
 import type { Gates } from '../track/gates';
 
 /**
- * Race flow for one level (GAME_DESIGN "Core loop"): 3-2-1-GO countdown at the start gate (bike held), timer in game
+ * Race flow for one level (GAME_DESIGN "Core loop"): a short 3-2-1-GO countdown at the start gate (1.5 s, bike held; the
+ * very first ride of a new player has none: it starts when they press gas, `waitForGas`), timer in game
  * time (keeps running through crashes and respawns), checkpoint splits, finish line, medal by time.
  */
 export type RaceState = 'countdown' | 'running' | 'finished';
 export type Medal = 'gold' | 'silver' | 'bronze' | null;
 
-export const COUNTDOWN = 3;
+export const COUNTDOWN = 1.5;
+const LAMP = COUNTDOWN / 3;     // three red lamps, then green
 
 export class Race {
   state: RaceState = 'countdown';
@@ -19,6 +21,8 @@ export class Race {
   finishedFor = 0;              // seconds since the finish
   readonly splits: number[] = [];
   private lastLamp = -1;
+  /** first ride of a new player: no countdown, the clock starts on the first press of gas (see gas()) */
+  waitForGas = false;
 
   constructor(readonly level: LevelConfig, private track: Track, private gates: Gates | null) { this.reset(); }
 
@@ -31,17 +35,26 @@ export class Race {
     this.finishedFor = 0;
     this.splits.length = 0;
     this.lastLamp = -1;
+    this.waitForGas = false;
     for (let i = 1; i < this.track.checkpoints.length; i++) this.gates?.setPassed(i, false);
   }
 
   /** Controls are ignored while counting down. */
   get holding(): boolean { return this.state === 'countdown'; }
 
+  /** Gas pressed: starts a waitForGas ride (GO at once). */
+  gas(): void {
+    if (this.state !== 'countdown' || !this.waitForGas) return;
+    this.waitForGas = false;
+    this.countdown = 0;
+  }
+
   /** Fixed step (game time). `frame` = the bike's track frame, `crashed` = rider off the bike. */
   step(dt: number, frame: number, crashed: boolean): void {
     if (this.state === 'countdown') {
+      if (this.waitForGas) return;
       this.countdown -= dt;
-      const lamp = this.countdown > 0 ? Math.min(3, 4 - Math.ceil(this.countdown)) : 4;
+      const lamp = this.countdown > 0 ? Math.min(3, 4 - Math.ceil(this.countdown / LAMP)) : 4;
       if (lamp !== this.lastLamp) {
         this.lastLamp = lamp;
         this.gates?.setLamps(lamp);

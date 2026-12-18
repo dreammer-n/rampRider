@@ -44,7 +44,7 @@ export interface GameHost {
   setTrail(color: string): void;
   level(): LevelConfig;
   /** Start riding `cfg` from the start gate (rebuilds the track when it is another level). */
-  ride(cfg: LevelConfig): void;
+  ride(cfg: LevelConfig, waitForGas?: boolean): void;
   /** 'menu': bike parked and pinned, race clock stopped, HUD hidden. */
   setMode(m: 'ride' | 'menu'): void;
   /** Park the bike for a menu: on the mega deck (scenic) or where it is (results). */
@@ -81,7 +81,6 @@ export class Flow {
   private trialItem: Item | null = null;
   private trialUsed = false;
   private eqView: Record<Slot, string> = { ...DEFAULT_EQUIP };
-  private lastRewarded = -Infinity;
   private dailyAutoShown = false;
   /** time of the last Esc / Backspace handled here (the same key press must not also open the pause screen) */
   lastBackKey = -Infinity;
@@ -168,7 +167,7 @@ export class Flow {
     if (!this.h.store.data.onboarded) {
       this.h.store.data.onboarded = true;
       this.h.store.touch();
-      this.ride(this.h.level()); // L1 unless a debug ?level= is given
+      this.ride(this.h.level(), true, true); // L1 unless a debug ?level= is given; no countdown: GO on the first gas
       this.h.showControlHints();
     } else this.openTitle();
   }
@@ -301,7 +300,7 @@ export class Flow {
 
   // ---------------------------------------------------------------- actions
   /** fresh = a new run (power-ups picked on the strip are taken from stock); false = pause RESTART (keeps what's unused). */
-  ride(cfg: LevelConfig, fresh = true): void {
+  ride(cfg: LevelConfig, fresh = true, waitForGas = false): void {
     if (this.trialItem) { if (this.trialUsed) this.trialItem = null; else this.trialUsed = true; }
     this.showOnly('none', null);
     this.h.setDim(false);
@@ -311,7 +310,7 @@ export class Flow {
     this.h.rider.ride();
     this.h.store.data.stats.runs++;
     this.h.store.touch();
-    this.h.ride(cfg);
+    this.h.ride(cfg, waitForGas);
   }
 
   private toMenu(): void {
@@ -325,7 +324,6 @@ export class Flow {
   async watch(placement: string): Promise<boolean> {
     if (!this.h.platform.rewardedSupported()) return false;
     const ok = await this.h.platform.showRewarded(placement);
-    this.lastRewarded = performance.now();
     analytics.rewarded(placement, ok);
     if (!ok) uiSound.play('error');
     return ok;
@@ -387,7 +385,6 @@ export class Flow {
 
   private adGate(placement: string): void {
     const ok = interstitialAllowed({
-      sinceRewarded: (performance.now() - this.lastRewarded) / 1000,
       riding: false,
     });
     analytics.interstitial(placement, ok);

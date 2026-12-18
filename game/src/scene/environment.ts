@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import skyHiUrl from '@assets/env/sky_cloudtop2_4096.webp?url';
 import skyLoUrl from '@assets/env/sky_cloudtop2_2048.webp?url';
+import skyFirstUrl from '@assets/env/sky_cloudtop2_512.webp?url';
+import envUrl from '@assets/env/sky_cloudtop2_env.webp?url';
+import { loadBakedEnv } from './bakedEnv';
 import ENV from '@assets/env/env_meta.json';
 import { CloudLayers } from './cloudLayers';
 
@@ -12,7 +15,7 @@ import { CloudLayers } from './cloudLayers';
  *  - the sun light comes from where the sun is drawn (59.5° up) in the colour of its glow, so shadows agree;
  *  - fog fades the track into the image's horizon colour (the fog colour is solved through the renderer's tone
  *    mapping so the tone-mapped track ends at exactly that colour);
- *  - PBR reflections use a pre-filtered environment map made once from the same image (no per-frame PMREM);
+ *  - PBR reflections use the same image's pre-filtered environment map, baked offline (scripts/bake_env.mjs);
  *  - high-key fill like the reference (bright, sunny, soft shadows): a near-white bounce from the cloud sea below and
  *    a pale sky from above, so shadow sides stay light instead of going dark blue.
  * Until the sky image arrives (≈ 300 / 125 KB, loaded right away, never blocks the first ride) the clear colour is the
@@ -27,10 +30,12 @@ export interface Environment {
   /** Quality tier: sky image size (medium / high swap the dome to the 4096 image) and cloud layers. */
   setQuality(tier: 'low' | 'medium' | 'high'): void;
   /**
-   * Loading screen: the 2048 sky on the dome and as the PBR environment, before the shaders are compiled. Setting
-   * scene.environment later would recompile every PBR material (a multi-second freeze right after the game starts).
+   * Loading: the small 512×256 sky on the dome and the baked environment map, before the shaders are compiled.
+   * Setting scene.environment later would recompile every PBR material (a multi-second freeze), so it never changes.
    */
   preload(): Promise<void>;
+  /** after gameReady: the 2048 sky (dome + environment light), then on medium / high the 4096 dome; full cloud sea */
+  streamIn(): void;
   /** New level: cloud sea height under the track. */
   setLevel(points: readonly THREE.Vector3[]): void;
   /** Per rendered frame, before rendering. */
@@ -115,9 +120,8 @@ export function createEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Sc
   dome.frustumCulled = false;
   scene.add(dome);
 
-  // ---- environment light: placeholder gradient now, the sky image's PMREM once it loads
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  let envRT: THREE.WebGLRenderTarget | null = null;
+  // ---- environment light: the sky's prefiltered environment map, baked (scripts/bake_env.mjs, bakedEnv.ts)
+  let envTex: THREE.Texture | null = null;
   scene.environmentIntensity = FILL.env;
 
   // pale sky above (zenith blue mixed toward the horizon white), cloud-sea white below
@@ -146,30 +150,47 @@ export function createEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Sc
     tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());   // crisper toward the horizon
     return tex;
   };
-  /** the 2048 image: dome + PBR environment (awaited on the loading screen) */
-  const preload = async () => {
-    const tex = domeTex(await new THREE.TextureLoader().loadAsync(skyLoUrl));
-    skyMat.uniforms.map.value = tex;
-    skyMat.defines.HAS_MAP = '';
-    skyMat.needsUpdate = true;
-    // the same image, colour-managed, for PBR reflections (made once, then the copy is dropped)
-    const lin = tex.clone();
-    lin.colorSpace = THREE.SRGBColorSpace;
-    lin.mapping = THREE.EquirectangularReflectionMapping;
-    lin.needsUpdate = true;
-    envRT?.dispose();
-    envRT = pmrem.fromEquirectangular(lin);
-    scene.environment = envRT.texture;
-    lin.dispose();
+  /**
+   * Sky images as ImageBitmaps: decoded off the main thread and uploaded without a decode stall. WebGL never flips
+   * ImageBitmaps (flipY is ignored), so they are flipped while decoding: the same layout as a flipped HTML image.
+   */
+  const bitmaps = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY' });
+  const skyTex = async (url: string) => {
+    const t = new THREE.Texture(await bitmaps.loadAsync(url));
+    t.flipY = false;
+    t.needsUpdate = true;
+    return t;
   };
+  /** the dome picture (same shader whatever the image size: swapping never recompiles) */
+  const setDome = (tex: THREE.Texture) => {
+    const old = skyMat.uniforms.map.value as THREE.Texture | null;
+    skyMat.uniforms.map.value = domeTex(tex);
+    if (!old) { skyMat.defines.HAS_MAP = ''; skyMat.needsUpdate = true; }
+    else old.dispose();
+  };
+  /**
+   * First load: the small 512×256 sky (12 KB) on the dome and the baked environment map (48 KB), both before the
+   * shaders are compiled (the environment map is part of every PBR shader: setting it later would recompile them all)
+   */
+  const preload = async () => {
+    const [dome, envMap] = await Promise.all([skyTex(skyFirstUrl), loadBakedEnv(envUrl)]);
+    setDome(dome);
+    envTex = envMap;
+    scene.environment = envMap;
+  };
+  let tier: 'low' | 'medium' | 'high' = 'medium', ready = false;
   /** medium / high: only the dome picture changes to 4096 (same shader, no recompile) */
   const loadHi = () => {
+    if (hiLoaded || !ready || tier === 'low' || renderer.capabilities.maxTextureSize < 4096) return;
     hiLoaded = true;
-    new THREE.TextureLoader().load(skyHiUrl, (tex) => {
-      const old = skyMat.uniforms.map.value as THREE.Texture | null;
-      skyMat.uniforms.map.value = domeTex(tex);
-      old?.dispose();
-    });
+    void skyTex(skyHiUrl).then(setDome);
+  };
+  const streamIn = () => {
+    if (ready) return;
+    ready = true;
+    // the 2048 dome, then the 4096 one where the quality tier allows; the cloud sea's full tile alongside
+    void skyTex(skyLoUrl).then((tex) => { setDome(tex); loadHi(); });
+    clouds.streamIn();
   };
 
   const off = new THREE.Vector3().copy(sunDir).multiplyScalar(70);
@@ -187,17 +208,19 @@ export function createEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Sc
       sun.shadow.map?.dispose();
       (sun.shadow as { map: THREE.WebGLRenderTarget | null }).map = null;
     },
-    setQuality(tier) {
-      if (!hiLoaded && tier !== 'low' && renderer.capabilities.maxTextureSize >= 4096) loadHi();
-      clouds.setQuality(tier);
+    setQuality(t) {
+      tier = t;
+      loadHi();
+      clouds.setQuality(t);
     },
     preload,
+    streamIn,
     setLevel(points) { clouds.place(points); },
     update(cam, frameDt) {
       dome.position.copy(cam.position);
       clouds.update(cam, frameDt);
     },
     setBrightness(k) { skyMat.uniforms.bright.value = k; clouds.setBrightness(k); },
-    dispose() { envRT?.dispose(); pmrem.dispose(); clouds.dispose(); },
+    dispose() { envTex?.dispose(); clouds.dispose(); },
   };
 }

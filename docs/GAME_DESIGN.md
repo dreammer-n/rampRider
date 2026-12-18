@@ -621,4 +621,15 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   glitch on level 1). The drop is now built from the predicted deck speed: crest v²·k ≤ 0.6 g (stays planted), bottom
   ≤ 2.5 g, slope eased from 0.5 when needed (drops are now ~110–120 m). The deck checkpoint respawns rolling at 95 % of
   that speed (`spawnSpeed`): from a standstill the jump fell short and crashed on every retry.
+- 2026-12-18: **First ride starts on the gas.** The very first ride of a launch has no countdown: the bike waits at
+  the start and the clock starts on the first gas. Retries and later levels keep a countdown, shortened to 1.5 s.
+- 2026-12-18: **No ad timing of our own.** Bridge's rules (step 7 of Playgama's required steps) forbid adding our own
+  cooldowns on top of its interstitial frequency, so the "none within 90 s of a rewarded ad" rule was removed;
+  interstitials are asked for at every natural break and Bridge decides.
+- 2026-12-18: **Fast start.** Requested: first download ≤ 1.5 MiB brotli, riding within 1.5 s on desktop and 5 s on
+  Fast 4G. Physics stays Rapier (separate .wasm), models load as small first-load versions and swap to full quality
+  during the first seconds, the sky starts small, the environment light is baked, fonts are subset, the track deck
+  past the first 600 m is built while riding (TECH_PLAN "Load pipeline"). The HTML shell can't paint before Bridge:
+  Playgama requires Bridge first and nothing of the game before it is initialised, so before that only the sky
+  gradient background shows; the tyre-track line appears once Bridge is ready (Bridge also draws its own splash).
 

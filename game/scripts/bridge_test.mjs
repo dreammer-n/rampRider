@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const BASE = process.argv[2] ?? 'http://localhost:4176/';
 const OUT = process.argv[3] ?? '../docs/reports/m8/phase1_bridge_test.txt';
 const MOCK = readFileSync(new URL('./test/bridge_mock.js', import.meta.url), 'utf8');
-const b = await chromium.launch({ channel: 'msedge', headless: true,
+const b = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true,
   args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--autoplay-policy=no-user-gesture-required'] });
 
 const lines = [];

@@ -345,6 +345,36 @@ WebP files are straight alpha with the colour bled under transparent pixels; the
 
 The sun light direction and colour come from `env_meta.json`, so shadows agree with the sun drawn in the sky.
 
+### Load files made from these (scripts, not by hand)
+| File | Size | Made by | Used for |
+|---|---|---|---|
+| `sky_cloudtop2_512.webp` | 11.5 KB | `game/scripts/make_env_small.mjs` | first-load sky dome (the 2048 / 4096 replace it after gameReady) |
+| `cloud_sea_256.webp` | 30 KB | `game/scripts/make_env_small.mjs` | first-load cloud sea (the 1024 replaces it after gameReady) |
+| `sky_cloudtop2_env.webp` | 48 KB | `game/scripts/bake_env.mjs` | the PBR environment map (three.js PMREM of the sky, 256 px cube, 6 mip levels, faces mirrored for three's cube sampling), baked so the game never runs PMREM at startup (≈ 1 s of shader compiling). Re-bake when the sky image or three.js changes |
+
+## Optimised model files (`assets/export/opt/`, made by `game/scripts/optimize_glb.mjs`)
+Post-export step (CLAUDE.md rule 7), run with `npm run assets:opt` in game/ and checked by `scripts/verify_opt_glb.mjs`
+against the exports: node names, parents and local transforms, custom properties, skins and bind matrices, shape keys
+(count + names), pose actions, materials and texture names must all match. Geometry is quantised (positions 14 bit,
+normals 8, UVs 12, weights 8) and meshopt compressed; quantisation puts its offset/scale on an extra unnamed child node
+that holds the mesh, never on a named node (the wheels and the rear shock are animated around their own origin), so
+the game finds parts by their glTF node name (`userData.name`), not by `Object3D.name`.
+
+| File | Size | Loaded |
+|---|---|---|
+| `bike_1_lite.glb` | 203 KB | first load: 256 px textures, LOD1 meshes also on the LOD0 nodes |
+| `bike_1_full.glb` | 884 KB | after gameReady: full LOD0 geometry + 1024 textures, swapped in place (`src/scene/modelStream.ts`) |
+| `rider_female_01_lite.glb` | 269 KB | first load: 256 px textures (LOD0 + LOD1 geometry, skin, morphs, pose actions) |
+| `rider_female_01_tex.glb` | 113 KB | after gameReady: the full textures only, swapped by name |
+| `helmet_retro_01_lite.glb` | 59 KB | first load: 256 px textures, LOD1 mesh on the LOD0 node |
+| `helmet_retro_01_full.glb` | 195 KB | after gameReady: full geometry + textures |
+
+`*_tex.glb` of the bike / helmet and `rider_female_01_full.glb` are made too (complete sets for tests) but not loaded.
+
+## Fonts (`assets/fonts/`, made by `game/scripts/subset_fonts.mjs`)
+Saira Condensed 500 / 700 / 900 and Saira Stencil One (SIL OFL 1.1, from @fontsource), subset to printable ASCII plus
+`· – × …` (43 KB for the four). Re-run the script when UI text uses other characters (e.g. a translation).
+
 ## Source files (`Ramp_Rider_source.zip`)
 | File | What it is |
 |---|---|

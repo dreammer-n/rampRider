@@ -2,6 +2,16 @@ import * as THREE from 'three';
 import { BIKE, type BikeController } from './BikeController';
 
 /**
+ * A mesh belongs to LOD1 when the glTF node holding it, or one above it, is a *_LOD1 node. Only real glTF node names
+ * count (GLTFLoader keeps them in userData.name): a mesh object without its own node name carries its mesh's name,
+ * which in the optimised files can be a LOD1 mesh's name on a LOD0 node (first-load files, scripts/optimize_glb.mjs).
+ */
+function isLod1(o: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (/_LOD1/.test((p.userData.name as string | undefined) ?? '')) return true;
+  return false;
+}
+
+/**
  * Drives bike_1.glb from the controller: root transform (interpolated), cosmetic lean, fork steer,
  * wheel spin, front fork compression, swingarm angle and rear shock squash.
  * Node names and pivots per assets/ASSETS.md. LOD1 parts share LOD0 pivots and are driven identically.
@@ -19,6 +29,8 @@ export class BikeVisual {
   lean = 0;
   lod: 0 | 1 = 0;
   private parts: Record<string, Part[]> = {};
+  /** the bike's own meshes (the rider, parented under leanPivot later, has its own LOD switch) */
+  private meshes: THREE.Mesh[] = [];
   readonly paint: THREE.MeshStandardMaterial | null = null;
   triangles = [0, 0];
 
@@ -30,9 +42,10 @@ export class BikeVisual {
     gltfScene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) {
+        this.meshes.push(m);
         m.castShadow = true;
         m.receiveShadow = true;
-        const isL1 = /_LOD1$/.test(o.name) || /_LOD1/.test(o.parent?.name ?? '');
+        const isL1 = isLod1(o);
         const idx = m.geometry.index;
         this.triangles[isL1 ? 1 : 0] += (idx ? idx.count : m.geometry.attributes.position.count) / 3;
         for (const mat of ([] as THREE.Material[]).concat(m.material)) {
@@ -42,7 +55,7 @@ export class BikeVisual {
         }
       }
       for (const name of ['fork', 'wheel_front', 'wheel_rear', 'swingarm', 'shock_rear']) {
-        if (o.name === name || o.name === name + '_LOD1') {
+        if (o.userData.name === name || o.userData.name === name + '_LOD1') {
           (this.parts[name] ??= []).push({ node: o, q0: o.quaternion.clone(), p0: o.position.clone(), s0: o.scale.clone() });
         }
       }
@@ -53,12 +66,7 @@ export class BikeVisual {
 
   setLOD(l: 0 | 1): void {
     this.lod = l;
-    this.leanPivot.traverse((o) => {
-      if (!(o as THREE.Mesh).isMesh) return;
-      let isL1 = false;
-      for (let p: THREE.Object3D | null = o; p; p = p.parent) if (/_LOD1/.test(p.name)) { isL1 = true; break; }
-      o.visible = isL1 === (l === 1);
-    });
+    for (const m of this.meshes) m.visible = isLod1(m) === (l === 1);
   }
 
   setColor(hex: number): void { this.paint?.color.setHex(hex); }

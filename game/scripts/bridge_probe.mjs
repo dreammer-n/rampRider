@@ -2,7 +2,7 @@
 // round trip across a reload, external requests. usage: node scripts/bridge_probe.mjs [baseUrl]
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] ?? 'http://localhost:4176/';
-const b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const b = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 const page = await ctx.newPage();
 const logs = [], errs = [], external = [];

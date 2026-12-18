@@ -13,7 +13,7 @@ const BASE = process.argv[2] ?? 'http://localhost:4175/';
 const OUT = process.argv[3] ?? '../docs/reports/m5';
 const REC = OUT + '/recording';
 mkdirSync(REC, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const report = {};
 const ok = (name, cond, detail) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  ' + JSON.stringify(detail) : ''}`); (report.checks ??= []).push({ name, pass: !!cond, detail }); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

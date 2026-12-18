@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core';
 const url = process.argv[2] ?? 'http://localhost:5173/?debug&level=test';
 const out = process.argv[3] ?? 'probe.png';
 const browser = await chromium.launch({
-  channel: 'msedge', headless: true,
+  channel: process.env.RR_BROWSER || 'chrome', headless: true,
   args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--enable-unsafe-swiftshader'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

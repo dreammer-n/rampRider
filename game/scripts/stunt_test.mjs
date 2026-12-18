@@ -26,7 +26,7 @@ const SCEN = {
   wheelie: { expect: { text: /WHEELIE/ }, ground: true },
 };
 
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
 const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));

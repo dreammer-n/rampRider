@@ -27,6 +27,46 @@ function watchSounds(): Plugin {
   };
 }
 
+/**
+ * Rapier (standard build, separate .wasm): its glue file `rapier_wasm3d.js` imports the .wasm as an ES module, which
+ * browsers can't do. Replace that one file: the .wasm becomes a normal asset (own file, served compressed, safe name)
+ * and `__rrLoadWasm()` fetches it with WebAssembly.instantiateStreaming, falling back to ArrayBuffer instantiation when
+ * the server's MIME type is not application/wasm. Called once from physics/world.ts (started early in boot, awaited
+ * before the first physics call). Rapier's own JS classes don't touch the .wasm until then.
+ */
+function rapierWasm(): Plugin {
+  return {
+    name: 'rr-rapier-wasm',
+    enforce: 'pre',
+    load(id) {
+      // (the dev server adds a version query, ?v=…)
+      if (!normalizePath(id).split('?')[0].endsWith('/@dimforge/rapier3d/rapier_wasm3d.js')) return null;
+      return `
+import * as bg from './rapier_wasm3d_bg.js';
+import { __wbg_set_wasm } from './rapier_wasm3d_bg.js';
+import wasmUrl from './rapier_wasm3d_bg.wasm?url';
+export * from './rapier_wasm3d_bg.js';
+let ready = null;
+export function __rrLoadWasm() {
+  return ready ??= (async () => {
+    const imports = { './rapier_wasm3d_bg.js': bg };
+    const res = await fetch(wasmUrl);
+    if (!res.ok) throw new Error('physics: ' + res.status + ' ' + wasmUrl);
+    let inst;
+    try {
+      inst = (await WebAssembly.instantiateStreaming(res.clone(), imports)).instance;
+    } catch (e) {
+      // wrong MIME type (not application/wasm) or no streaming support: instantiate from the bytes
+      inst = (await WebAssembly.instantiate(await res.arrayBuffer(), imports)).instance;
+    }
+    __wbg_set_wasm(inst.exports);
+  })();
+}
+`;
+    },
+  };
+}
+
 // Static build: index.html at the root of dist/, relative paths, safe file names [a-zA-Z0-9_.-].
 const safe = (s: string) => s.replace(/[^a-zA-Z0-9_.-]/g, '_');
 
@@ -34,10 +74,12 @@ export default defineConfig({
   base: './',
   // Playgama Bridge, bundled locally (mode 'local': dist/playgama-bridge.js + a relative <script> first in <head>).
   // Build only: the dev server runs the plain web stand-in (src/platform/web.ts). public/ holds playgama-bridge-config.json.
-  plugins: [watchSounds(), { ...playgamaBridge({ mode: 'local' }), apply: 'build' }],
+  plugins: [rapierWasm(), watchSounds(), { ...playgamaBridge({ mode: 'local' }), apply: 'build' }],
   resolve: { alias: { '@assets': repoRoot + 'assets' } },
   server: { fs: { allow: [repoRoot] } }, // phone testing on the LAN: npm run dev -- --host
   assetsInclude: ['**/*.glb'],
+  // pre-bundling would skip the rapier glue replacement above
+  optimizeDeps: { exclude: ['@dimforge/rapier3d'] },
   build: {
     target: 'es2022',
     outDir: 'dist',

@@ -16,7 +16,7 @@ const W = 600, H = 750;
 const VIEWS = ['chase', 'back', 'side', 'rear34', 'front34'];
 const STATES = ['ride_sit', 'ride_lean_forward', 'corner'];
 
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const shots = {}; // label -> state -> view -> dataURL
 for (const b of builds) {
   const page = await browser.newPage({ viewport: { width: W, height: H } });

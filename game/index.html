@@ -3,9 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1a2b" />
+    <meta name="theme-color" content="#2677df" />
     <link rel="icon" href="data:," />
     <title>Ramp Rider</title>
+    <!-- loading shell, inline so it paints at once: the game's sky (zenith → horizon haze → cloud sea), then, once
+         Bridge is initialised (class "pre" removed: Playgama shows nothing of the game before that), a thin
+         slanted tyre-track line with the real progress. No logo, no text; no web font needed. -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b1a2b; }
+      :root { --tread: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'%3E%3Cg fill='%23fff'%3E%3Cpolygon points='5.0,3.0 19.0,3.0 16.0,18.0 2.0,18.0'/%3E%3Cpolygon points='25.0,3.0 39.0,3.0 36.0,18.0 22.0,18.0'/%3E%3Cpolygon points='15.0,22.0 29.0,22.0 26.0,37.0 12.0,37.0'/%3E%3Cpolygon points='-5.0,22.0 9.0,22.0 6.0,37.0 -8.0,37.0'/%3E%3Cpolygon points='35.0,22.0 49.0,22.0 46.0,37.0 32.0,37.0'/%3E%3C/g%3E%3C/svg%3E"); }
+      #loading {
+        position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+        gap: 12px; padding-bottom: 26vh;
+        background: linear-gradient(#2677df 0%, #5f9be8 30%, #e2edfc 58%, #c9ddf7 74%, #a7c8f2 100%);
+        transition: opacity 0.3s ease-out;
+      }
+      #loading.out { opacity: 0; pointer-events: none; }
+      #loading.pre > * { visibility: hidden; }
+      .ld-bar { position: relative; width: min(62vw, 360px); height: 14px; transform: rotate(-4deg) skewX(-12deg); }
+      .ld-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
+      .ld-trk { right: 0; background: rgb(11 26 43 / 0.16); }
+      .ld-fill { width: 0; background: #ff4b5c; transition: width 0.15s linear; }
+      .ld-trk, .ld-fill { -webkit-mask: var(--tread) left center / 20px 100% repeat-x; mask: var(--tread) left center / 20px 100% repeat-x; }
+      .ld-msg { font: 700 12px/1 system-ui, sans-serif; letter-spacing: 0.12em; color: rgb(11 26 43 / 0.55); font-variant-numeric: tabular-nums; }
+      .ld-msg #loadMsg { display: none; }
+    </style>
     <link rel="stylesheet" href="./src/ui/style.css" />
   </head>
   <body>
@@ -13,9 +35,8 @@
       <canvas id="view"></canvas>
 
       <div id="loading" class="pre">
-        <div class="ld-logo"><span class="l1">RAMP</span><span class="l2">RIDER</span></div>
         <div class="ld-bar" role="progressbar" aria-label="Loading"><i class="ld-trk"></i><i class="ld-fill" id="loadBar"></i></div>
-        <div class="ld-msg"><span id="loadMsg">LOADING</span><b id="loadPct">0%</b></div>
+        <div class="ld-msg"><span id="loadMsg"></span><b id="loadPct">0%</b></div>
       </div>
 
       <div id="hud" hidden>

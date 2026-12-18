@@ -4,7 +4,7 @@
 // usage: node scripts/anim_finish_shake.mjs [baseUrl]
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] ?? 'http://localhost:4176/';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const out = [];
 for (const mode of ['child', 'anchor']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const BASE = process.argv[2] ?? 'http://localhost:5173/';
 const OUT = process.argv[3] ?? '../docs/reports/pre_m6/frames';
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ctx = await browser.newContext({ viewport: { width: 420, height: 560 }, deviceScaleFactor: 1 });
 await ctx.addInitScript(() => localStorage.setItem('rr_save', JSON.stringify({ v: 2, onboarded: true, wallet: 9000, levels: { 1: { best: 60, medal: 'gold' } } })));
 const page = await ctx.newPage();

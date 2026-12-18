@@ -18,7 +18,8 @@ export class RaceUi {
       const m = Math.floor(race.time / 60), s = race.time - m * 60;
       this.timeEl.textContent = `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
     }
-    if (race.state === 'countdown') {
+    // First ride waits at the gate for gas with no countdown: show nothing (the control hints say what to do).
+    if (race.state === 'countdown' && !race.waitForGas) {
       const n = Math.ceil(race.countdown);
       this.show(n <= 3 ? String(n) : '', 'count', nowMs + 200);
     }

@@ -7,7 +7,7 @@ const BASE = process.argv[2] ?? 'http://localhost:4175/';
 const OUT = process.argv[3] ?? '../docs/reports/pre_m6';
 const THROTTLE = +(process.argv[4] ?? 4);
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = {};
 

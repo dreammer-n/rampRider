@@ -9,7 +9,7 @@ import { dirname } from 'node:path';
 const BASE = process.argv[2] ?? 'http://localhost:4175/';
 const IDS = (process.argv[3] ?? '1,2,3').split(',');
 const OUT = process.argv[4] ?? '../docs/reports/m4/validation.json';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const results = [];
 for (const id of IDS) {
   const page = await browser.newPage({ viewport: { width: 480, height: 270 } });

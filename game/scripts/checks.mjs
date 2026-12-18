@@ -1,6 +1,6 @@
 // Scenario checks: mega jump from a standstill on the deck; wheelie on the start straight; brake/reverse.
 import { chromium } from 'playwright-core';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 await page.goto((process.argv[3] ?? 'http://localhost:5173/') + '?debug&level=test');
 await page.waitForFunction(() => window.__rr, null, { timeout: 60000 });

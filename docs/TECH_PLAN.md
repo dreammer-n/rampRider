@@ -117,6 +117,22 @@ interface Platform {
 - Physics fixed step 60 Hz (rider springs can sub-step); ragdoll solver iterations tuned for mobile.
 - No allocations per frame in hot loops (the test page allocated in IK/springs – fix when porting).
 
+## Load pipeline (first download ≤ 1.5 MiB brotli goal, guarded at build time)
+- Order (Playgama required steps): Bridge script first and initialised before anything of the game loads or shows;
+  before that only the page background (index.html's inline sky gradient) paints. Then everything starts at once:
+  physics WASM, the three *_lite models, the 512 sky + the baked environment map, the save, fonts.
+- First load only: Rapier as a separate .wasm (streamed compile), models as `assets/export/opt/*_lite.glb` (256 px
+  textures; the bike and helmet show their LOD1 mesh up close), 512×256 sky, 256 cloud sea, the environment map baked
+  offline (`scripts/bake_env.mjs`, no PMREM at startup), fonts subset to the characters in use.
+- After gameReady, nothing blocking the ride: full sky (2048, then 4096 on medium / high), full cloud sea, rider
+  clips, full bike + helmet geometry and all full textures swapped in place (`scene/modelStream.ts`), the rest of the
+  track deck (first 600 m built before the start, then 4 ms per frame; built at once if the bike gets within 250 m of
+  the end of the built part, e.g. after a respawn).
+- First launch: no countdown, the ride starts on the first gas; retries and later levels count down 1.5 s.
+- `npm run build` ends with `scripts/check_size.mjs`: lists the first-load files with their brotli size, warns above
+  1536 KiB, fails above 1750 KiB. `npm run build:loadtest` + `npm run load:profile` measure the real waterfall and
+  timeline (desktop and Fast 4G + 4× CPU, 3 runs, medians); `?loadreport` logs the same in the console and F3 overlay.
+
 ## Rider integration (port from the test page, see assets/TECH_NOTES.md)
 - Single-key pose clips (9 ride poses) blended manually per frame by gameplay state (ground/air/turn/wheelie/stunt).
 - Two-bone IK: hands to the bike's grip targets (hand_L/R empties), feet to peg targets (foot_L/R), per-pose offsets.

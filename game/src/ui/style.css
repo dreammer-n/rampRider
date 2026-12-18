@@ -38,27 +38,7 @@ html, body {
 [hidden] { display: none !important; }
 button { font-family: inherit; }
 
-/* ---------------- Loading: logo, slanted tyre-track progress line, real progress ---------------- */
-#loading {
-  position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(24px, 6vh, 56px); background: radial-gradient(120% 75% at 50% 32%, #2b4766 0%, #15273d 48%, var(--ink) 100%);
-  transition: opacity 0.25s ease-out;
-}
-#loading.out { opacity: 0; pointer-events: none; }
-.ld-logo { display: grid; font: 900 clamp(60px, 21vw, 150px) / 0.8 var(--font); filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.4)); }
-.ld-logo span { display: block; transform: skewX(var(--slant)); }
-.ld-logo .l1 { color: var(--white); }
-#loading.pre > * { visibility: hidden; }
-.ld-logo .l2 { color: var(--accent); margin-left: 0.32em; }
-.ld-bar { position: relative; width: min(74vw, 440px); height: clamp(16px, 2.6vh, 24px); transform: rotate(-4deg) skewX(var(--slant)); }
-.ld-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
-.ld-trk { right: 0; background: rgb(255 255 255 / 0.16); }
-.ld-fill { width: 0; background: var(--accent); transition: width 0.15s linear; }
-.ld-trk, .ld-fill {
-  -webkit-mask: url('./paint/tex/tread.svg') left center / 24px 100% repeat-x; mask: url('./paint/tex/tread.svg') left center / 24px 100% repeat-x;
-}
-.ld-msg { display: flex; gap: 0.6em; align-items: baseline; font: 700 clamp(13px, 3.6vw, 18px) / 1 var(--font); letter-spacing: 0.14em; opacity: 0.85; transform: skewX(var(--slant)); }
-.ld-msg b { font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+/* Loading shell: inline in index.html (painted before this file arrives) */
 
 /* ---------------- HUD ---------------- */
 #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; color: var(--white); }

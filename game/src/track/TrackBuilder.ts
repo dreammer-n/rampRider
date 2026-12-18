@@ -100,6 +100,29 @@ function crossSection(seg: Segment, W: number, cl = 1, cr = 1): P2[] {
   return [...lip(cl).map(([x, y]) => [-x, y] as P2).reverse(), ...pts, ...lip(cr)];
 }
 
+/**
+ * Smooth vertex normals: the same result as BufferGeometry.computeVertexNormals() (area-weighted face normals summed
+ * per vertex, then normalised) on plain arrays – three's generic version costs ≈ 10× more (a method call per value).
+ */
+function vertexNormals(pos: Float32Array, idx: number[]): Float32Array {
+  const nrm = new Float32Array(pos.length);
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+    // (c − b) × (a − b), as three does
+    const cbx = pos[c] - pos[b], cby = pos[c + 1] - pos[b + 1], cbz = pos[c + 2] - pos[b + 2];
+    const abx = pos[a] - pos[b], aby = pos[a + 1] - pos[b + 1], abz = pos[a + 2] - pos[b + 2];
+    const x = cby * abz - cbz * aby, y = cbz * abx - cbx * abz, z = cbx * aby - cby * abx;
+    nrm[a] += x; nrm[a + 1] += y; nrm[a + 2] += z;
+    nrm[b] += x; nrm[b + 1] += y; nrm[b + 2] += z;
+    nrm[c] += x; nrm[c + 1] += y; nrm[c + 2] += z;
+  }
+  for (let i = 0; i < nrm.length; i += 3) {
+    const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1;
+    nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l;
+  }
+  return nrm;
+}
+
 /** Accumulates triangles for a render mesh and, optionally, a collider. */
 class Geo {
   pos: number[] = []; uv: number[] = []; col: number[] = []; idx: number[] = [];
@@ -157,11 +180,12 @@ class Geo {
 
   geometry(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    const pos = new Float32Array(this.pos);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setIndex(this.idx);
-    g.computeVertexNormals();
+    g.setAttribute('normal', new THREE.BufferAttribute(vertexNormals(pos, this.idx), 3));
     g.computeBoundingSphere();
     return g;
   }
@@ -186,6 +210,11 @@ export class Track {
   finishFrame = -1;
   triangles = 0;
   readonly colliders: RAPIER.Collider[] = [];
+  /** Distance (m) up to which the deck meshes and colliders exist; Infinity once the whole track is built. */
+  builtTo = Infinity;
+  /** Builds more of the deck for about `ms` milliseconds (Infinity: the rest). Returns true when the track is complete. */
+  buildMore: (ms: number) => boolean = () => true;
+  get building(): boolean { return this.builtTo !== Infinity; }
 
   /** Index of the frame closest to `p`, searching near `hint` first (cheap per-frame use). */
   nearest(p: THREE.Vector3, hint = -1): number {
@@ -230,10 +259,26 @@ export class Track {
   }
 }
 
-export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: PhysicsWorld): Track {
+/**
+ * Builds a track. The layout (frames, checkpoints, gaps, finish) is complete on return; the deck meshes and
+ * colliders are built up to `firstMetres` (default: all) and the rest by track.buildMore(), a few ms per frame while
+ * riding (main.ts), so a level starts without waiting for the whole deck.
+ */
+export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: PhysicsWorld, firstMetres = Infinity): Track {
   const track = new Track();
   track.segments = segs;
   const all = sampleSegments(segs, new THREE.Vector3(0, 0, 0), 0);
+  // layout first: every frame, checkpoint and the finish (cheap; the game, decor and obstacles need all of it)
+  for (let si = 0; si < segs.length; si++) {
+    const seg = segs[si], frames = all[si];
+    // flatten frames (skip the duplicated first frame of every segment after the first)
+    for (let i = si === 0 ? 0 : 1; i < frames.length; i++) {
+      if (seg.section === 'none') track.gapFrames.add(track.frames.length);
+      if (i === (si === 0 ? 0 : 1) && seg.checkpoint) track.checkpoints.push({ frame: track.frames.length, name: seg.name, speed: seg.spawnSpeed ?? 0 });
+      if (seg.finish && track.finishFrame < 0 && frames[i].s - frames[0].s >= 5) track.finishFrame = track.frames.length;
+      track.frames.push(frames[i]);
+    }
+  }
 
   // chunk accumulators
   let geo = new Geo(), chunkStart = 0, chunkNo = 0;
@@ -250,16 +295,11 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: Physi
     geo = new Geo(); chunkNo++;
   };
 
-  for (let si = 0; si < segs.length; si++) {
+  // deck geometry + colliders, one segment at a time (resumable)
+  let si = 0;
+  const buildSeg = () => {
     const seg = segs[si], frames = all[si];
-    // flatten frames (skip the duplicated first frame of every segment after the first)
-    for (let i = si === 0 ? 0 : 1; i < frames.length; i++) {
-      if (seg.section === 'none') track.gapFrames.add(track.frames.length);
-      if (i === (si === 0 ? 0 : 1) && seg.checkpoint) track.checkpoints.push({ frame: track.frames.length, name: seg.name, speed: seg.spawnSpeed ?? 0 });
-      if (seg.finish && track.finishFrame < 0 && frames[i].s - frames[0].s >= 5) track.finishFrame = track.frames.length;
-      track.frames.push(frames[i]);
-    }
-    if (seg.section === 'none') continue;
+    if (seg.section === 'none') return;
     if (frames[frames.length - 1].s - chunkStart > CHUNK) { flush(); chunkStart = frames[0].s; }
 
     // cross-section(s) per frame: the width eases between segments, so the deck and its lips never step sideways
@@ -289,7 +329,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: Physi
         geo.gridCollider(cr.map((r) => csAt(r).map(([x, y]) => at(frames[r], x, y))));
         const hs = TUBE.strip / 2;
         geo.grid(frames.map((f) => [at(f, -hs, 0.012), at(f, hs, 0.012)]), (r, c) => [c * TUBE.strip / TEX, frames[r].s / TEX], COL_STRIP, false);
-        continue;
+        continue;   // next part
       }
       geo.grid(frames.map((f, r) => csAt(r).map(([x, y]) => at(f, x, y))), (r, c) => [lats[r][c], frames[r].s / TEX], seg.style === 'ribbon' ? COL_ASPHALT : COL_TOP, true);
 
@@ -358,8 +398,27 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: Physi
       geo.quad([wp(-W, 0, 0), wp(W, 0, 0), wp(W, 2.4, 0), wp(-W, 2.4, 0)], f.fwd.clone().negate(), [1, 0.85, 0.2], true);
       geo.quad([wp(-W, 2.4, 0), wp(W, 2.4, 0), wp(W, 2.4, 0.6), wp(-W, 2.4, 0.6)], f.up, COL_SIDE, true);
     }
-  }
-  flush();
+  };
+  track.buildMore = (ms) => {
+    const t0 = performance.now();
+    while (si < segs.length) {
+      buildSeg();
+      si++;
+      if (performance.now() - t0 >= ms) break;
+    }
+    if (si < segs.length) {
+      // built so far: up to the start of the open chunk (its geometry is flushed later)
+      track.builtTo = chunkStart;
+      return false;
+    }
+    flush();
+    track.builtTo = Infinity;
+    return true;
+  };
+  // the first stretch now (whole segments, then up to the end of the chunk being filled so it is flushed too)
+  while (si < segs.length && all[si][0].s < firstMetres) { buildSeg(); si++; }
+  if (si < segs.length) { flush(); chunkStart = all[si][0].s; track.builtTo = chunkStart; }
+  else track.buildMore(Infinity);
 
   return track;
 }

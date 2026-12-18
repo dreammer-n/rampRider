@@ -2,7 +2,7 @@
 // usage: node scripts/shots.mjs <checkpoint> <fromDistance> <count> <intervalMs> <outPrefix> [w h]
 import { chromium } from 'playwright-core';
 const [cp, from, count, every, prefix, w = '1280', h = '720'] = process.argv.slice(2);
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const page = await browser.newPage({ viewport: { width: +w, height: +h } });
 await page.goto('http://localhost:5173/?debug&level=test');
 await page.waitForFunction(() => window.__rr, null, { timeout: 60000 });

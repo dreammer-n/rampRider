@@ -45,3 +45,7 @@ assets/bike_1/*
 assets/rider_female_01/*
 assets/riders/textures/
 assets/env/cloudscape_upscaled_4096x2048.png
+
+# Store art: the picked covers are kept, the 48 candidate frames stay on disk only
+store_assets/candidates/
+dist-*/

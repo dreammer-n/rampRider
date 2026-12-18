@@ -38,7 +38,10 @@ Read these before starting work:
 6. **Original content only.** No real brands, logos, real vehicles' designs, real people, or copyrighted
    music. Our fake brands: RAMPWORKS (bikes), SKYLINE (rider gear). Don't use GTA names or assets.
 7. **Assets come from `assets/export/`** (game-ready GLBs, meshopt compressed). Never edit exported GLBs by hand;
-   changes go back through Blender (see ART_BIBLE.md). Read bone custom properties (rd_*, spring_*, rd_corrective)
+   design and rig changes go back through Blender (see ART_BIBLE.md). Allowed: the scripted post-export
+   optimisation (`npm run assets:opt` in game/: quantisation, meshopt, smaller first-load textures, LOD1-first
+   load files → `assets/export/opt/`), which must pass `scripts/verify_opt_glb.mjs` (bones, custom properties,
+   node transforms, shape keys, pose actions unchanged). Read bone custom properties (rd_*, spring_*, rd_corrective)
    instead of hard-coding ragdoll/spring values.
 8. **Track pieces, obstacles, props, sky and terrain are generated in code**, not modelled.
 

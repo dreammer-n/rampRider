@@ -169,12 +169,14 @@ export class RiderRig implements AnimRig {
       bone.add(o);
       _m.decompose(o.position, o.quaternion, o.scale);
       o.userData.attachLocal = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() };
-      const mesh = o as THREE.Mesh;
-      if (mesh.isMesh) {
+      // the mesh is the part itself or (optimised files) a child node under it
+      o.traverse((c) => {
+        const mesh = c as THREE.Mesh;
+        if (!mesh.isMesh) return;
         mesh.castShadow = true;
         const idx = mesh.geometry.index;
         this.triangles[/_LOD1/.test(o.name) ? 1 : 0] += (idx ? idx.count : mesh.geometry.attributes.position.count) / 3;
-      }
+      });
       this.helmetParts.push(o);
     }
   }

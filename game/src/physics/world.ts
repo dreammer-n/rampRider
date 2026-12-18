@@ -1,4 +1,11 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import * as RAPIER from '@dimforge/rapier3d';
+import { __rrLoadWasm } from '@dimforge/rapier3d/rapier_wasm3d.js';
+
+/**
+ * Start downloading + compiling the physics engine (.wasm, ~0.85 MiB brotli) at once: boot calls this first thing, in
+ * parallel with Bridge init and the model downloads. PhysicsWorld.create() awaits the same promise.
+ */
+export function preloadPhysics(): Promise<void> { return __rrLoadWasm(); }
 
 export { RAPIER };
 export type R = typeof RAPIER;
@@ -25,7 +32,7 @@ export class PhysicsWorld {
   }
 
   static async create(): Promise<PhysicsWorld> {
-    await RAPIER.init();
+    await __rrLoadWasm();
     return new PhysicsWorld();
   }
 

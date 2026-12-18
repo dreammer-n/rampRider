@@ -1,9 +1,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import bikeUrl from '@assets/export/bike_1.glb?url';
-import riderUrl from '@assets/export/rider_female_01.glb?url';
-import helmetUrl from '@assets/export/helmet_retro_01.glb?url';
+// first load: the *_lite files (256 px textures, quantised + meshopt geometry; bike and helmet show their LOD1 mesh up
+// close too, scripts/optimize_glb.mjs). After gameReady the full bike and helmet (geometry + textures) and the
+// rider's full textures stream in and swap in place (scene/modelStream.ts)
+import bikeUrl from '@assets/export/opt/bike_1_lite.glb?url';
+import riderUrl from '@assets/export/opt/rider_female_01_lite.glb?url';
+import helmetUrl from '@assets/export/opt/helmet_retro_01_lite.glb?url';
+import bikeFullUrl from '@assets/export/opt/bike_1_full.glb?url';
+import riderTexUrl from '@assets/export/opt/rider_female_01_tex.glb?url';
+import helmetFullUrl from '@assets/export/opt/helmet_retro_01_full.glb?url';
+import { streamModel } from './scene/modelStream';
 // idle / celebration clips: a separate file, fetched only after the first ride has started (not in the first-30-s download)
 import animsUrl from '@assets/export/rider_female_01_anims.glb?url';
 
@@ -25,6 +32,7 @@ import { Trail } from './fx/Trail';
 import { RunMods } from './app/runMods';
 import { RevivePrompt } from './ui/revivePrompt';
 import { analytics } from './debug/analytics';
+import { loadReport, mark } from './debug/loadReport';
 import * as rules from './gameplay/rewards';
 import { addAdView, buyWithCoins, itemById } from './gameplay/catalog';
 import { NITRO, REWARDED } from './gameplay/economyConfig';
@@ -66,8 +74,10 @@ import { uiSound } from './ui/screens/Screen';
 import { setInputBlocked } from './input/adBlock';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const BIKE_BYTES = 1145596, RIDER_BYTES = 683860, HELMET_BYTES = 226400;
+const BIKE_BYTES = 208080, RIDER_BYTES = 275232, HELMET_BYTES = 60396;
 const LOD_DIST = 25; // metres from the camera: rider and bike switch to LOD1
+/** deck built before a level starts; the rest is built a few ms per frame while riding (TrackBuilder.buildMore) */
+const FIRST_TRACK_M = 600, TRACK_SLICE_MS = 4, TRACK_AHEAD_M = 250;
 
 async function fetchWithProgress(url: string, approx: number, onProgress: (f: number) => void): Promise<ArrayBuffer> {
   const res = await fetch(url);
@@ -86,10 +96,14 @@ async function fetchWithProgress(url: string, approx: number, onProgress: (f: nu
   return new Blob(parts as BlobPart[]).arrayBuffer();
 }
 
+mark('jsEvaluated');   // every static import parsed and run
+
 async function boot() {
   const t0 = performance.now();
+  mark('boot');
   // Bridge first: nothing loads or shows (beyond the empty loader frame) before it is initialised (Playgama required steps)
   const platform = await initPlatform();
+  mark('bridgeReady');
   $('loading').classList.remove('pre');
   const fontsReady = loadFonts();
   // ---- audio (M6): nothing plays before the first tap; the platform owns audio on/off, pause and ads
@@ -121,26 +135,35 @@ async function boot() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  // shader error checks read back every program's status (a sync GPU stall per shader): dev builds only
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  // scene + sky first: the small sky downloads and its environment light is made while the models download
+  const scene = new THREE.Scene();
+  const env = createEnvironment(renderer, scene, coarse ? 1024 : 2048);
+  const skyReady = env.preload().then(() => mark('skyReady'));
 
   // ---- load physics, bike, rider and helmet in parallel
   loadMsg.textContent = 'LOADING';
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const glb = (url: string, bytes: number, key: 'bike' | 'rider' | 'helmet') =>
-    fetchWithProgress(url, bytes, (f) => { progress[key] = f; showProgress(); }).then((buf) => loader.parseAsync(buf, ''));
-  const [physics, gltf, riderGltf, helmetGltf] = await Promise.all([
-    PhysicsWorld.create().then((p) => { progress.physics = 1; showProgress(); return p; }),
+    fetchWithProgress(url, bytes, (f) => { progress[key] = f; showProgress(); })
+      .then((buf) => { mark('downloaded:' + key); return loader.parseAsync(buf, ''); })
+      .then((g) => { mark('decoded:' + key); return g; });
+  const savePromise = SaveStore.load(platform);
+  const [physics, gltf, riderGltf, helmetGltf, store] = await Promise.all([
+    PhysicsWorld.create().then((p) => { mark('physicsReady'); progress.physics = 1; showProgress(); return p; }),
     glb(bikeUrl, BIKE_BYTES, 'bike'),
     glb(riderUrl, RIDER_BYTES, 'rider'),
     glb(helmetUrl, HELMET_BYTES, 'helmet'),
+    savePromise,
   ]);
   const tLoaded = performance.now();
+  mark('assetsLoaded');
   loadMsg.textContent = 'BUILDING TRACK';
 
   // ---- scene
-  const scene = new THREE.Scene();
   const mats = createTrackMaterials(maxAniso);
-  const store = await SaveStore.load(platform);
   const save = store.data;
   // ---- level: seed + config → track (rebuilt in place on level change, see loadLevel)
   const params = new URLSearchParams(location.search);
@@ -156,8 +179,10 @@ async function boot() {
   const buildLevel = (cfg: LevelConfig) => {
     const t = performance.now();
     const built = segmentsFor(cfg);
+    const tGen = performance.now();
     gen = built.gen;
-    track = buildTrack(built.segments, mats, physics);
+    track = buildTrack(built.segments, mats, physics, FIRST_TRACK_M);
+    const tDeck = performance.now();
     gates = cfg.test ? null : buildGates(track);
     scene.add(track.group);
     obstacles = pickups = null;
@@ -185,21 +210,14 @@ async function boot() {
     }
     audio.setObstacles(obstacles);
     audio.isFinishCheckpoint = (i) => track.finishFrame >= 0 && !!track.checkpoints[i] && track.checkpoints[i].frame >= track.finishFrame - 10;
-    console.info(`[ramp-rider] level ${cfg.id} "${cfg.name}": ${track.length.toFixed(0)} m, ${track.checkpoints.length} checkpoints, built in ${(performance.now() - t).toFixed(0)} ms` +
+    console.info(`[ramp-rider] level ${cfg.id} "${cfg.name}": ${track.length.toFixed(0)} m, ${track.checkpoints.length} checkpoints, built in ${(performance.now() - t).toFixed(0)} ms ` +
+      `(generator ${(tGen - t).toFixed(0)}, deck ${(tDeck - tGen).toFixed(0)} to ${Math.min(track.builtTo, track.length).toFixed(0)} m, decor/obstacles/cash ${(performance.now() - tDeck).toFixed(0)})` +
       (gen ? `, predicted ${gen.predictedSec.toFixed(0)} s` : ''));
   };
-  buildLevel(level);
-  const env = createEnvironment(renderer, scene, coarse ? 1024 : 2048);
-  const skyReady = env.preload();   // 2048 sky + environment light, compiled with everything else below
-  const placeClouds = () => env.setLevel(track.frames.filter((_, i) => i % 4 === 0).map((f) => f.pos));
-  placeClouds();
-
   const bike = new BikeController(physics);
   const visual = new BikeVisual(gltf.scene, maxAniso);
   scene.add(visual.root);
   const cam = new ChaseCamera();
-  const prog = new Progress(track, bike);
-  bike.surfaceAt = () => track.surfaceAt(prog.frame, bike.currPos);
 
   // rider on the bike: IK targets are captured once with the bike at rest (pegs in bike space, grips in fork space)
   const tRider0 = performance.now();
@@ -211,7 +229,14 @@ async function boot() {
   const ikRefs: BikeIKRefs = { root: bikeRoot, fork };
   rider.captureIK(ikRefs);
   const ragdoll = new Ragdoll(physics, rider);
+  const appearance = new Appearance(rider, visual);   // material patches: before any shader is compiled
   const tRider = performance.now() - tRider0;
+
+  buildLevel(level);
+  const placeClouds = () => env.setLevel(track.frames.filter((_, i) => i % 4 === 0).map((f) => f.pos));
+  placeClouds();
+  const prog = new Progress(track, bike);
+  bike.surfaceAt = () => track.surfaceAt(prog.frame, bike.currPos);
 
   const touchEl = $('touch');
   const input = new Input(touchEl, $('icons'));
@@ -224,7 +249,6 @@ async function boot() {
   const menuCam = new MenuCamera();
   const hud = new Hud();
   const ctlHints = new ControlHints();
-  const appearance = new Appearance(rider, visual);
   let flowRef: Flow | null = null;
   const show = new RiderShow(rider, menuCam, () => (flowRef ? flowRef.equipped() : store.data.equipped), bikeRoot.getObjectByName('stand_point') ?? null, visual.leanPivot, scene);
   const showCtx = { wheelie: false, speed: 0, pegs: false, air: false };
@@ -304,6 +328,7 @@ async function boot() {
     if (race.state === 'running') raceUi.show(`CHECKPOINT ${e.index}/${cpTotal()}  ·  ${formatTime(race.time)}`, 'split', performance.now() + 1800);
   });
   events.on('go', () => raceUi.show('GO!', 'go', performance.now() + 700));
+  events.on('go', () => loadReport.go());
   let lastResult: ResultData | null = null;
   const runCoins = () => stunts.coins + (trackCash?.coins ?? 0);   // live: stunts, perfect landings and track cash
   events.on('finish', (e) => {
@@ -449,10 +474,11 @@ async function boot() {
     rider: show,
     setTrail: (c) => trail.setColor(c),
     level: () => level,
-    ride: (cfg) => {
+    ride: (cfg, waitForGas) => {
       mode = 'ride';
       setRideUi(true);
       if (cfg.id !== level.id) loadLevel(cfg); else restart();
+      race.waitForGas = !!waitForGas;
     },
     setMode: (m) => {
       mode = m; setRideUi(m === 'ride');
@@ -493,6 +519,8 @@ async function boot() {
   const _upS = new THREE.Vector3();
   let prevVu = 0, accUp = 0, accUpSum = 0, accUpT = 0; // averaged over the physics steps since the last render (fps-independent)
   function step(dt: number) {
+    // the deck must exist ahead of the bike (a respawn or a teleport can jump past the part built so far)
+    if (track.building && prog.distance > track.builtTo - TRACK_AHEAD_M) track.buildMore(Infinity);
     const s = input.state;
     if (mode === 'menu') {
       controls.throttle = controls.steer = 0; controls.brake = 1;
@@ -523,6 +551,7 @@ async function boot() {
       // auto-throttle (setting): full gas on the ground unless braking; in the air GAS keeps its flip meaning
       if (save.settings.autoThrottle && bike.mode === 'ground' && !s.brake) controls.throttle = 1;
     }
+    if (race.waitForGas && s.throttle > 0) race.gas();   // first ride: GO on the first press of gas, this very step
     if (crash.crashed || race.holding) controls.throttle = controls.brake = controls.steer = 0;
     // stunt input: STUNT (+ direction, read from the raw controls) in the air; flip / spin input is off while posing
     const stuntHeld = stuntForced ? stuntForced.held : s.stunt;
@@ -576,6 +605,8 @@ async function boot() {
   const speedEl = $('speedVal');
   let shownSpeed = -1;
   function render(alpha: number, frameDt: number) {
+    loadReport.frame();
+    if (track.building) track.buildMore(TRACK_SLICE_MS);
     const s = input.state;
     if (s.camera) cam.toggle();
     if (s.debug) debug.toggle();
@@ -661,6 +692,7 @@ async function boot() {
         : `pose ${topPose()}  ${crash.ghost > 0 ? 'GHOST ' + crash.ghost.toFixed(1) : ''}  impactDv ${bike.impactDv.toFixed(1)}`,
       `stunts ${stunts.score}  coins ${runCoins()}  combo ${comboText || '-'}  pose ${stunts.poseName ?? '-'} ${stunts.poseW.toFixed(2)}  obst ${obstacles?.specs.length ?? 0} near ${(obstacles?.nearest ?? Infinity).toFixed(1)}`,
       `ready ${readyMs.toFixed(0)} ms after page start${auto ? '  AUTOPILOT' : ''}`,
+      loadReport.line(),
       audio.debugLine(),
       `run: cash ${trackCash ? `${trackCash.taken}/${trackCash.total}` : '-'}  mods ${[mods.magnet && 'magnet', mods.double && 'double', mods.reviveToken && 'revive', mods.shield && 'shield', mods.nitro && 'nitro'].filter(Boolean).join(',') || '-'}${mods.boosted ? '  BOOSTED' : ''}`,
       analytics.line(),
@@ -671,6 +703,7 @@ async function boot() {
   const onCrash = crash.onCrash;
   crash.onCrash = null;
   const tBuilt = performance.now();
+  mark('trackBuilt');
   crash.warmUp(() => physics.step());
   const tWarm = performance.now();
   crash.onCrash = onCrash;
@@ -687,8 +720,11 @@ async function boot() {
   trail.mesh.visible = true;              // compile the trail's shader now, not on its first frame in a ride
   await renderer.compileAsync(scene, cam.camera);
   trail.mesh.visible = false;
+  mark('shadersCompiled');
   renderer.render(scene, cam.camera);
+  mark('warmFrame');
   await fontsReady;
+  mark('fontsReady');
   flow.start();
   loadPct.textContent = '100%';
   loadBar.style.width = '100%';
@@ -699,7 +735,19 @@ async function boot() {
   let readyAt = 0;   // game_ready sent (ms after navigation start)
   if (debug.enabled) analytics.enable();
   // game ready only once the loader has faded out and is removed (Playgama / YouTube: never while a loading screen shows)
-  setTimeout(() => { $('loading').remove(); analytics.ready(); platform.gameReady(); readyAt = performance.now(); }, 300);
+  setTimeout(() => { $('loading').remove(); analytics.ready(); platform.gameReady(); readyAt = performance.now(); loadReport.ready(); }, 300);
+  // after gameReady, in order: sky + cloud sea at full size, celebration clips, full model textures. Nothing here
+  // blocks the ride; each piece swaps in when it arrives (same shaders, no recompile)
+  setTimeout(() => env.streamIn(), 400);
+  setTimeout(() => {
+    const t = performance.now(), roots = [scene];
+    Promise.all([
+      streamModel(loader, bikeFullUrl, roots, { geometry: true }),
+      streamModel(loader, helmetFullUrl, roots, { geometry: true }),
+      streamModel(loader, riderTexUrl, roots, { geometry: false }),
+    ]).then((r) => console.info(`[ramp-rider] full models: ${r.reduce((a, b) => a + b.parts, 0)} parts, ${r.reduce((a, b) => a + b.textures, 0)} textures in ${(performance.now() - t).toFixed(0)} ms`))
+      .catch((e) => console.warn('[ramp-rider] full models not loaded', e));
+  }, 2500);
   // celebration clips (≈140 KB): fetched once the game is running, bound to the rider when they arrive
   setTimeout(() => {
     const t = performance.now();
@@ -774,6 +822,8 @@ async function boot() {
       readyAt: () => readyAt,
       fps: () => debug.currentFps,
       info: () => ({ ...renderer.info.render }),
+      /** compiled shader programs (name, users): finding shader variants that could be shared */
+      programs: () => (renderer.info.programs ?? []).map((p) => `${p.name} ×${p.usedTimes}`),
       loadLevel: (id: string) => loadLevel(levelById(id)),
       restart,
       skipCountdown: () => { race.countdown = 0; },
@@ -806,5 +856,10 @@ async function boot() {
 boot().catch((e) => {
   console.error(e);
   const m = document.getElementById('loadMsg');
-  if (m) m.textContent = 'Could not start: ' + (e?.message ?? e);
+  if (!m) return;
+  // the loading shell hides its text; a start failure is shown (e.g. a browser that blocks WebGL)
+  const webgl = /webgl|context/i.test(String(e?.message ?? e));
+  m.textContent = webgl ? '3D graphics are blocked in this browser. Please reload the page.' : 'Could not start: ' + (e?.message ?? e);
+  m.style.display = 'block';
+  document.getElementById('loading')?.classList.remove('pre');
 });

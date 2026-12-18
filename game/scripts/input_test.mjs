@@ -1,7 +1,7 @@
 // Real input events: keyboard (W, A/D, C, F3, Esc, R) on desktop; multi-touch GAS + RIGHT on a phone profile.
 import { chromium } from 'playwright-core';
 const base = process.argv[2] ?? 'http://localhost:4173/';
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const ok = (c, m) => console.log(c ? 'PASS' : 'FAIL', m);
 const st = (page) => page.evaluate(() => ({ v: window.__rr.bike.speed * 3.6, yaw: window.__rr.bike.yawRate, steer: window.__rr.bike.steer, cam: window.__rr.cam.modeName, paused: window.__rr.loop.paused, d: window.__rr.prog.distance, dbg: !document.getElementById('debug').hidden }));
 

@@ -13,7 +13,7 @@ const PROFILES = [
   { name: 'phone_portrait 4x', viewport: { width: 390, height: 844 }, dpr: 3, mobile: true, cpu: 4 },
   { name: 'phone_landscape 4x', viewport: { width: 844, height: 390 }, dpr: 3, mobile: true, cpu: 4 },
 ];
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', ...(AUDIO ? ['--autoplay-policy=no-user-gesture-required'] : [])] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', ...(AUDIO ? ['--autoplay-policy=no-user-gesture-required'] : [])] });
 const rows = [];
 const pct = (a, q) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : 0; };
 for (const id of IDS) for (const p of PROFILES) {

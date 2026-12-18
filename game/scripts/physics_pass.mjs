@@ -13,7 +13,7 @@ const BEFORE = process.argv[3] ?? 'http://localhost:4174/';
 const OUT = process.argv[4] ?? '../docs/reports/physics_pass';
 const ONLY = process.argv[5] ?? 'AB';
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--autoplay-policy=no-user-gesture-required'] });
 
 const save64 = (name, data) => {
   const buf = Buffer.from(data.split(',')[1], 'base64');

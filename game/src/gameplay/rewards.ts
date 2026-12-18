@@ -1,4 +1,4 @@
-import { DAILY, FIRST_GOLD_GIFT, INTERSTITIAL, POWERUP, REWARDED, type PowerupId } from './economyConfig';
+import { DAILY, FIRST_GOLD_GIFT, POWERUP, REWARDED, type PowerupId } from './economyConfig';
 import { ITEMS, grant, owns, type CelebrationParams, type Item } from './catalog';
 import type { SaveData } from './save';
 
@@ -102,9 +102,8 @@ export function buyPowerup(save: SaveData, id: PowerupId): boolean {
 export interface AdContext {
   /** first session of this player (no earlier launch) and the level just played is the first level */
   /** seconds since the last completed or attempted rewarded ad (Infinity if none this session) */
-  sinceRewarded: number;
   riding: boolean;
 }
 export function interstitialAllowed(c: AdContext): boolean {
-  return !c.riding && c.sinceRewarded >= INTERSTITIAL.afterRewardedSec;
+  return !c.riding;
 }

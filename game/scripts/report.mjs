@@ -15,7 +15,7 @@ const PROFILES = [
   { name: 'phone_landscape', viewport: { width: 844, height: 390 }, dpr: 3, mobile: true, cpu: 4 },
 ];
 
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const results = [];
 for (const p of PROFILES) {
   const ctx = await browser.newContext({ viewport: p.viewport, deviceScaleFactor: p.dpr, isMobile: p.mobile, hasTouch: p.mobile });

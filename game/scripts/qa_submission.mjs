@@ -54,7 +54,7 @@ for (const f of files) { const k = f.path.endsWith('.glb') ? 'models (.glb)' : /
 
 // ------------------------------------------------------------------ B. browser
 say('\n== B. production build in the browser (real Playgama Bridge, local → platform "mock")');
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--enable-precise-memory-info'] });
+const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--enable-precise-memory-info'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 const external = [], errs = [], consoleErr = [], reqs = [];
