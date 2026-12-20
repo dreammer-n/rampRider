@@ -1,8 +1,3 @@
 {
-  "mcpServers": {
-    "blender": {
-      "command": "uvx",
-      "args": ["--system-certs", "blender-mcp"]
-    }
-  }
+  "mcpServers": {}
 }

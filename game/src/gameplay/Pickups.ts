@@ -65,7 +65,7 @@ export class Pickups {
       this.ringMat = rm;
       const halo = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.8, 1.8), transparent: true, opacity: 0.55, depthWrite: false });
       const glowTex = glowTexture();
-      const glow = new THREE.MeshBasicMaterial({ color: 0xffffff, map: glowTex, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+      const glow = new THREE.MeshBasicMaterial({ color: 0xffffff, map: glowTex, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending });   // additive: one pass looks the same as back + front
       this.owned.push(rm, halo, glow);
       this.ringMesh = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.085, 10, 48), rm, rings.length);
       this.ringMesh.name = 'rings';

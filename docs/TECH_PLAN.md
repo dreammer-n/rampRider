@@ -128,6 +128,17 @@ interface Platform {
   clips, full bike + helmet geometry and all full textures swapped in place (`scene/modelStream.ts`), the rest of the
   track deck (first 600 m built before the start, then 4 ms per frame; built at once if the bike gets within 250 m of
   the end of the built part, e.g. after a respawn).
+- Work overlaps instead of queueing (2026-12-20): the level is generated and its meshes built while the models and the
+  physics engine download (track colliders wait in `Track.addCollider` until `track.attach(physics)`); the shaders start
+  compiling as soon as the level is prepared, and the ragdoll warm-up runs meanwhile. The shadow pass's shaders are
+  compiled the same way (`scene/depthMaterials.ts`: startCompile / programsReady; three's compileAsync skips them and
+  waits for only one program per material). Cash, obstacles, sparks and the bike trail are added right after gameReady.
+  Keep shader variants few: `__rr.programs()` with `?debug` lists them.
+- Real players' load times: one `load_timing` event through Bridge analytics at gameReady, `load_interrupted` if the
+  player leaves or switches away before it (fields: `loadTimings()` in `debug/loadReport.ts`). Both carry the version
+  from game/package.json, as do Playgama's error reports: raise it for every upload.
+  Bridge sends its queue every 30 s and when the page is hidden or left; it never sends from localhost, and it sends
+  nothing itself on YouTube, Facebook, Poki, Reddit, GameSnacks and GameDistribution (external calls are off there).
 - First launch: no countdown, the ride starts on the first gas; retries and later levels count down 1.5 s.
 - `npm run build` ends with `scripts/check_size.mjs`: lists the first-load files with their brotli size, warns above
   1536 KiB, fails above 1750 KiB. `npm run build:loadtest` + `npm run load:profile` measure the real waterfall and

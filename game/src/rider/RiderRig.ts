@@ -4,7 +4,7 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { rotWorld, setWorldQuat, wpos, wquat } from './boneMath';
 import { applyGearShader } from './gearMaterial';
 import { SpringBones } from './springs';
-import { mergeSkinnedByMaterial } from './mergeMeshes';
+import { matchMorphTargets, mergeSkinnedByMaterial } from './mergeMeshes';
 import { Absorb, type AbsorbBones } from './absorb';
 import { RIDER } from './riderConfig';
 import type { Animator, AnimRig } from './Animator';
@@ -79,6 +79,7 @@ export class RiderRig implements AnimRig {
       m.geometry.setAttribute('_part', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count).fill(part), 1));
     });
     const merged = mergeSkinnedByMaterial(this.root);
+    matchMorphTargets(this.root);
     this.root.traverse((o) => {
       if ((o as THREE.Bone).isBone) { this.bones[o.name] = o as THREE.Bone; this.boneList.push(o as THREE.Bone); }
       const m = o as THREE.Mesh;
@@ -174,6 +175,7 @@ export class RiderRig implements AnimRig {
         const mesh = c as THREE.Mesh;
         if (!mesh.isMesh) return;
         mesh.castShadow = true;
+        useVariantDepth(mesh);
         const idx = mesh.geometry.index;
         this.triangles[/_LOD1/.test(o.name) ? 1 : 0] += (idx ? idx.count : mesh.geometry.attributes.position.count) / 3;
       });

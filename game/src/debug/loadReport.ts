@@ -28,6 +28,34 @@ function downloaded(): { bytes: number; n: number } {
   return { bytes, n };
 }
 
+/**
+ * The boot's timings as a flat record for the host's analytics (Platform.track): `load_timing` once at gameReady,
+ * `load_interrupted` when the player leaves before that. Milliseconds after navigation start of the game's own page
+ * (the host's page around it is not included); a step not reached yet is missing. No personal data: rough device class
+ * only. `was_hidden`: the tab was in the background at some point, so the times say nothing about the device.
+ */
+export function loadTimings(): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = { game_version: __GAME_VERSION__ };
+  const at: [string, string][] = [['js_ms', 'jsEvaluated'], ['bridge_ms', 'bridgeReady'], ['level_ms', 'levelPrepared'], ['physics_ms', 'physicsReady'],
+    ['assets_ms', 'assetsLoaded'], ['built_ms', 'trackBuilt'], ['shaders_ms', 'shadersCompiled'], ['first_render_ms', 'warmFrame'], ['ready_ms', 'gameReady']];
+  for (const [field, name] of at) {
+    const e = performance.getEntriesByName('rr:' + name)[0];
+    if (e) { out[field] = Math.round(e.startTime); out.last_step = name; }
+  }
+  const d = downloaded(), nav = navigator as Navigator & { deviceMemory?: number; connection?: { effectiveType?: string } };
+  out.total_ms = Math.round(performance.now());
+  out.kb = Math.round(d.bytes / 1024);
+  out.requests = d.n;
+  out.cores = nav.hardwareConcurrency || 0;
+  if (nav.deviceMemory) out.memory_gb = nav.deviceMemory;
+  if (nav.connection?.effectiveType) out.network = nav.connection.effectiveType;
+  out.touch = matchMedia('(pointer: coarse)').matches;
+  out.was_hidden = wasHidden;
+  return out;
+}
+let wasHidden = document.visibilityState === 'hidden';
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wasHidden = true; });
+
 export const loadReport = {
   on: ON,
   /** gameReady sent: log the download summary, then wait for the first input */

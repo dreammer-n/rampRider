@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BIKE, type BikeController } from './BikeController';
+import { useVariantDepth } from '../scene/depthMaterials';
 
 /**
  * A mesh belongs to LOD1 when the glTF node holding it, or one above it, is a *_LOD1 node. Only real glTF node names
@@ -44,6 +45,7 @@ export class BikeVisual {
       if (m.isMesh) {
         this.meshes.push(m);
         m.castShadow = true;
+        useVariantDepth(m);
         m.receiveShadow = true;
         const isL1 = isLod1(o);
         const idx = m.geometry.index;

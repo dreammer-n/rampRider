@@ -17,7 +17,9 @@ import { capsules, MAX_CAPS, segSegDist2, type ObstacleSpec } from './kinds';
 const LANE = 0.5, EDGE = 0.9, REACH = 12;
 export const LAT_SPEED = 3.5;
 /** Frames (0.5 m) per one-lane move at speed v. */
-const strideFor = (v: number) => Math.max(4, Math.ceil((LANE * v) / LAT_SPEED / 0.5));
+const strideFor = (v: number, lat = LAT_SPEED) => Math.max(4, Math.ceil((LANE * v) / lat / 0.5));
+/** The test driver plans gentler lane changes than the generator's rule allows (its steering lags a little). */
+const PILOT_LAT = 2.6;
 export const SPEED_FACTORS = [1, 0.85, 0.7, 0.55];
 
 const caps = new Float32Array(MAX_CAPS * 7);
@@ -55,14 +57,16 @@ function hits(frames: Frame[], f: Frame, x: number, o: ObstacleSpec, t: number, 
  * (bitmask array) and, if `path` is given, fills it with a lane index per stride (back-tracked).
  */
 function search(frames: Frame[], j0: number, f1: number, obs: ObstacleSpec[], t0: number, v: number,
-  startLane: number, path: Int16Array | null, margin = 0): boolean {
+  startLane: number, path: Int16Array | null, margin = 0, near = -1): boolean {
+  // with a path: the cheapest line (few lane changes, near the middle), not just any reachable one
   let w = Infinity;
   for (let j = j0; j <= f1; j++) w = Math.min(w, frames[j].width);
-  const L = laneCount(w), STRIDE = strideFor(v);
+  const L = laneCount(w), STRIDE = strideFor(v, path ? PILOT_LAT : LAT_SPEED);
   const nStr = Math.ceil((f1 - j0) / STRIDE);
   const reach = new Uint8Array((nStr + 1) * L);       // per stride and lane: reachable
   const parent = path ? new Int8Array((nStr + 1) * L) : null;
-  if (startLane < 0) reach.fill(1, 0, L);
+  const cost = path ? new Float32Array((nStr + 1) * L) : null;
+  if (startLane < 0) { reach.fill(1, 0, L); if (cost && near >= 0) for (let i = 0; i < L; i++) cost[i] = 4 * Math.abs(i - near); }
   else reach[Math.min(L - 1, Math.max(0, startLane))] = 1;
   const clear = new Uint8Array(L);
   let t = t0;
@@ -84,18 +88,18 @@ function search(frames: Frame[], j0: number, f1: number, obs: ObstacleSpec[], t0
       for (let d = -1; d <= 1; d++) {
         const p = i + d;
         if (p < 0 || p >= L || !reach[s * L + p] || !clear[p]) continue;
-        reach[(s + 1) * L + i] = 1;
-        if (parent) parent[(s + 1) * L + i] = d;
         any = true;
-        break;
+        if (!parent || !cost) { reach[(s + 1) * L + i] = 1; break; }
+        const c = cost[s * L + p] + Math.abs(d) + 0.01 * STRIDE * laneX(i, L) ** 2;
+        if (reach[(s + 1) * L + i] && c >= cost[(s + 1) * L + i]) continue;
+        reach[(s + 1) * L + i] = 1; cost[(s + 1) * L + i] = c; parent[(s + 1) * L + i] = d;
       }
     }
     if (!any) return false;
   }
   if (path) {
     let i = -1;
-    // end in the lane nearest the centre
-    for (let k = 0; k < L; k++) if (reach[nStr * L + k] && (i < 0 || Math.abs(k - (L - 1) / 2) < Math.abs(i - (L - 1) / 2))) i = k;
+    for (let k = 0; k < L; k++) if (reach[nStr * L + k] && (i < 0 || cost![nStr * L + k] < cost![nStr * L + i])) i = k;
     for (let s = nStr; s >= 0; s--) { path[s] = i; if (s > 0) i += parent![s * L + i]; }
   }
   return true;
@@ -136,11 +140,11 @@ export function planLine(frames: Frame[], j0: number, f1: number, obs: ObstacleS
   const L = laneCount(w);
   const start = Math.round(x0 / LANE + (L - 1) / 2);
   // a real rider (and the test driver) needs some room: try with a 0.35 m safety margin first
-  for (const margin of [0.35, 0]) for (const k of [1, 0.85, 0.7, 0.55, 0.4]) {
-    const v = Math.max(6, v0 * k), STRIDE = strideFor(v);
+  for (const margin of [0.35, 0]) for (const k of [1, 0.85, 0.7, 0.55, 0.4, 0.3]) {
+    const v = Math.max(6, v0 * k), STRIDE = strideFor(v, PILOT_LAT);
     const nStr = Math.ceil((f1 - j0) / STRIDE);
     const path = new Int16Array(nStr + 1);
-    if (!search(frames, j0, f1, obs, t0, v, start, path, margin) && !search(frames, j0, f1, obs, t0, v, -1, path, margin)) continue;
+    if (!search(frames, j0, f1, obs, t0, v, start, path, margin) && !search(frames, j0, f1, obs, t0, v, -1, path, margin, start)) continue;
     const lanes = new Float32Array(f1 - j0 + 1);
     for (let j = j0; j <= f1; j++) {
       const s = (j - j0) / STRIDE, a = Math.floor(s), b = Math.min(nStr, a + 1), u = s - a;

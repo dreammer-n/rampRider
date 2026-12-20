@@ -329,10 +329,18 @@ export class BikeController {
 
       // ---- longitudinal demands (impulses along each wheel's heading)
       const rear = this.wheels[1], front = this.wheels[0];
-      this.wheelie = c.throttle > 0 && c.brake > 0 && vF > 4 && rear.contact;
+      // GAS + BRAKE at speed = wheelie: never brakes, not even while the rear wheel is off the ground for a moment
+      const both = c.throttle > 0 && c.brake > 0 && vF > 4;
+      this.wheelie = both && rear.contact;
+      // the suspension pushes along the bike's up axis, which leans back in a wheelie: its backward part braked the
+      // bike (≈ 8 m/s² at 32°). The ground can only push along its normal, so that part is taken out again
+      if (this.wheelie) {
+        const back = -_up.dot(_fG) * (rear.load + (front.contact ? front.load : 0)) * dt;
+        if (back > 0) { _imp.x = _fG.x * back; _imp.y = _fG.y * back; _imp.z = _fG.z * back; body.applyImpulse(_imp, true); }
+      }
       let jDrive = 0, jBrakeF = 0, jBrakeR = 0;
       if (c.throttle > 0) jDrive = m * B.accel * c.throttle * Math.max(0, 1 - vF / B.vmax) * dt;
-      if (c.brake > 0 && !this.wheelie) {
+      if (c.brake > 0 && !both) {
         if (vF > 0.5) {
           const jb = Math.min(vF * m, m * B.brakeDecel * c.brake * dt);
           jBrakeF = -jb * B.brakeFront; jBrakeR = -jb * (1 - B.brakeFront);

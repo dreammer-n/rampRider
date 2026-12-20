@@ -32,7 +32,7 @@ import { Trail } from './fx/Trail';
 import { RunMods } from './app/runMods';
 import { RevivePrompt } from './ui/revivePrompt';
 import { analytics } from './debug/analytics';
-import { loadReport, mark } from './debug/loadReport';
+import { loadReport, loadTimings, mark } from './debug/loadReport';
 import * as rules from './gameplay/rewards';
 import { addAdView, buyWithCoins, itemById } from './gameplay/catalog';
 import { NITRO, REWARDED } from './gameplay/economyConfig';
@@ -42,6 +42,7 @@ import { BikeController, BIKE, type BikeControls } from './bike/BikeController';
 import { BikeVisual } from './bike/BikeVisual';
 import { ChaseCamera } from './camera/ChaseCamera';
 import { createEnvironment } from './scene/environment';
+import { programsReady, startCompile } from './scene/depthMaterials';
 import { DebugOverlay } from './debug/overlay';
 import { Progress } from './gameplay/Progress';
 import { autopilot } from './debug/autopilot';
@@ -77,6 +78,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const BIKE_BYTES = 208080, RIDER_BYTES = 275232, HELMET_BYTES = 60396;
 const LOD_DIST = 25; // metres from the camera: rider and bike switch to LOD1
 /** deck built before a level starts; the rest is built a few ms per frame while riding (TrackBuilder.buildMore) */
+/** the loader's fade-out (index.html #loading transition) */
+const LOADER_FADE_MS = 120;
 const FIRST_TRACK_M = 600, TRACK_SLICE_MS = 4, TRACK_AHEAD_M = 250;
 
 async function fetchWithProgress(url: string, approx: number, onProgress: (f: number) => void): Promise<ArrayBuffer> {
@@ -96,6 +99,9 @@ async function fetchWithProgress(url: string, approx: number, onProgress: (f: nu
   return new Blob(parts as BlobPart[]).arrayBuffer();
 }
 
+/** lets pending downloads, decodes and a repaint of the loading line run between two pieces of boot work */
+const breathe = () => new Promise<void>((r) => setTimeout(r));
+
 mark('jsEvaluated');   // every static import parsed and run
 
 async function boot() {
@@ -104,6 +110,14 @@ async function boot() {
   // Bridge first: nothing loads or shows (beyond the empty loader frame) before it is initialised (Playgama required steps)
   const platform = await initPlatform();
   mark('bridgeReady');
+  // a player who leaves (or switches away) before the game is ready: how far the loading got
+  let loaded = false;
+  const onHide = () => {
+    if (loaded || document.visibilityState !== 'hidden') return;
+    document.removeEventListener('visibilitychange', onHide, true);
+    platform.track('load_interrupted', loadTimings());
+  };
+  document.addEventListener('visibilitychange', onHide, true);   // capture: before Bridge sends its last batch
   $('loading').classList.remove('pre');
   const fontsReady = loadFonts();
   // ---- audio (M6): nothing plays before the first tap; the platform owns audio on/off, pause and ads
@@ -142,6 +156,9 @@ async function boot() {
   const env = createEnvironment(renderer, scene, coarse ? 1024 : 2048);
   const skyReady = env.preload().then(() => mark('skyReady'));
 
+  const trail = new Trail();
+  scene.add(trail.mesh);
+
   // ---- load physics, bike, rider and helmet in parallel
   loadMsg.textContent = 'LOADING';
   const loader = new GLTFLoader();
@@ -151,20 +168,16 @@ async function boot() {
       .then((buf) => { mark('downloaded:' + key); return loader.parseAsync(buf, ''); })
       .then((g) => { mark('decoded:' + key); return g; });
   const savePromise = SaveStore.load(platform);
-  const [physics, gltf, riderGltf, helmetGltf, store] = await Promise.all([
+  const assets = Promise.all([
     PhysicsWorld.create().then((p) => { mark('physicsReady'); progress.physics = 1; showProgress(); return p; }),
     glb(bikeUrl, BIKE_BYTES, 'bike'),
     glb(riderUrl, RIDER_BYTES, 'rider'),
     glb(helmetUrl, HELMET_BYTES, 'helmet'),
     savePromise,
   ]);
-  const tLoaded = performance.now();
-  mark('assetsLoaded');
-  loadMsg.textContent = 'BUILDING TRACK';
+  assets.catch(() => {});   // awaited below, after the level is prepared; a failure is reported there
 
-  // ---- scene
-  const mats = createTrackMaterials(maxAniso);
-  const save = store.data;
+  // ---- scene: the level is prepared while the models and the physics engine download
   // ---- level: seed + config → track (rebuilt in place on level change, see loadLevel)
   const params = new URLSearchParams(location.search);
   let level: LevelConfig = levelById(params.get('level'));
@@ -176,30 +189,42 @@ async function boot() {
   let tutorial: Tutorial | null = null;
   let trackCash: TrackCash | null = null;
   let decor: Decor | null = null;
-  const buildLevel = (cfg: LevelConfig) => {
-    const t = performance.now();
-    const built = segmentsFor(cfg);
-    const tGen = performance.now();
-    gen = built.gen;
-    track = buildTrack(built.segments, mats, physics, FIRST_TRACK_M);
-    const tDeck = performance.now();
-    gates = cfg.test ? null : buildGates(track);
-    scene.add(track.group);
-    obstacles = pickups = null;
-    decor = null;
-    trackCash = null;
-    tutorial = null;
+  const placeClouds = () => env.setLevel(track.frames.filter((_, i) => i % 4 === 0).map((f) => f.pos));
+  /** the parts of a level that need no physics engine, as separate steps (the boot lets downloads run in between) */
+  const levelSteps = (cfg: LevelConfig): (() => void)[] => {
+    let built: ReturnType<typeof segmentsFor>;
+    return [
+      () => { built = segmentsFor(cfg); gen = built.gen; },
+      () => {
+        track = buildTrack(built.segments, mats, FIRST_TRACK_M);
+        scene.add(track.group);
+        placeClouds();
+      },
+      () => {
+        gates = cfg.test ? null : buildGates(track);
+        obstacles = pickups = null;
+        decor = null;
+        trackCash = null;
+        tutorial = null;
+        if (!gen) return;
+        const el = gen.elements, flat = flattenFrames(built.segments);
+        if (flat.frames.length !== track.frames.length) console.warn('[ramp-rider] element frames do not match the track');
+        // track cash (M8): lines of bills on the straights, seeded per level
+        trackCash = new TrackCash(track.frames, flat.gap, el.sections, track.finishFrame, cfg.seed);
+        trackCash.onTake = () => events.emit('cash', {});
+        decor = buildDecor(track, el);   // curbs, hazard edges, bend barriers, signs, trap zones (part of the track)
+        pickups = new Pickups(track.frames, el.rings, el.boosts);
+        scene.add(trackCash.group, pickups.group);
+      },
+    ];
+  };
+  /** the rest: track colliders and obstacle bodies */
+  const attachLevel = (cfg: LevelConfig) => {
+    track.attach(physics);
     if (gen) {
-      const el = gen.elements, flat = flattenFrames(built.segments);
-      if (flat.frames.length !== track.frames.length) console.warn('[ramp-rider] element frames do not match the track');
-      // track cash (M8): lines of bills on the straights, seeded per level
-      trackCash = new TrackCash(track.frames, flat.gap, el.sections, track.finishFrame, cfg.seed);
-      trackCash.onTake = () => events.emit('cash', {});
-      scene.add(trackCash.group);
+      const el = gen.elements;
       obstacles = new Obstacles(physics, track.frames, el.obstacles);
-      decor = buildDecor(track, el, physics);   // curbs, hazard edges, bend barriers, signs, trap zones (part of the track)
-      pickups = new Pickups(track.frames, el.rings, el.boosts);
-      scene.add(obstacles.group, pickups.group);
+      scene.add(obstacles.group);
       if (cfg.tutorial) tutorial = new Tutorial(track, el);
       // a knocked prop scrubs a little speed: cone ≈ 1 %, crate ≈ 4 %, barrel ≈ 5 %
       obstacles.onPropHit = (m) => {
@@ -210,14 +235,31 @@ async function boot() {
     }
     audio.setObstacles(obstacles);
     audio.isFinishCheckpoint = (i) => track.finishFrame >= 0 && !!track.checkpoints[i] && track.checkpoints[i].frame >= track.finishFrame - 10;
-    console.info(`[ramp-rider] level ${cfg.id} "${cfg.name}": ${track.length.toFixed(0)} m, ${track.checkpoints.length} checkpoints, built in ${(performance.now() - t).toFixed(0)} ms ` +
-      `(generator ${(tGen - t).toFixed(0)}, deck ${(tDeck - tGen).toFixed(0)} to ${Math.min(track.builtTo, track.length).toFixed(0)} m, decor/obstacles/cash ${(performance.now() - tDeck).toFixed(0)})` +
-      (gen ? `, predicted ${gen.predictedSec.toFixed(0)} s` : ''));
+    console.info(`[ramp-rider] level ${cfg.id} "${cfg.name}": ${track.length.toFixed(0)} m, ${track.checkpoints.length} checkpoints, ` +
+      `deck built to ${Math.min(track.builtTo, track.length).toFixed(0)} m` + (gen ? `, predicted ${gen.predictedSec.toFixed(0)} s` : ''));
   };
+  const cam = new ChaseCamera();
+  await breathe();
+  const mats = createTrackMaterials(maxAniso);
+  for (const step of levelSteps(level)) { await breathe(); step(); }
+  mark('levelPrepared');
+  // sky, clouds, track and scenery: their shaders compile on the GPU side while the rest of the boot runs here.
+  // (the environment map is part of every PBR shader, so it has to be there first)
+  await skyReady;
+  // not needed for the first view (level 1: cash from 100 m, obstacles from 500 m): compiled and added after gameReady
+  const late: THREE.Object3D[] = [trail.mesh];
+  if (trackCash) late.push((trackCash as TrackCash).group);
+  scene.remove(...late);
+  startCompile(renderer, scene, scene, cam.camera);
+
+  const [physics, gltf, riderGltf, helmetGltf, store] = await assets;
+  const tLoaded = performance.now();
+  mark('assetsLoaded');
+  loadMsg.textContent = 'BUILDING TRACK';
+  const save = store.data;
   const bike = new BikeController(physics);
   const visual = new BikeVisual(gltf.scene, maxAniso);
   scene.add(visual.root);
-  const cam = new ChaseCamera();
 
   // rider on the bike: IK targets are captured once with the bike at rest (pegs in bike space, grips in fork space)
   const tRider0 = performance.now();
@@ -232,9 +274,10 @@ async function boot() {
   const appearance = new Appearance(rider, visual);   // material patches: before any shader is compiled
   const tRider = performance.now() - tRider0;
 
-  buildLevel(level);
-  const placeClouds = () => env.setLevel(track.frames.filter((_, i) => i % 4 === 0).map((f) => f.pos));
-  placeClouds();
+  attachLevel(level);
+  if (obstacles) late.push((obstacles as Obstacles).group);
+  startCompile(renderer, visual.root, scene, cam.camera);   // bike and rider
+  const firstTrack = track;
   const prog = new Progress(track, bike);
   bike.surfaceAt = () => track.surfaceAt(prog.frame, bike.currPos);
 
@@ -262,8 +305,6 @@ async function boot() {
   const stuntUi = new StuntUi();
   // ---- M8: one run's power-ups, the cosmetic trail, the revive prompt
   const mods = new RunMods(() => store.data);
-  const trail = new Trail();
-  scene.add(trail.mesh);
   const revive = new RevivePrompt();
   /** a revive / shield waiting for the next physics step: the safe state to put the bike back at */
   let pendingRevive: { pos: THREE.Vector3; fwd: THREE.Vector3; up: THREE.Vector3; speed: number } | null = null;
@@ -398,8 +439,8 @@ async function boot() {
     pickups?.dispose();
     if (trackCash) { scene.remove(trackCash.group); trackCash.dispose(); }
     level = cfg;
-    buildLevel(cfg);
-    placeClouds();
+    for (const step of levelSteps(cfg)) step();
+    attachLevel(cfg);
     prog.setTrack(track);
     race = new Race(level, track, gates);
     events.emit('level', { id: cfg.id });
@@ -716,10 +757,9 @@ async function boot() {
   rider.update(0, selectPose(poseCtx), ikRefs);
   cam.update(bike, visual.root.position, visual.root.quaternion, 0);
   env.follow(visual.root.position);
-  await skyReady;
-  trail.mesh.visible = true;              // compile the trail's shader now, not on its first frame in a ride
-  await renderer.compileAsync(scene, cam.camera);
-  trail.mesh.visible = false;
+  late.push(sparks.points);
+  scene.remove(...late);
+  await programsReady(renderer);          // compiling since the level was prepared, see above
   mark('shadersCompiled');
   renderer.render(scene, cam.camera);
   mark('warmFrame');
@@ -735,7 +775,16 @@ async function boot() {
   let readyAt = 0;   // game_ready sent (ms after navigation start)
   if (debug.enabled) analytics.enable();
   // game ready only once the loader has faded out and is removed (Playgama / YouTube: never while a loading screen shows)
-  setTimeout(() => { $('loading').remove(); analytics.ready(); platform.gameReady(); readyAt = performance.now(); loadReport.ready(); }, 300);
+  setTimeout(() => {
+    $('loading').remove(); analytics.ready(); platform.gameReady(); readyAt = performance.now(); loadReport.ready();
+    loaded = true;
+    platform.track('load_timing', loadTimings());
+    for (const o of late) startCompile(renderer, o, scene, cam.camera);
+    void programsReady(renderer).then(() => {
+      // (another level may have been opened meanwhile: its own objects are in the scene already)
+      scene.add(...(track === firstTrack ? late : [trail.mesh, sparks.points]));
+    });
+  }, LOADER_FADE_MS);
   // after gameReady, in order: sky + cloud sea at full size, celebration clips, full model textures. Nothing here
   // blocks the ride; each piece swaps in when it arrives (same shaders, no recompile)
   setTimeout(() => env.streamIn(), 400);

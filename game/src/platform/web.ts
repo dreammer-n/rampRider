@@ -34,6 +34,7 @@ export class WebPlatform implements Platform {
     this.readyCalled = true;
     console.info('[platform:web] gameReady');
   }
+  track(event: string, data: Record<string, string | number | boolean>): void { console.info('[platform:web] track', event, JSON.stringify(data)); }
   onPause(cb: Cb): void { this.pauseCbs.push(cb); }
   onResume(cb: Cb): void { this.resumeCbs.push(cb); }
   isAudioEnabled(): boolean { return true; }

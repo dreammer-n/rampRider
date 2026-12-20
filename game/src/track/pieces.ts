@@ -1,5 +1,5 @@
 import { slopeProfile, smooth, type Segment } from './path';
-import { G, flight, flightAt, flightDownTo, flightHits } from './rideModel';
+import { A_LAT, G, flight, flightAt, flightDownTo, flightHits } from './rideModel';
 
 /**
  * Track piece kit (GAME_DESIGN "Track piece kit"): each piece is a short list of path segments. Jumps come in two
@@ -244,10 +244,13 @@ export function bridge(name: string, narrow: number, len: number, width: number,
  * Sky ribbon: a narrow asphalt road with red/white curbs and open drops on both sides that winds over a crest – it
  * climbs `rise` m through one bend and comes back down through the opposite one. Each half is `L` m long, sized so
  * the crest keeps the wheels planted at speed `v` (vertical curvature of h·smooth is 6h/L² at the ends: v²·k ≤ 0.5 g).
+ * The crest takes up to half the load off the tyres, so the bends may ask for at most 42 % of the flat-road grip at `v`
+ * (peak curvature ≈ turn / 0.85 L): sharper ones threw even a perfect line off the road at 170 km/h.
  */
 export function ribbon(name: string, narrow: number, width: number, turnDeg: number, rise: number, v: number): Segment[] {
   const vv = Math.max(18, v), L = Math.max(55, Math.sqrt((6 * rise * vv * vv) / (0.5 * G)));
-  const turn = turnDeg * deg;
+  const turnMax = (0.42 * A_LAT * 0.85 * L) / (vv * vv);
+  const turn = Math.max(-turnMax, Math.min(turnMax, turnDeg * deg));
   return [
     { name: name + '_in', len: 30, width: narrow, taper: 26, style: 'ribbon' },
     { name: name + '_up', len: L, width: narrow, turn, height: (u) => rise * smooth(u), style: 'ribbon' },

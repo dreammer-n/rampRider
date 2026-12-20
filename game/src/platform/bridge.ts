@@ -39,6 +39,7 @@ export class BridgePlatform implements Platform {
 
   async init(): Promise<void> {
     const b = this.b;
+    b.gameVersion = __GAME_VERSION__;   // before initialize: error reports and events carry it
     await b.initialize();
     this.name = b.platform.id;
     const E = b.EVENT_NAME;
@@ -103,6 +104,10 @@ export class BridgePlatform implements Platform {
   }
 
   onAdStateChange(cb: (open: boolean) => void): void { this.adCbs.push(cb); }
+
+  track(event: string, data: Record<string, string | number | boolean>): void {
+    try { this.b.analytics.send(event, data); } catch (e) { console.warn('[platform:bridge] analytics.send failed', e); }
+  }
 
   leaderboardSupported(): boolean { return this.b.leaderboards.type !== 'not_available'; }
   sendScore(n: number): void {

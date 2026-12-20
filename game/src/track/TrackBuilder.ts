@@ -3,6 +3,7 @@ import type { PhysicsWorld, RAPIER } from '../physics/world';
 import type { TrackMaterials } from './materials';
 import { sampleSegments, type Frame, type Segment } from './path';
 import type { Surface } from '../bike/bikeConfig';
+import { useVariantDepth } from '../scene/depthMaterials';
 
 type P2 = [number, number]; // (lateral x: + = right, height y)
 
@@ -210,6 +211,19 @@ export class Track {
   finishFrame = -1;
   triangles = 0;
   readonly colliders: RAPIER.Collider[] = [];
+  private physics: PhysicsWorld | null = null;
+  private waiting: [vertices: Float32Array, indices: Uint32Array, friction: number][] = [];
+  /** Static collider of a track piece. Kept until attach() while the physics engine is still downloading. */
+  addCollider(vertices: Float32Array, indices: Uint32Array, friction: number): void {
+    if (this.physics) this.colliders.push(this.physics.addStaticTrimesh(vertices, indices, friction));
+    else this.waiting.push([vertices, indices, friction]);
+  }
+  /** The physics engine is there: create the colliders built so far; later ones are created directly. */
+  attach(physics: PhysicsWorld): void {
+    this.physics = physics;
+    for (const [v, i, f] of this.waiting) this.addCollider(v, i, f);
+    this.waiting.length = 0;
+  }
   /** Distance (m) up to which the deck meshes and colliders exist; Infinity once the whole track is built. */
   builtTo = Infinity;
   /** Builds more of the deck for about `ms` milliseconds (Infinity: the rest). Returns true when the track is complete. */
@@ -262,9 +276,10 @@ export class Track {
 /**
  * Builds a track. The layout (frames, checkpoints, gaps, finish) is complete on return; the deck meshes and
  * colliders are built up to `firstMetres` (default: all) and the rest by track.buildMore(), a few ms per frame while
- * riding (main.ts), so a level starts without waiting for the whole deck.
+ * riding (main.ts), so a level starts without waiting for the whole deck. Needs no physics engine: the colliders are
+ * created by track.attach(physics).
  */
-export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: PhysicsWorld, firstMetres = Infinity): Track {
+export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = Infinity): Track {
   const track = new Track();
   track.segments = segs;
   const all = sampleSegments(segs, new THREE.Vector3(0, 0, 0), 0);
@@ -288,10 +303,11 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, physics: Physi
       mesh.name = 'track_' + chunkNo;
       mesh.receiveShadow = true;
       mesh.castShadow = true;
+      useVariantDepth(mesh);
       track.group.add(mesh);
       track.triangles += geo.idx.length / 3;
     }
-    if (geo.cidx.length) track.colliders.push(physics.addStaticTrimesh(new Float32Array(geo.cpos), new Uint32Array(geo.cidx), 0.9));
+    if (geo.cidx.length) track.addCollider(new Float32Array(geo.cpos), new Uint32Array(geo.cidx), 0.9);
     geo = new Geo(); chunkNo++;
   };
 

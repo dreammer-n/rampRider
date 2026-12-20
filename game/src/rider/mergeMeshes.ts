@@ -84,3 +84,26 @@ export function mergeSkinnedByMaterial(root: THREE.Object3D): Record<string, THR
   }
   return map;
 }
+
+/**
+ * The distance (LOD1) meshes share the rider's materials but have no knee correctives, and a material used with and
+ * without morph targets needs two shader programs (also in the shadow pass). Give them zero deltas with the same
+ * layout: one program each, nothing to recompile when the LOD switches, the same picture.
+ */
+export function matchMorphTargets(root: THREE.Object3D): void {
+  const skinned: THREE.SkinnedMesh[] = [], ref = new Map<THREE.Material, THREE.BufferGeometry>();
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh || Array.isArray(m.material)) return;
+    skinned.push(m);
+    if (m.geometry.morphAttributes.position) ref.set(m.material, m.geometry);
+  });
+  for (const m of skinned) {
+    const r = ref.get(m.material as THREE.Material);
+    if (!r || m.geometry.morphAttributes.position) continue;
+    const zero = new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 3), 3);
+    for (const kind of ['position', 'normal'] as const) if (r.morphAttributes[kind]) m.geometry.morphAttributes[kind] = r.morphAttributes[kind]!.map(() => zero);
+    m.geometry.morphTargetsRelative = true;
+    m.updateMorphTargets();
+  }
+}

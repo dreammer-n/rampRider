@@ -632,4 +632,16 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   past the first 600 m is built while riding (TECH_PLAN "Load pipeline"). The HTML shell can't paint before Bridge:
   Playgama requires Bridge first and nothing of the game before it is initialised, so before that only the sky
   gradient background shows; the tyre-track line appears once Bridge is ready (Bridge also draws its own splash).
-
+- 2026-12-20: **Faster start, load timings.** Cash, obstacles, sparks and the trail appear a moment after the game is
+  ready (on level 1 the nearest is 100 m away) and the loader fades out in 0.12 s instead of 0.3 s. The game reports its
+  load times to Playgama's analytics (no personal data: step times, KB, CPU cores, memory class, network class, touch).
+- 2026-12-20: **Wheelies cost no speed** (user request). The suspension pushed along the tilted bike's up axis, so part of
+  it pushed backwards (about 8 m/s² at 32°). That part is cancelled in a wheelie: GAS + BRAKE accelerates like GAS alone.
+- 2026-12-20: **Rolling respawns before jumps** (user report: a failed big jump could not be cleared without riding back
+  for a longer run-up). Since the 170 km/h bike, the 40 m run-up after a checkpoint gave ~30 m/s at lips planned for 46.
+  Every checkpoint with a jump before the next one now respawns rolling at the lowest speed that reaches each lip at
+  ≥ 96 % of its planned speed (`track/spawnSpeed.ts`); other checkpoints still start from a standstill.
+- 2026-12-20: **Sky ribbon bends eased.** Crest and bend together asked for more grip than the tyres have at top speed (L4,
+  L8): the turn is capped so the bends use at most 42 % of the flat-road grip at the predicted speed.
+- 2026-12-20: **Test rider** (autopilot, debug only) steers by its direction of travel, takes the simplest clean line and
+  brakes without locking up. It finishes all 10 levels (3 of 10 before). Medal times are unchanged.

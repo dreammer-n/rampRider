@@ -29,6 +29,8 @@ export interface Platform {
   showRewarded(placement: string): Promise<boolean>;
   /** true while any full-screen ad is loading or open: pause, mute, block input. */
   onAdStateChange(cb: (open: boolean) => void): void;
+  /** One of our own events for the host's analytics: stable snake_case name, flat data, no personal data. */
+  track(event: string, data: Record<string, string | number | boolean>): void;
   leaderboardSupported(): boolean;
   sendScore(n: number): void;
   /** ISO 639-1 language of the host (or the browser on plain web). */

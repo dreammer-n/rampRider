@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { useVariantDepth } from '../scene/depthMaterials';
 import type { Frame, Segment } from './path';
 import { TUBE, type Track } from './TrackBuilder';
 
@@ -177,6 +178,6 @@ export function buildTubes(track: Track): TubeDecor | null {
   shellMesh.name = 'tube_shell'; shellMesh.renderOrder = 2;
   group.add(shellMesh);
   const gf = frame.geometry();
-  if (gf) { const m = new THREE.Mesh(gf, fm); m.name = 'tube_frame'; m.castShadow = true; m.receiveShadow = true; group.add(m); }
+  if (gf) { const m = new THREE.Mesh(gf, fm); m.name = 'tube_frame'; m.castShadow = true; useVariantDepth(m); m.receiveShadow = true; group.add(m); }
   return { group, triangles: sIdx.length / 3 + (gf ? gf.index!.count / 3 : 0), tubes };
 }

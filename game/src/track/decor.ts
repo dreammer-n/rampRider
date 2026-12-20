@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { buildTubes } from './tube';
-import type { PhysicsWorld } from '../physics/world';
+import { useVariantDepth } from '../scene/depthMaterials';
 import { OBST, type ObstacleSpec } from '../obstacles/kinds';
 import type { Frame, Segment } from './path';
 import { crossParts, LIP_H, LIP_TOP, LIP_W, splitVoid, type Track } from './TrackBuilder';
@@ -158,7 +158,7 @@ type P2 = [number, number];
 
 export interface Decor { group: THREE.Group; triangles: number; signs: number; barriers: number; }
 
-export function buildDecor(track: Track, el: LevelElements | null, physics: PhysicsWorld): Decor {
+export function buildDecor(track: Track, el: LevelElements | null): Decor {
   const F = track.frames, segs = track.segments;
   const flat = new Mesh(), up = new Mesh();
   const colPos: number[] = [], colIdx: number[] = [];
@@ -403,11 +403,12 @@ export function buildDecor(track: Track, el: LevelElements | null, physics: Phys
   if (gUp) {
     const m = new THREE.Mesh(gUp, propMaterial());
     m.name = 'decor_props'; m.castShadow = true; m.receiveShadow = true;
+    useVariantDepth(m);
     group.add(m); triangles += gUp.index!.count / 3;
   }
   const tb = buildTubes(track);
   if (tb) { group.add(tb.group); triangles += tb.triangles; }
-  if (colIdx.length) track.colliders.push(physics.addStaticTrimesh(new Float32Array(colPos), new Uint32Array(colIdx), 0.35));
+  if (colIdx.length) track.addCollider(new Float32Array(colPos), new Uint32Array(colIdx), 0.35);
   track.group.add(group);
   return { group, triangles, signs, barriers };
 }

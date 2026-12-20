@@ -7,6 +7,7 @@ import {
 } from './pieces';
 import { EncounterPlanner } from './sequences';
 import { placeElements, type ElementConfig, type LevelElements } from './elements';
+import { setSpawnSpeeds } from './spawnSpeed';
 
 /**
  * Seeded level generator (TECH_PLAN "Level generation"): same seed + config → same track on every device.
@@ -87,14 +88,16 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
   const log: string[] = [];         // generation log (debug: __rr.gen.log)
   let why = '';
   const st: PathState = pathStart(cfg.width[1]);
-  const grid = new Map<string, number[]>(); // xz cell → [y, s, …] of earlier frames (overlap test)
+  const grid = new Map<number, number[]>(); // xz cell → [y, s, …] of earlier frames (overlap test)
+  const cellKey = (cx: number, cz: number) => (cx + 4096) * 8192 + cz + 4096;
   let v = 0, t = 0, n = 0, cpDone = 0, zDone = 0, tCp = 0, tLastPlain = 0;   // tCp: riding time the checkpoint straights added
   const W = () => rng.range(cfg.width[0], cfg.width[1]);
   const R = (pr: boolean | undefined) => pr ?? rng.next() < cfg.rails;
   const uid = (p: string) => `${p}${++n}`;
 
-  /** Samples segments from the current end; with `commit` false nothing changes (a dry run for the overlap test). */
-  const run = (list: Segment[], commit: boolean): { frames: Frame[]; ok: boolean } => {
+  interface Sampled { list: Segment[]; end: PathState; frames: Frame[]; gapAt: boolean[]; boostAt: boolean[] }
+  /** Samples segments from the current end; nothing changes. */
+  const sample = (list: Segment[]): Sampled => {
     const tmp: PathState = { pos: st.pos.clone(), yaw: st.yaw, s: st.s, prevWidth: st.prevWidth, segIndex: st.segIndex };
     const per = sampleFrom(list, tmp);
     const frames: Frame[] = [];
@@ -108,37 +111,42 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
         boostAt.push(!fired && f.u >= b!); if (!fired && f.u >= b!) fired = true;
       });
     });
-    let ok = Math.abs(tmp.yaw) <= MAX_HEADING;
-    why = ok ? '' : 'heading';
-    for (const f of frames) {
-      if (ok && (f.pos.y < Y_MIN || f.pos.y > Y_MAX)) { ok = false; why = 'height'; }
-      const cx = Math.floor(f.pos.x / CELL), cz = Math.floor(f.pos.z / CELL);
-      for (let dx = -1; dx <= 1 && ok; dx++) for (let dz = -1; dz <= 1 && ok; dz++) {
-        const c = grid.get(`${cx + dx},${cz + dz}`);
-        if (!c) continue;
-        for (let j = 0; j < c.length; j += 2) if (f.s - c[j + 1] > 120 && Math.abs(f.pos.y - c[j]) < 16) { ok = false; why = 'overlap'; break; }
-      }
-    }
-    if (commit) {
-      const r = rideFrames(frames, v, (i) => gapAt[i], (i) => boostAt[i]);
-      v = r.v; t += r.t;
-      st.pos.copy(tmp.pos); st.yaw = tmp.yaw; st.s = tmp.s; st.prevWidth = tmp.prevWidth; st.segIndex = tmp.segIndex;
-      for (let i = 0; i < frames.length; i += 4) {
-        const f = frames[i], key = `${Math.floor(f.pos.x / CELL)},${Math.floor(f.pos.z / CELL)}`;
-        let c = grid.get(key); if (!c) grid.set(key, (c = [])); c.push(f.pos.y, f.s);
-      }
-      segs.push(...list);
-    }
-    lastBoost = boostAt;
-    return { frames, ok };
+    return { list, end: tmp, frames, gapAt, boostAt };
   };
-  let lastBoost: boolean[] = [];
+  /** Does the sampled piece stay in the heading / height limits and clear of the earlier track? */
+  const fits = (r: Sampled): boolean => {
+    why = '';
+    if (Math.abs(r.end.yaw) > MAX_HEADING) { why = 'heading'; return false; }
+    let lx = NaN, lz = NaN;
+    const near: number[][] = [];       // the non-empty cells around the current one (consecutive frames share them)
+    for (const f of r.frames) {
+      if (f.pos.y < Y_MIN || f.pos.y > Y_MAX) { why = 'height'; return false; }
+      const cx = Math.floor(f.pos.x / CELL), cz = Math.floor(f.pos.z / CELL);
+      if (cx !== lx || cz !== lz) {
+        lx = cx; lz = cz; near.length = 0;
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const c = grid.get(cellKey(cx + dx, cz + dz)); if (c) near.push(c); }
+      }
+      for (const c of near) for (let j = 0; j < c.length; j += 2) if (f.s - c[j + 1] > 120 && Math.abs(f.pos.y - c[j]) < 16) { why = 'overlap'; return false; }
+    }
+    return true;
+  };
+  /** Adds the sampled piece to the track. */
+  const commit = ({ list, end, frames, gapAt, boostAt }: Sampled): void => {
+    const r = rideFrames(frames, v, (i) => gapAt[i], (i) => boostAt[i]);
+    v = r.v; t += r.t;
+    st.pos.copy(end.pos); st.yaw = end.yaw; st.s = end.s; st.prevWidth = end.prevWidth; st.segIndex = end.segIndex;
+    for (let i = 0; i < frames.length; i += 4) {
+      const f = frames[i], key = cellKey(Math.floor(f.pos.x / CELL), Math.floor(f.pos.z / CELL));
+      let c = grid.get(key); if (!c) grid.set(key, (c = [])); c.push(f.pos.y, f.s);
+    }
+    segs.push(...list);
+  };
+  const add = (list: Segment[]) => commit(sample(list));
 
   /** Lip speed if `list` were ridden now (no commit). */
   const speedAfter = (list: Segment[]): number => {
-    const { frames } = run(list, false);
-    const b = lastBoost;
-    return rideFrames(frames, v, undefined, (i) => b[i]).v;
+    const { frames, boostAt } = sample(list);
+    return rideFrames(frames, v, undefined, (i) => boostAt[i]).v;
   };
 
   const rails = (list: Segment[], on: boolean) => { if (!on) for (const s of list) if (s.section !== 'none') s.rails = false; return list; };
@@ -295,8 +303,10 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
     for (let a = 0; a < attempts; a++) {
       const jumpsBefore = jumps.length;
       const list = build(p);
-      if (list && run(list, false).ok) {
-        run(list, true);
+      const r = list && sample(list);
+      if (!list) why = 'no fit';
+      if (list && r && fits(r)) {
+        commit(r);
         log.push(`${t.toFixed(1)}s y=${st.pos.y.toFixed(1)} yaw=${(st.yaw * 57.3).toFixed(0)} ${p.type} ${list[0].name}`);
         return true;
       }
@@ -339,7 +349,7 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
 
   // ---- start, opening (first 30 s, hand-placed), rolled middle with checkpoints, finale, finish
   const planner = cfg.encounters ? new EncounterPlanner({ difficulty: cfg.difficulty, features: cfg.features ?? [], introduce: cfg.introduce ?? [], width: cfg.width, encounters: cfg.encounters }, rng) : null;
-  run([straight('start', 50, cfg.width[1], { checkpoint: true, rails: true })], true);
+  add([straight('start', 50, cfg.width[1], { checkpoint: true, rails: true })]);
   for (const p of cfg.opening ?? []) if (!tryAdd(p, 6)) tryAdd({ type: 'straight' }, 4);
   const finaleSec = (cfg.finale ?? []).reduce((a, p) => a + (p.type === 'mega' ? 22 : p.type === 'halfpipe' ? 6 : 9), 0);
   const target = cfg.lengthSec - finaleSec;
@@ -351,7 +361,7 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
   const placeCp = () => {
     cpDone++; tLastPlain = t - tCp;
     const t0 = t;
-    run([straight(`cp${cpDone}`, 30, cfg.width[1], { checkpoint: true, rails: true })], true);
+    add([straight(`cp${cpDone}`, 30, cfg.width[1], { checkpoint: true, rails: true })]);
     tCp += t - t0;
   };
   while ((t < target || (planner && zDone < cfg.encounters!)) && guard++ < 200) {
@@ -403,7 +413,7 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
     for (let k = 0; k < 3 && !done; k++) { tryAdd({ type: 'climb', size: 18 }, 4); done = tryAdd(p, 4); }
     if (!done) tryAdd({ type: 'straight' }, 4);
   }
-  run([straight('finish', 90, cfg.width[1], { checkpoint: false, rails: true, finish: true })], true);
+  add([straight('finish', 90, cfg.width[1], { checkpoint: false, rails: true, finish: true })]);
   // Narrower course (design pass 2026-12-14): every road, bridge, ribbon, split and kicker is 25 % narrower than
   // the piece builders' widths, with a 2.6 m floor so the narrowest ribbons stay rideable. Done here, before the
   // obstacles are placed, so formations, decor and colliders all use the final widths.
@@ -412,5 +422,6 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
     if (sg.split) sg.split *= ROAD_SCALE;
     if (sg.kicker) { sg.kicker.width *= ROAD_SCALE; if (sg.kicker.x) sg.kicker.x *= ROAD_SCALE; }
   }
+  if (!pathOnly) setSpawnSpeeds(segs, jumps);
   return { probe, level: { segments: segs, predictedSec: t, jumps, log, elements: pathOnly ? { obstacles: [], rings: [], boosts: [], sections: [] } : placeElements(segs, jumps, cfg.elements, cfg.seed, cfg.difficulty) } };
 }

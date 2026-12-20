@@ -1,6 +1,7 @@
 import { defineConfig, normalizePath, type Plugin } from 'vite';
 import { fileURLToPath } from 'node:url';
 import playgamaBridge from '@playgama/bridge/vite';
+import pkg from './package.json' with { type: 'json' };
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const samplesTs = normalizePath(fileURLToPath(new URL('./src/audio/samples.ts', import.meta.url)));
@@ -72,6 +73,8 @@ const safe = (s: string) => s.replace(/[^a-zA-Z0-9_.-]/g, '_');
 
 export default defineConfig({
   base: './',
+  // sent to Playgama with events and error reports: raise "version" in package.json for every upload
+  define: { __GAME_VERSION__: JSON.stringify(pkg.version) },
   // Playgama Bridge, bundled locally (mode 'local': dist/playgama-bridge.js + a relative <script> first in <head>).
   // Build only: the dev server runs the plain web stand-in (src/platform/web.ts). public/ holds playgama-bridge-config.json.
   plugins: [rapierWasm(), watchSounds(), { ...playgamaBridge({ mode: 'local' }), apply: 'build' }],

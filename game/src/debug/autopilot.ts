@@ -16,7 +16,7 @@ export function autopilot(track: Track, bike: BikeController, frame: number, out
   _fwd.set(0, 0, 1).applyQuaternion(bike.currQuat);
   _right.set(-1, 0, 0).applyQuaternion(bike.currQuat);
   out.throttle = bike.speed < targetSpeed ? 1 : 0;
-  out.brake = bike.speed > targetSpeed + 3 ? 1 : 0;
+  out.brake = bike.speed > targetSpeed + 3 ? 0.6 : 0;   // not full: locked wheels can't steer
   if (bike.mode === 'air') {
     // pitch the nose to follow the velocity (clean landing); full-range angle (after a flip the bike may be
     // upside down) and a rate term so a spinning bike is caught like a player would, not overshot
@@ -48,15 +48,19 @@ export function autopilot(track: Track, bike: BikeController, frame: number, out
     const k = Math.abs(a.fwd.x * b.fwd.z - a.fwd.z * b.fwd.x) / Math.max(0.1, b.s - a.s);
     if (k < 1e-3) continue;
     const bank = Math.abs(Math.asin(THREE.MathUtils.clamp(b.right.y, -1, 1)));
-    const vReq = Math.sqrt((0.8 * A_LAT / Math.cos(bank) + 9.81 * 1.6 * Math.tan(bank)) / k);
+    const vReq = Math.sqrt((0.62 * A_LAT / Math.cos(bank) + 9.81 * 1.6 * Math.tan(bank)) / k);
     const dist = a.s - track.frames[frame].s;
-    if (v * v - vReq * vReq > 2 * 9 * dist) { out.throttle = 0; out.brake = 1; break; }
+    if (v * v - vReq * vReq > 2 * 9 * dist) { out.throttle = 0; out.brake = 0.6; break; }
   }
-  // following a planned lane (obstacle sections): a short look-ahead, or it cuts the chicane corners
-  const ahead = Math.round(lane === noLane ? 10 + Math.max(0, bike.speed) * 0.9 : 6 + Math.max(0, bike.speed) * 0.4);
+  // pure pursuit: the arc through a point ~0.5 s ahead (further and it cuts the corners of narrow ribbons and chicanes)
+  const ahead = Math.round(8 + Math.max(0, bike.speed) * 0.95);   // frames of 0.5 m
   const ja = Math.min(track.frames.length - 1, frame + ahead), f = track.frames[ja];
   _to.subVectors(f.pos, bike.currPos).addScaledVector(f.right, lane(ja));
+  // from where the bike is going, not where it points: in a bend the tyres slip a few degrees and it ran wide
+  if (bike.speed > 6) { _fwd.copy(bike.velocity).normalize(); _up.set(0, 1, 0).applyQuaternion(bike.currQuat); _right.crossVectors(_fwd, _up).normalize(); }
   const side = _to.dot(_right), fwd = _to.dot(_fwd);
-  out.steer = THREE.MathUtils.clamp(Math.atan2(side, Math.max(1, fwd)) * 3, -1, 1);
+  const kappa = (2 * side) / Math.max(4, side * side + fwd * fwd);
+  const maxA = BIKE.steerMaxLow + (BIKE.steerMaxHigh - BIKE.steerMaxLow) * Math.sqrt(Math.min(1, Math.abs(bike.speed) / 32));
+  out.steer = THREE.MathUtils.clamp(Math.atan(kappa * BIKE.wheelBase) / maxA, -1, 1);
   return out;
 }

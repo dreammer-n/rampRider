@@ -47,9 +47,9 @@ for (const [name, sc] of Object.entries(SCEN)) {
     window.__ev.length = 0;
     r.setStunt(false); r.setControls(null);
     if (sc.ground) {
-      // flat start straight: get up to speed, then GAS + BRAKE for 2 s
+      // flat start straight: get up to speed, then GAS + BRAKE for 1.4 s (a wheelie keeps accelerating: done before the first kicker)
       r.setControls({ throttle: 1, brake: 0, steer: 0 });
-      for (let i = 0; i < 120; i++) r.loop.hooks.step(1 / 60);
+      for (let i = 0; i < 60; i++) r.loop.hooks.step(1 / 60);
       window.__st = { phase: 0, t: 0, ground: true };
       return;
     }
@@ -68,7 +68,7 @@ for (const [name, sc] of Object.entries(SCEN)) {
         S.t += 1 / 60;
         if (r.crash.crashed && !S.crashed) S.crashed = r.crash.reason;
         if (S.ground) {
-          if (S.t > 2.2 && S.phase === 0) { r.setControls({ throttle: 1, brake: 0, steer: 0 }); S.phase = 1; }
+          if (S.t > 1.4 && S.phase === 0) { r.setControls({ throttle: 1, brake: 0, steer: 0 }); S.phase = 1; }
           else if (S.phase === 0) r.setControls({ throttle: 1, brake: 1, steer: 0 });
           continue;
         }

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { useVariantDepth } from '../scene/depthMaterials';
+import { whiteMap } from '../scene/whiteMap';
 import { ACCENT as ACCENT_CSS } from '../ui/theme';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DISPLAY_FONT, UI_FONT } from '../ui/fonts';
@@ -121,7 +123,8 @@ export function buildGates(track: Track): Gates {
   const startF = frames[Math.min(frames.length - 1, cps[0].frame + 56)];   // 28 m ahead: small near the horizon, clear of the HUD
   lightMesh(arch(startF, 'start'), LIGHT_WHITE, 'start_lights');
   // countdown lamps on top of the start beam
-  const lampMat = own(new THREE.MeshStandardMaterial({ color: 0x1a1f26, emissive: 0x000000, roughness: 0.4 }));
+  const white = whiteMap();   // same shader as the banners
+  const lampMat = own(new THREE.MeshStandardMaterial({ map: white, emissiveMap: white, color: 0x1a1f26, emissive: 0x000000, roughness: 0.4 }));
   const lampGeo = mergeGeometries([-1, 0, 1].map((k) => boxOn(startF, k * 1.0, H + BEAM + 0.32, 0.6, 0.6, 0.26)));
   const lamps = new THREE.Mesh(lampGeo, lampMat);
   lamps.name = 'start_lamps';
@@ -135,9 +138,10 @@ export function buildGates(track: Track): Gates {
   }
   if (track.finishFrame >= 0) lightMesh(arch(frames[track.finishFrame], 'finish'), LIGHT_WHITE, 'finish_lights');
 
-  const steelMesh = new THREE.Mesh(mergeGeometries(steel), own(new THREE.MeshStandardMaterial({ color: 0x1c2430, roughness: 0.45, metalness: 0.5 })));
+  const steelMesh = new THREE.Mesh(mergeGeometries(steel), own(new THREE.MeshStandardMaterial({ map: white, emissiveMap: white, color: 0x1c2430, roughness: 0.45, metalness: 0.5 })));
   steelMesh.name = 'gates';
   steelMesh.castShadow = true;
+  useVariantDepth(steelMesh);
   group.add(steelMesh);
   for (const k of ['start', 'cp', 'finish'] as const) {
     if (!banners[k].length) continue;

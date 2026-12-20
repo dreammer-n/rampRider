@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { whiteMap } from '../scene/whiteMap';
 import { Rng } from '../core/rng';
 import type { Frame } from '../track/path';
 import type { SectionInfo } from '../track/elements';
@@ -76,7 +77,8 @@ export class TrackCash {
     this.cur.set(this.pos);
     if (n) {
       const tex = billTexture();
-      const side = new THREE.MeshStandardMaterial({ color: 0x86b56d, roughness: 0.7, emissive: 0x1c3314 });
+      const white = whiteMap();   // same shader as the bill faces
+      const side = new THREE.MeshStandardMaterial({ map: white, emissiveMap: white, color: 0x86b56d, roughness: 0.7, emissive: 0x1c3314 });
       const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 });
       side.name = top.name = 'track_cash';
       // box faces: +x −x +y −y +z −z → the bill face on ±y
