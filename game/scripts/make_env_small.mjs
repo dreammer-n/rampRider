@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const env = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../assets/env');
 const jobs = [
   ['sky_cloudtop2_2048.webp', 'sky_cloudtop2_512.webp', 512, 256, 82],
-  ['cloud_sea_1024.webp', 'cloud_sea_256.webp', 256, 256, 82],
+  ['cloud_sea_1024.webp', 'cloud_sea_256.webp', 256, 256, 75],
 ];
 for (const [src, dst, w, h, q] of jobs) {
   await sharp(path.join(env, src)).resize(w, h, { kernel: 'lanczos3' }).webp({ quality: q, alphaQuality: 90, effort: 6 }).toFile(path.join(env, dst));

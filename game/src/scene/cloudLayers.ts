@@ -14,7 +14,8 @@ import seaFirstUrl from '@assets/env/cloud_sea_256.webp?url';
  * (streamIn). Neither blocks the first ride.
  * No cloud puffs near the road (removed on request: the sky image already has clouds at the horizon; the processed
  * sheet assets/env/cloud_puffs_sheet.webp stays in assets for later).
- * Draw calls: 3 (LOW: 2).
+ * One draw call: the plane is the top layer, and its shader follows the same view ray on to the two planes below and
+ * blends the three itself (2026-12-23; was three stacked full-screen blends, same picture).
  */
 const SEA_BELOW = 160;          // m under the track's lowest point
 const LOWER_GAP = 70;           // m from the top sea layer to the lower one
@@ -32,9 +33,9 @@ const HAZE = /* glsl */ `
     return c;
   }`;
 
-function premulMaterial(defs: Record<string, string>, uniforms: Record<string, THREE.IUniform>, vs: string, fs: string): THREE.ShaderMaterial {
+function premulMaterial(uniforms: Record<string, THREE.IUniform>, vs: string, fs: string): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    defines: defs, uniforms, vertexShader: vs, fragmentShader: fs,
+    uniforms, vertexShader: vs, fragmentShader: fs,
     transparent: true, depthWrite: false, toneMapped: false, fog: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
@@ -43,8 +44,8 @@ function premulMaterial(defs: Record<string, string>, uniforms: Record<string, T
 
 export class CloudLayers {
   readonly group = new THREE.Group();
-  private seaMats: THREE.ShaderMaterial[] = [];
-  private sea: THREE.Mesh[] = [];
+  private mat: THREE.ShaderMaterial;
+  private sea: THREE.Mesh;
   private time = 0;
   private fade = 0;            // 0 → 1 once the textures are in
   private loaded = false;
@@ -65,8 +66,8 @@ export class CloudLayers {
     if (this.streamed) return;
     this.streamed = true;
     this.loadSea(seaUrl, (t) => {
-      const old = this.seaMats[0].uniforms.map.value as THREE.Texture;
-      for (const m of this.seaMats) m.uniforms.map.value = t;
+      const old = this.mat.uniforms.map.value as THREE.Texture;
+      this.mat.uniforms.map.value = t;
       old.dispose();
     });
   }
@@ -76,80 +77,74 @@ export class CloudLayers {
     const horizon = new THREE.Vector3(horizonSrgb[0], horizonSrgb[1], horizonSrgb[2]);
     this.maxAniso = maxAniso;
     const seaTex = this.loadSea(seaFirstUrl, () => { this.loaded = true; });
-    // ---- sea: base (opaque-ish blue), lower layer, top layer
     const seaVs = /* glsl */ `
       varying vec3 vWorld;
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
     const seaFs = /* glsl */ `
-      uniform sampler2D map; uniform float tile; uniform vec2 drift; uniform float rot; uniform vec3 tint; uniform float opacity;
+      uniform sampler2D map; uniform float tileA, tileB, gapB, gapBase, lower, opacity; uniform vec2 driftA, driftB, rotB; uniform vec3 tintB, tintBase;
       ${HAZE}
       varying vec3 vWorld;
+      // one layer (premultiplied) seen at distance dist; its rim melts into the sky dome
+      vec4 rim(vec4 c, float dist) { return haze(c, dist, 500.0, 3400.0, 0.9) * (opacity * (1.0 - smoothstep(3000.0, 3750.0, dist))); }
       void main() {
-        float dist = length(vWorld - cameraPosition);
-        #ifdef BASE
-          vec4 c = vec4(tint, 1.0);
-        #else
-          float s = sin(rot), co = cos(rot);
-          vec2 p = vec2(co * vWorld.x - s * vWorld.z, s * vWorld.x + co * vWorld.z) / tile + drift;
-          vec4 c = texture2D(map, p);
-          c.rgb *= tint;
-        #endif
-        c = haze(c, dist, 500.0, 3400.0, 0.9);
-        c *= opacity * (1.0 - smoothstep(3000.0, 3750.0, dist));   // the plane's rim melts into the sky dome
+        vec3 ray = vWorld - cameraPosition;
+        float dist = length(ray), down = min(ray.y, -1.0);
+        vec4 c = texture2D(map, vWorld.xz / tileA + driftA);
+        c = rim(c, dist);
+        float k = 1.0 + gapB / -down;                          // the lower layer, further along the same ray
+        vec2 q = cameraPosition.xz + ray.xz * k;
+        vec4 l = texture2D(map, vec2(rotB.y * q.x - rotB.x * q.y, rotB.x * q.x + rotB.y * q.y) / tileB + driftB);
+        l.rgb *= tintB;
+        c += rim(l, dist * k) * ((1.0 - c.a) * lower);
+        c += rim(vec4(tintBase, 1.0), dist * (1.0 + gapBase / -down)) * (1.0 - c.a);
         gl_FragColor = c;
       }`;
-    const mk = (name: string, base: boolean, tile: number, rot: number, tint: number[], order: number) => {
-      const m = premulMaterial(base ? { BASE: '' } : {}, {
-        map: { value: seaTex }, tile: { value: tile }, drift: { value: new THREE.Vector2() }, rot: { value: rot },
-        tint: { value: new THREE.Vector3(tint[0], tint[1], tint[2]) }, opacity: { value: 0 },
-        horizon: { value: horizon }, bright: { value: 1 },
-      }, seaVs, seaFs);
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE).rotateX(-Math.PI / 2), m);
-      mesh.name = name;
-      mesh.renderOrder = order;
-      mesh.frustumCulled = false;
-      this.seaMats.push(m);
-      this.sea.push(mesh);
-      this.group.add(mesh);
-    };
-    mk('cloud_base', true, 1, 0, [0.36, 0.57, 0.88], -60);
-    mk('cloud_sea_lower', false, TILE_B, 0.61, [0.80, 0.86, 0.95], -59);
-    mk('cloud_sea', false, TILE_A, 0, [1, 1, 1], -58);
+    this.mat = premulMaterial({
+      map: { value: seaTex }, tileA: { value: TILE_A }, tileB: { value: TILE_B },
+      driftA: { value: new THREE.Vector2() }, driftB: { value: new THREE.Vector2() },
+      rotB: { value: new THREE.Vector2(Math.sin(0.61), Math.cos(0.61)) }, lower: { value: 1 },
+      gapB: { value: LOWER_GAP }, gapBase: { value: BASE_GAP },
+      tintB: { value: new THREE.Vector3(0.80, 0.86, 0.95) }, tintBase: { value: new THREE.Vector3(0.36, 0.57, 0.88) },
+      opacity: { value: 0 }, horizon: { value: horizon }, bright: { value: 1 },
+    }, seaVs, seaFs);
+    this.sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE).rotateX(-Math.PI / 2), this.mat);
+    this.sea.name = 'cloud_sea';
+    this.sea.renderOrder = -58;
+    this.sea.frustumCulled = false;
+    this.group.add(this.sea);
   }
 
   /** Sea height for a level. `points`: track centreline samples. */
   place(points: readonly THREE.Vector3[]): void {
     let minY = Infinity;
     for (const p of points) minY = Math.min(minY, p.y);
-    const seaY = minY - SEA_BELOW;
-    const ys = [seaY, seaY - LOWER_GAP, seaY - BASE_GAP];
-    this.sea[2].position.y = ys[0];
-    this.sea[1].position.y = ys[1];
-    this.sea[0].position.y = ys[2];
+    this.sea.position.y = minY - SEA_BELOW;
   }
 
   setQuality(tier: 'low' | 'medium' | 'high'): void {
-    this.sea[1].visible = tier !== 'low';
+    this.mat.uniforms.lower.value = tier === 'low' ? 0 : 1;
   }
 
   setBrightness(k: number): void {
-    for (const m of this.seaMats) m.uniforms.bright.value = k;
+    this.mat.uniforms.bright.value = k;
   }
 
   update(cam: THREE.Camera, dt: number): void {
     const cp = cam.position;
-    for (const m of this.sea) { m.position.x = cp.x; m.position.z = cp.z; }
+    this.sea.position.x = cp.x;
+    this.sea.position.z = cp.z;
     this.time += dt;
-    this.seaMats[2].uniforms.drift.value.set(this.time * WIND.x / TILE_A, this.time * WIND.y / TILE_A);
-    this.seaMats[1].uniforms.drift.value.set(this.time * WIND.x * 0.5 / TILE_B, this.time * WIND.y * 0.5 / TILE_B);
+    this.mat.uniforms.driftA.value.set(this.time * WIND.x / TILE_A, this.time * WIND.y / TILE_A);
+    this.mat.uniforms.driftB.value.set(this.time * WIND.x * 0.5 / TILE_B, this.time * WIND.y * 0.5 / TILE_B);
     if (this.loaded && this.fade < 1) {
       this.fade = Math.min(1, this.fade + dt / 0.8);
       const f = this.fade * this.fade * (3 - 2 * this.fade);
-      for (const m of this.seaMats) m.uniforms.opacity.value = f;
+      this.mat.uniforms.opacity.value = f;
     }
   }
 
   dispose(): void {
-    for (const m of this.sea) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+    this.sea.geometry.dispose();
+    this.mat.dispose();
   }
 }

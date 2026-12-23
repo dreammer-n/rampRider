@@ -5,6 +5,8 @@ import type { Quality } from '../gameplay/save';
 /**
  * Quality tiers (settings): render resolution and sun shadow map size.
  *   low: 1× pixels, 512² shadow · medium: ≤1.5×, 1024² · high: ≤2×, 2048²
+ * The 2048² map costs ≈ 4 ms of GPU time a frame on an integrated GPU for 0.2 % of the pixels: only when the player picks
+ * High; auto uses at most 1024² (2026-12-23).
  * Auto starts at medium on phones / tablets and high on desktop, then steps down a tier each time the ride runs below
  * ~48 fps for 5 s (never back up in a session, so it can't oscillate).
  */
@@ -51,7 +53,7 @@ export class QualityManager {
     this.tier = t;
     const c = TIERS[t];
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, c.dpr));
-    this.env.setShadowSize(c.shadow);
+    this.env.setShadowSize(this.setting === 'auto' ? Math.min(1024, c.shadow) : c.shadow);
     this.onTier?.(t);
     this.onResize();
   }

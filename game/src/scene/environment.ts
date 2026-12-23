@@ -109,14 +109,14 @@ export function createEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Sc
         gl_FragColor = vec4(c * bright, 1.0);
       }`,
     depthWrite: false,
-    depthTest: false,
+    depthTest: true,                                // on the far plane: only where nothing else was drawn
     side: THREE.BackSide,
     toneMapped: false,
     fog: false,
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), skyMat);
   dome.name = 'sky';
-  dome.renderOrder = -100;
+  dome.renderOrder = 100;                         // last of the opaque things, before the clouds: no overdraw under the track
   dome.frustumCulled = false;
   scene.add(dome);
 
