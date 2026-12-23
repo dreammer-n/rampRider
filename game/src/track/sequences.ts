@@ -62,7 +62,7 @@ export class EncounterPlanner {
   next(k: number): PieceSpec[] {
     const d = this.cfg.difficulty, rng = this.rng, out: PieceSpec[] = [];
     this.recent = this.now; this.now = [];
-    const wide = this.cfg.width[1], mid = Math.max(this.cfg.width[0], Math.min(wide, 9.5));
+    const wide = this.cfg.width[1], mid = d <= 4 ? wide : Math.max(this.cfg.width[0], Math.min(wide, 9.5));   // early levels: no narrowing at the weaves
     let simple = false;
 
     // APPROACH: wide road (rolling hills sometimes once they are unlocked)
@@ -81,6 +81,9 @@ export class EncounterPlanner {
     } else if (d >= 2 && ra < 0.55) out.push({ type: 'banked', radius: 60 + rng.next() * 20, role: 'approach', width: wide });
     else if (ra < 0.75) out.push({ type: 'curve', turn: side() * (25 + rng.next() * 25), radius: 70 + rng.next() * 30, role: 'approach', width: wide });
     else out.push({ type: 'straight', len: 34 + rng.next() * 16, width: wide, role: 'approach' });
+
+    // early levels: out of a banked turn the bike still drifts wide, so a plain stretch before anything to steer around
+    if (d <= 4 && out[0].type === 'banked') out.push({ type: 'straight', len: 40, width: wide, role: 'approach' });
 
     // WARNING: one simple steering task
     const w = this.take(WARNINGS) ?? 'slalom';
@@ -101,11 +104,16 @@ export class EncounterPlanner {
       const e = forceBridge ? 'bridge' : this.take(ESCALATIONS, [w]);
       if (e === 'ribbon') out.push({ type: 'ribbon', role: 'escalation' });
       else if (e === 'bridge') {
+        // early levels: straight out of the cone bend the bike still drifts wide: line up before the narrow entrance
+        if (d <= 4 && w === 'curveCones') out.push({ type: 'straight', len: 45, width: wide, rails: true, role: 'approach' });
         const curvy = this.has.has('bridgeCurve') && rng.next() < 0.5;
         out.push({ type: 'bridge', role: 'escalation', turn: curvy ? (rng.next() < 0.5 ? -1 : 1) * (20 + rng.next() * 20) : undefined, crumble: this.has.has('crumble') ? 0.2 + 0.04 * d : 0 });
       } else if (e) out.push({ type: 'obstacles', formation: e, len: e === 'chicane' || e === 'alternating' ? 92 : 64, width: e === 'narrow' || e === 'wall' ? wide : mid, taper: 22, role: 'escalation' });
       simple = simple || this.fresh;
     }
+
+    // early levels: a short plain stretch to line up again before the main danger
+    if (d >= 2 && d <= 4) out.push({ type: 'straight', len: 34, width: wide, role: 'approach' });
 
     // MAIN DANGER (not in the very first encounter of the first levels)
     let danger = false;

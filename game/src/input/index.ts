@@ -3,10 +3,14 @@ import { Keyboard } from './keyboard';
 import { TouchControls } from './touch';
 import { TiltSteer } from './tilt';
 
+/** seconds R or the respawn icon is held to restart the level (a tap goes back to the checkpoint) */
+export const RESTART_HOLD = 0.5;
+
 export class Input {
   readonly state = new InputState();
   readonly tilt = new TiltSteer();
   private kb: Keyboard;
+  private holdFrom = 0;
   private touch: TouchControls;
   /** When set (tests / autopilot), replaces the human held state. */
   override: { throttle: number; brake: number; steer: number } | null = null;
@@ -21,6 +25,9 @@ export class Input {
   /** Merge sources into the analog state. Call once per frame before simulation steps. */
   update(): void {
     const s = this.state, k = this.kb.held, t = this.touch.held;
+    if (!(this.kb.restartHeld || this.touch.restartHeld)) this.holdFrom = 0;
+    else if (this.holdFrom === 0) this.holdFrom = performance.now();
+    else if (this.holdFrom > 0 && performance.now() - this.holdFrom >= RESTART_HOLD * 1000) { s.restart = true; this.holdFrom = -1; } // once per hold
     if (this.override) {
       s.throttle = this.override.throttle; s.brake = this.override.brake; s.steer = this.override.steer;
       return;

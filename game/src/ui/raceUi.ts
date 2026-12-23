@@ -9,6 +9,8 @@ export class RaceUi {
   private msgEl = $('centerMsg');
   private shownTenths = -1;
   private msgUntil = 0;
+  /** say PRESS GAS TO GO while a ride waits for gas (retries) */
+  gasPrompt = false;
 
   /** Per render frame: text changes only when the shown value changes. */
   update(race: Race, nowMs: number): void {
@@ -23,6 +25,8 @@ export class RaceUi {
       const n = Math.ceil(race.countdown);
       this.show(n <= 3 ? String(n) : '', 'count', nowMs + 200);
     }
+    // a retry waits for gas too, after the level title: say so (the very first ride has its own control hints)
+    if (race.waitForGas && this.gasPrompt && (this.msgUntil === 0 || this.msgEl.textContent === 'PRESS GAS TO GO')) this.show('PRESS GAS TO GO', 'split', nowMs + 400);
     if (this.msgUntil && nowMs > this.msgUntil) { this.msgEl.hidden = true; this.msgUntil = 0; }
   }
 

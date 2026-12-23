@@ -30,8 +30,10 @@ export function autopilot(track: Track, bike: BikeController, frame: number, out
     let d = want - have;
     // aim at where the rotation would stop with full counter-input (w²/2a, 80 % of the authority) plus a little lead
     d = Math.atan2(Math.sin(d), Math.cos(d)) - rateUp * Math.abs(rateUp) / (1.6 * BIKE.air.pitchAcc) - 0.08 * rateUp;
-    out.throttle = d < -0.05 ? 1 : 0;
-    out.brake = d > 0.05 ? 1 : 0;
+    // the first moment in the air: let go of both, a pedal held over the lip doesn't turn the bike
+    const free = bike.airTime > 0.05;
+    out.throttle = free && d < -0.05 ? 1 : 0;
+    out.brake = free && d > 0.05 ? 1 : 0;
     // yaw: line the heading up with the velocity (+ = nose left of it); STEER + yaws right
     const yawErr = Math.atan2(_v.z * _fwd.x - _v.x * _fwd.z, (_v.x * _fwd.x + _v.z * _fwd.z));
     _up.set(0, 1, 0).applyQuaternion(bike.currQuat);

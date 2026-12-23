@@ -28,6 +28,11 @@
 .results .r-medal .pa-medal { --h: 0.9em; }
 .results .r-medal-name { font: 900 clamp(18px, 5.5vw, 30px) / 1 var(--font); letter-spacing: 0.1em; transform: skewX(var(--slant)); text-shadow: var(--shadow); }
 .results .r-target { font: 700 clamp(13px, 3.6vw, 18px) / 1 var(--font); letter-spacing: 0.1em; opacity: 0.85; text-shadow: var(--shadow); transform: skewX(var(--slant)); }
+/* one more try: the nearest goal, bigger; what the cash adds up to on a stroke of coral paint */
+.results .r-target.near { font-weight: 900; font-size: clamp(16px, 4.8vw, 24px); opacity: 1; }
+.results .r-goal { position: relative; margin-top: 0.5em; padding: 0.22em 0.6em 0.18em; font: 900 clamp(13px, 3.5vw, 18px) / 1 var(--font); letter-spacing: 0.06em; color: #fff; white-space: nowrap; }
+.results .r-goal::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: skewX(var(--slant)); clip-path: polygon(0 12%, 97% 0, 100% 84%, 3% 100%); }
+.results .r-goal:empty { display: none; }
 
 .results .r-stats { display: flex; align-items: flex-start; gap: 7vw; }
 .results .r-stat { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4vh; }

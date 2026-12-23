@@ -60,6 +60,8 @@ export class CrashDirector {
   onCrash: ((reason: CrashReason) => void) | null = null;
   /** M8: while true the crash waits (no auto / tap respawn): the revive prompt is up. */
   hold = false;
+  /** GAS / R closed the revive prompt: get up as soon as a tap would be allowed. */
+  getUp = false;
   /** M8 shield: return true to cancel this crash (the caller puts the bike back at its last safe state). */
   absorb: ((reason: CrashReason) => boolean) | null = null;
 
@@ -95,7 +97,7 @@ export class CrashDirector {
       this.t += dt;
       const dv = this.ragdoll.postStep(dt);
       if (dv > CRASH.helmetDv && this.t > 0.05) this.ragdoll.detachHelmet(this.scene);
-      if (!this.hold && (this.t > CRASH.autoRespawn || (this.t > CRASH.tapAfter && (tap || fresh)))) this.prog.respawn('crash');
+      if (!this.hold && (this.t > CRASH.autoRespawn || (this.t > CRASH.tapAfter && (tap || fresh || this.getUp)))) this.prog.respawn('crash');
       return;
     }
     if (this.ghost > 0) { this.ghost = Math.max(0, this.ghost - dt); this.landedBad = this.landedPosing = false; return; }
@@ -157,6 +159,7 @@ export class CrashDirector {
     }
     const b = this.bike;
     this.crashed = true;
+    this.getUp = false;
     this.reason = reason;
     this.t = 0;
     this.realT = 0;

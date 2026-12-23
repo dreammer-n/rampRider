@@ -5,6 +5,9 @@
 import { Screen } from './screens/Screen';
 import { icon } from './paint/icons';
 
+/** GAS pressed (anew) this long after the prompt appeared means NO THANKS */
+export const REVIVE_GAS_AFTER = 0.4;
+
 export class RevivePrompt extends Screen {
   onChoice: ((c: 'token' | 'ad' | 'no') => void) | null = null;
   private t = 0;
@@ -27,6 +30,8 @@ export class RevivePrompt extends Screen {
   }
 
   get isOpen(): boolean { return this.open; }
+  /** seconds the prompt has been up */
+  get age(): number { return this.t; }
 
   ask(token: boolean, ad: boolean, seconds: number): void {
     this.q('[data-act=token]').hidden = !token;

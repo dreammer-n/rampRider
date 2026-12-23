@@ -35,6 +35,7 @@ export interface PieceSpec {
   style?: 'broken';   // gap: broken road look (jagged edges, no ramp paint)
   crumble?: number;   // bridge: share of broken-away edge lips
   taper?: number;     // m over which the width eases in
+  checkpoint?: boolean; // opening pieces: a checkpoint right before this one (on top of the planned ones)
 }
 
 export const straight = (name: string, len: number, width: number, extra: Partial<Segment> = {}): Segment =>

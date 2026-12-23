@@ -13,7 +13,7 @@ import type { LevelElements } from './elements';
  * - Yellow / black hazard bands on exposed deck edges: both sides of narrow bridges, the inner edges of a split, across
  *   every jump's take-off edge and landing knuckle.
  * - Selective safety barriers: only on the outside of hard bends, a low wall of red chevron boards pointing the way
- *   (with a collider: it keeps you on the road). Everywhere else the edge is open.
+ *   (with a collider: it keeps you on the road). `gentle` levels (1–4) have them on every bend. Everywhere else the edge is open.
  * - Warning signs (yellow diamonds) ~60 m before every trap, formation, bridge, split, jump and hard bend.
  * - Painted arrows: the two lanes of a split, the line through a hard bend.
  * - Crumbling edges: crack decals where a bridge's lip has broken away; broken-road gaps get cracks at both edges.
@@ -158,7 +158,7 @@ type P2 = [number, number];
 
 export interface Decor { group: THREE.Group; triangles: number; signs: number; barriers: number; }
 
-export function buildDecor(track: Track, el: LevelElements | null): Decor {
+export function buildDecor(track: Track, el: LevelElements | null, gentle = false): Decor {
   const F = track.frames, segs = track.segments;
   const flat = new Mesh(), up = new Mesh();
   const colPos: number[] = [], colIdx: number[] = [];
@@ -282,9 +282,10 @@ export function buildDecor(track: Track, el: LevelElements | null): Decor {
     const p = (a: number, b: number) => c.clone().addScaledVector(fx, a).addScaledVector(rx, b);
     flat.quad([p(-len / 2, -wid / 2), p(-len / 2, wid / 2), p(len / 2, wid / 2), p(len / 2, -wid / 2)], RECT.arrow, [[0, 1], [1, 1], [1, 0], [0, 0]], C.paint, A.up);
   };
+  const softBend = (s: Segment) => gentle && Math.abs(s.turn ?? 0) >= 0.2 && !s.style && !s.split && s.section !== 'none' && s.section !== 'halfpipe';
   for (let si = 0; si < segs.length; si++) {
-    const s = segs[si];
-    if (!hardBend(s) || f0[si] < 0) continue;
+    const s = segs[si], hard = hardBend(s);
+    if (!(hard || softBend(s)) || f0[si] < 0) continue;
     barriers++;
     const outer = -Math.sign(s.turn!);
     const i0 = f0[si] + Math.round((f1[si] - f0[si]) * 0.06), i1 = f1[si] - Math.round((f1[si] - f0[si]) * 0.06);
@@ -303,6 +304,7 @@ export function buildDecor(track: Track, el: LevelElements | null): Decor {
       // post
       post(up, A, xOf(A), LIP_H, yt + 0.06, 0.07);
     }
+    if (!hard) continue;
     // painted arrows on the way in, pointing into the bend
     const ia = f0[si] - 24;
     if (ia > 0 && !gapAt(ia)) for (const x of [-2.2, 0, 2.2]) arrow(ia, x, Math.sign(s.turn!) * 0.45);

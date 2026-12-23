@@ -6,12 +6,13 @@ export class InputState {
   stunt = false;  // Space (held)
   // edge-triggered actions, consumed by the game each step
   respawn = false;
+  restart = false;   // R / respawn icon held for RESTART_HOLD: restart the level
   camera = false;
   pause = false;
   debug = false;
 
   consumeEdges(): void {
-    this.respawn = this.camera = this.pause = this.debug = false;
+    this.respawn = this.restart = this.camera = this.pause = this.debug = false;
   }
 }
 

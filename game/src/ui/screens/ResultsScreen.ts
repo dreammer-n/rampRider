@@ -12,7 +12,8 @@ export interface ResultData {
   time: number;
   newBest: boolean;
   medal: Medal;
-  nextTarget: string;      // e.g. "GOLD 1:01.50" (next medal to beat), '' when gold
+  nextTarget: string;      // nearest goal, e.g. "0.8 S FROM GOLD" ('' = none)
+  nextItem?: string;       // what the cash adds up to, e.g. "$60 TO CORAL RIMS"
   score: number;
   newBestScore: boolean;
   coins: number;           // coins earned this run
@@ -51,6 +52,7 @@ export class ResultsScreen extends Screen {
         <div class="r-stat pa-rise" style="--d:300ms"><span class="pa-tape plain"><span>STUNT SCORE</span></span>
           <b class="pa-num r-score" style="--d:300ms" data-score>0</b><span class="pa-tape" style="--d:1500ms" data-bestscore><span>BEST</span></span></div>
         <div class="r-stat pa-rise" style="--d:450ms"><span class="r-coins">${cashIcon()}<b class="pa-num nostreak r-coin-num" data-coins>+0</b></span><small class="r-note" data-coinnote></small>
+          <span class="r-goal pa-rise" style="--d:1300ms" data-nextitem></span>
           <button class="pa-gaffer pa-rise" style="--d:600ms" data-act="double" data-double>${icon('play')}<span>DOUBLE</span><small class="r-ad">AD</small></button></div>
       </div>
       </div>
@@ -75,6 +77,8 @@ export class ResultsScreen extends Screen {
     this.q('[data-medalname]').textContent = d.medal ? d.medal.toUpperCase() : 'NO MEDAL';
     this.q('[data-target]').textContent = d.boosted ? 'POWER-UPS USED · NO MEDAL OR RECORD THIS RUN' : d.unlockedNext ? `${d.nextTarget ? d.nextTarget + ' · ' : ''}NEXT LEVEL UNLOCKED` : d.nextTarget;
     this.q('[data-coinnote]').textContent = d.coinsNote ?? '';
+    this.q('[data-nextitem]').textContent = d.nextItem ?? '';
+    this.q('[data-target]').classList.toggle('near', !d.boosted && / FROM /.test(d.nextTarget));
     this.q('[data-double]').hidden = !d.canDouble;
     const next = this.q('[data-act=next]');
     next.hidden = !d.hasNext;

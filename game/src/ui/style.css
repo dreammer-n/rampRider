@@ -177,6 +177,9 @@ button { font-family: inherit; }
 /* HUD icons: pause top-left; respawn + camera on the right above the controls (portrait) */
 #icons { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
 #icons .ibtn { position: absolute; pointer-events: auto; touch-action: none; --s: clamp(46px, calc(var(--short) * 0.12), 60px); }
+/* respawn held: the disc fills while the hold counts up to a level restart */
+#icons .i-respawn .disc { transition: transform 0.15s ease-out; }
+#icons .i-respawn.hold .disc { transform: scale(1.18); color: var(--accent); transition: transform 0.5s linear, color 0.5s linear; }
 #icons .i-pause { left: calc(var(--safe-l) + var(--gap) * 0.6); top: calc(var(--safe-t) + var(--gap) * 0.6); }
 #icons .i-respawn, #icons .i-camera { right: calc(var(--safe-r) + var(--gap) * 0.6); bottom: calc(var(--safe-b) + var(--btn) * 1.25 + var(--gap) * 2 + 40px); }
 #icons .i-respawn { right: calc(var(--safe-r) + var(--gap) * 0.6 + var(--s) + var(--gap) * 0.5); }

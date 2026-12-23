@@ -55,7 +55,7 @@ export class Tutorial {
       add(s.f0 - 90, () => SECTION_TEXT[kind]);
     }
     if (el.boosts.length) add(el.boosts[0].frame - 60, () => 'BOOST PAD · RIDE OVER IT FOR SPEED');
-    add(firstOf(/^mega\d+_climb$/), (t) => `MEGA RAMP · ${t ? 'GAS / BRAKE' : 'W / S'} IN THE AIR TO FLIP`);
+    add(firstOf(/^mega\d+_climb$/), () => 'MEGA RAMP · RELEASE, THEN PRESS GAS TO FLIP');
     add(firstOf(/^mega\d+_drop$/), (t) => `HOLD ${t ? 'STUNT' : 'SPACE'} IN THE AIR TO STRIKE A POSE · LET GO BEFORE LANDING`);
     this.hints.sort((a, b) => a.frame - b.frame);
   }

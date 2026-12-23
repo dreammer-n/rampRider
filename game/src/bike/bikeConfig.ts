@@ -85,6 +85,11 @@ export const BIKE = {
     yawDamp: 2.5,             // 1/s
     rollDamp: 2.0,            // 1/s (no auto-levelling)
     drag: 0.0035,             // 1/m
+    // small-ramp help (2026-12-23): with no pitch input the nose gently follows the flight path (BikeController.airAssist)
+    assistGain: 3,            // rad/s of wanted pitch rate per rad off the flight path
+    assistSlack: 0.42,        // rad off the flight path that is left alone: a safe landing, a PERFECT is still the rider's work
+    assistRateMax: 1.2,       // rad/s
+    assistFollow: 6,          // 1/s how fast the pitch rate follows
   },
   wheelieAngle: THREE.MathUtils.degToRad(32),
   pitchGroundDamp: 8,         // 1/s, damping of pitch motion relative to the ground while both wheels are down

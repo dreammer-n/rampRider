@@ -36,6 +36,7 @@ export interface LevelConfig {
   finale?: PieceSpec[];
   medals: { gold: number; silver: number; bronze: number }; // seconds
   elements?: ElementConfig;        // obstacles, boost pads, rings (M4)
+  gentle?: boolean;                // early levels: safety barriers on every bend (decor.ts)
   tutorial?: boolean;              // first level: hints at the first of each element
   features?: string[];             // road pieces, formations, traps and payoffs this level may use (sequences.ts)
   introduce?: string[];            // which of them are new on this level (met first, on their own)
@@ -209,7 +210,7 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
       case 'hills': return [hills(uid('hills'), p.size ?? rng.range(1.3, 1.7 + 0.1 * cfg.difficulty), 2, v, p.width ?? w)];
       case 'dip': return [dip(uid('dip'), p.size ?? rng.range(3, 4.5 + 0.2 * cfg.difficulty), v, w)];
       case 'bridge': {
-        const narrow = p.width ?? Math.max(4.4, 6.4 - 0.22 * cfg.difficulty);
+        const narrow = p.width ?? (cfg.gentle ? 7.5 : Math.max(4.4, 6.4 - 0.22 * cfg.difficulty));
         const turnDeg = p.turn ? p.turn : 0;
         return bridge(uid('bridge'), narrow, p.len ?? rng.range(45, 70), cfg.width[1] - 1, turnDeg, Math.max(85, rad()), p.crumble ?? 0);
       }
@@ -249,7 +250,7 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
           const Lt = Math.max(12, (vB * vB * (gTO + gL)) / (1.7 * G));
           const lipSeg: Segment = { name: sn + '_lip', len: Lt, width: ww, height: (u) => -gTO * Lt * u + ((gTO + gL) * Lt * u * u) / 2, style: 'drop' };
           const vLip = speedAfter([...out, ramp, lipSeg]);
-          const fit = fitLanding(sn, vLip, Math.atan(gL), 'stepDown', size, ww, 0.6, 0.85, 1.6, k === n - 1 ? 25 : 14);
+          const fit = fitLanding(sn, vLip, Math.atan(gL), 'stepDown', size, ww, 0.6, 0.85, 1.6, k === n - 1 ? (d <= 4 ? 70 : 25) : d <= 4 ? 34 : 14);   // early levels: calm road to settle after each landing
           jumps.push({ name: sn, kind: 'stepDown', vLip: +vLip.toFixed(1), angle: 8, gap: +fit.gap.toFixed(1), knuckle: +fit.knuckle.toFixed(1), landGrade: +fit.landGrade.toFixed(2), mismatchDeg: +fit.mismatchDeg.toFixed(1), ok: fit.ok });
           if (!fit.ok) return null;
           for (const sg of fit.segs) sg.style = 'drop';
@@ -350,7 +351,15 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
   // ---- start, opening (first 30 s, hand-placed), rolled middle with checkpoints, finale, finish
   const planner = cfg.encounters ? new EncounterPlanner({ difficulty: cfg.difficulty, features: cfg.features ?? [], introduce: cfg.introduce ?? [], width: cfg.width, encounters: cfg.encounters }, rng) : null;
   add([straight('start', 50, cfg.width[1], { checkpoint: true, rails: true })]);
-  for (const p of cfg.opening ?? []) if (!tryAdd(p, 6)) tryAdd({ type: 'straight' }, 4);
+  let cpOpen = 0;
+  for (const p of cfg.opening ?? []) {
+    if (p.checkpoint) {
+      const t0 = t;
+      add([straight(`cpo${++cpOpen}`, 30, cfg.width[1], { checkpoint: true, rails: true })]);
+      tCp += t - t0;
+    }
+    if (!tryAdd(p, 6)) tryAdd({ type: 'straight' }, 4);
+  }
   const finaleSec = (cfg.finale ?? []).reduce((a, p) => a + (p.type === 'mega' ? 22 : p.type === 'halfpipe' ? 6 : 9), 0);
   const target = cfg.lengthSec - finaleSec;
   let guard = 0, connectors = 0;
@@ -375,6 +384,8 @@ function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | nu
     if (encounterDue) {
       if (!cpPlan) probe.enc.push(t);
       // a designed encounter: all of its pieces in a row (a piece that doesn't fit becomes a short straight)
+      // early levels: room to brake and line up after a fast landing, before the first thing to steer around
+      if (cfg.gentle && JUMPS.includes(lastType as PieceType)) tryAdd({ type: 'straight', len: 60 }, 4);
       const list = encPieces ?? planner.next(zDone);
       encPieces = null;
       for (const p of list) {

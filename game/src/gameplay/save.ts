@@ -16,7 +16,7 @@ export type Quality = 'low' | 'medium' | 'high' | 'auto';
 /** Equip slots. Celebrations have two: the one played on the bike (finish line) and the one standing beside it (results). */
 export type Slot = 'rider' | 'suit' | 'helmet' | 'gloves' | 'boots' | 'bike' | 'rims' | 'trail' | 'cel_bike' | 'cel_stand';
 
-export interface LevelRecord { best: number; medal: Medal; score?: number; coins?: number; }
+export interface LevelRecord { best: number; medal: Medal; score?: number; coins?: number; /** checkpoint times of the best run (start not included) */ splits?: number[]; }
 export interface Settings {
   music: number;          // 0..1
   sfx: number;            // 0..1
@@ -97,6 +97,7 @@ export function sanitize(raw: unknown): SaveData {
       if (!(best > 0)) continue;
       const medal = typeof r.medal === 'string' && MEDAL_RANK[r.medal] ? (r.medal as Medal) : null;
       s.levels[id] = { best, medal, score: Math.round(num(r.score, 0, 1e9, 0)), coins: Math.round(num(r.coins, 0, 1e6, 0)) };
+      if (Array.isArray(r.splits) && r.splits.length <= 20 && r.splits.every((t) => typeof t === 'number' && t >= 0 && t < 36000)) s.levels[id].splits = r.splits as number[];
     }
   }
   s.wallet = Math.round(num(raw.wallet, 0, 1e9, 0));
@@ -121,7 +122,8 @@ export function sanitize(raw: unknown): SaveData {
   // v1 saves had no flag: anyone with a finished level has been onboarded
   s.onboarded = bool(raw.onboarded, Object.keys(s.levels).length > 0);
   if (isObj(raw.medalPaid)) for (const [id, r] of Object.entries(raw.medalPaid)) s.medalPaid[id] = Math.round(num(r, 0, 3, 0));
-  else for (const [id, r] of Object.entries(s.levels)) s.medalPaid[id] = MEDAL_RANK[r.medal ?? ''] ?? 0; // v1: medals already rewarded
+  // a medal already won was already paid (v1 had no medalPaid; until 2026-12-23 it was never written)
+  for (const [id, r] of Object.entries(s.levels)) s.medalPaid[id] = Math.max(s.medalPaid[id] ?? 0, MEDAL_RANK[r.medal ?? ''] ?? 0);
   if (isObj(raw.stats)) {
     s.stats.runs = Math.round(num(raw.stats.runs, 0, 1e9, 0));
     s.stats.finishes = Math.round(num(raw.stats.finishes, 0, 1e9, 0));
@@ -200,18 +202,19 @@ export class SaveStore {
 export interface FinishRecord { bestTime: boolean; bestScore: boolean; bestCoins: boolean; firstClear: boolean; prevMedalRank: number; }
 
 /** Records a finish (time, medal, stunt score, coins of the run). Coins go to the wallet separately (economy.ts). */
-export function recordFinish(save: SaveData, id: string, time: number, medal: Medal, score = 0, coins = 0): FinishRecord {
+export function recordFinish(save: SaveData, id: string, time: number, medal: Medal, score = 0, coins = 0, splits: readonly number[] = []): FinishRecord {
   time = Math.round(time * 1000) / 1000;
+  const sp = splits.map((t) => Math.round(t * 100) / 100);
   save.stats.finishes++;
   delete save.fails[id];
   const r = save.levels[id];
   const prevMedalRank = save.medalPaid[id] ?? 0;
   if (!r) {
-    save.levels[id] = { best: time, medal, score, coins };
+    save.levels[id] = { best: time, medal, score, coins, splits: sp };
     return { bestTime: true, bestScore: score > 0, bestCoins: coins > 0, firstClear: true, prevMedalRank };
   }
   const out = { bestTime: time < r.best, bestScore: score > (r.score ?? 0), bestCoins: coins > (r.coins ?? 0), firstClear: false, prevMedalRank };
-  if (out.bestTime) r.best = time;
+  if (out.bestTime) { r.best = time; r.splits = sp; }
   if (out.bestScore) r.score = score;
   if (out.bestCoins) r.coins = coins;
   if ((MEDAL_RANK[medal ?? ''] ?? 0) > (MEDAL_RANK[r.medal ?? ''] ?? 0)) r.medal = medal;

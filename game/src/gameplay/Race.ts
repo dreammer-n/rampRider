@@ -80,7 +80,8 @@ export class Race {
   checkpoint(i: number): void {
     if (this.state !== 'running' || i <= 0) return;
     this.gates?.setPassed(i, true);
-    this.splits.push(this.time);
+    while (this.splits.length < i - 1) this.splits.push(0);   // one that was missed: no split
+    this.splits[i - 1] = this.time;
   }
 
   medal(t: number): Medal {

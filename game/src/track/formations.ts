@@ -13,7 +13,7 @@ import type { BoostPad, Ring } from './elements';
  * Formations
  * - slalom: cones staggered left / right of the centre; spacing tightens and the offset grows with difficulty.
  * - curveCones: cones along the inside of a bend: take the wide line.
- * - blocked: a row of concrete barriers closes ~55 % of the road from one edge, a diagonal cone taper leads to the open
+ * - blocked: a row of concrete barriers closes ~55 % (levels 1–4: 34 %) of the road from one edge, a diagonal cone taper leads to the open
  *   side; the open side alternates from one blocked lane to the next.
  * - narrow: barriers from both edges leave one opening (3.6 m → 3.1 m with difficulty), offset from the centre, marked
  *   by two cones 10 m before it.
@@ -68,7 +68,7 @@ export function makeDesigner(c: DesignerCtx) {
     },
     blocked(si, m0, m1, obs) {
       const mb = (m0 + m1) / 2 + 6, j = at(si, mb), W = widthAt(j), side = -openSide as -1 | 1; // barriers on `side`
-      const reach = W * 0.55;
+      const reach = W * (d <= 4 ? 0.34 : 0.55);   // early levels: the middle of the road stays open
       barrierRow(obs, j, side < 0 ? -W / 2 + 0.05 : W / 2 - reach, side < 0 ? -W / 2 + reach : W / 2 - 0.05);
       // diagonal cone taper from the blocked edge toward the barrier end
       for (let k = 0; k < 4; k++) {
@@ -89,7 +89,7 @@ export function makeDesigner(c: DesignerCtx) {
     chicane(si, m0, m1, obs) {
       // rows ≥ 26 m apart (≈ 1 s at full speed per swerve), 2–3 rows depending on the room
       let sd = rng.next() < 0.5 ? -1 : 1;
-      const gapM = Math.max(26, 30 - 0.4 * d);
+      const gapM = d <= 4 ? 40 : Math.max(26, 30 - 0.4 * d);   // early levels: more time per swerve
       for (let m = m0 + 4; m <= m1; m += gapM) {
         const j = at(si, m), W = widthAt(j);
         barrierRow(obs, j, sd < 0 ? -W / 2 + 0.05 : W / 2 - 4 * HX - 0.05, sd < 0 ? -W / 2 + 4 * HX + 0.05 : W / 2 - 0.05);
@@ -99,7 +99,7 @@ export function makeDesigner(c: DesignerCtx) {
     },
     alternating(si, m0, m1, obs) {
       const sd = rng.next() < 0.5 ? -1 : 1, L = m1 - m0, tight = Math.max(0.7, 1 - 0.03 * d);
-      const ja = at(si, m0 + L * 0.2), W = widthAt(ja), reach = W * 0.42;
+      const ja = at(si, m0 + L * 0.2), W = widthAt(ja), reach = W * (d <= 4 ? 0.32 : 0.42);   // early levels: a straight line fits through
       barrierRow(obs, ja, sd < 0 ? -W / 2 + 0.05 : W / 2 - reach, sd < 0 ? -W / 2 + reach : W / 2 - 0.05);
       const jm = at(si, m0 + L * (0.2 + 0.3 * tight));
       for (let k = 0; k < 3; k++) obs.push(spec('cone', jm, -sd * (W * 0.08 + k * 0.9)));

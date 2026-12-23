@@ -13,6 +13,7 @@ import type { MenuCamera } from '../camera/MenuCamera';
 import type { Appearance } from '../rider/appearance';
 import { LEVELS, nextLevel } from '../levels';
 import { DEFAULT_EQUIP, MEDAL_RANK, type SaveStore, type Settings, type Slot } from '../gameplay/save';
+import { nextItemLine } from '../gameplay/goals';
 import { itemById, slotOf, type BikeParams, type BundleParams, type ColorParams, type HelmetParams, type Item, type ItemType, type SuitParams } from '../gameplay/catalog';
 import { canSkip, celebrationOffer, claimDaily, dailyStatus, firstGoldGift, freeCashLeft, interstitialAllowed, levelFailed, msToNextDay, skipLevel, takeFreeCash } from '../gameplay/rewards';
 import type { RunMods } from './runMods';
@@ -125,12 +126,12 @@ export class Flow {
     this.settings.onChange = (st, k) => { this.h.applySettings(st, k); s.touch(); };
     this.settings.requestTilt = () => this.h.requestTilt();
     this.pause.on('resume', () => this.resume())
-      .on('restart', () => { this.failed(); this.h.setUserPause(false); this.adGate('level_start'); this.ride(this.h.level(), false); })
+      .on('restart', () => { this.failed(); this.h.setUserPause(false); this.adGate('level_start'); this.ride(this.h.level(), false, true); })
       .on('settings', () => this.openSettings('pause'))
       .on('skip', () => void this.skip())
       .on('exit', () => { this.failed(); this.h.setUserPause(false); this.h.mods.endRun(); this.adGate('menu_return'); this.openTitle(); });
     this.results.on('next', () => { const nx = nextLevel(this.h.level()); if (nx) { this.adGate('level_completed'); this.ride(nx); } })
-      .on('retry', () => { this.adGate('level_start'); this.ride(this.h.level()); })
+      .on('retry', () => { this.adGate('level_start'); this.ride(this.h.level(), true, true); })
       .on('levels', () => { this.adGate('menu_return'); this.openLevels(); })
       .on('double', () => void this.double())
       .on('try', () => void this.tryCelebration());
@@ -270,6 +271,13 @@ export class Flow {
     this.h.setUserPause(false);
   }
 
+  /** R / respawn icon held while riding: start the level again at once (no ad: the player is mid-ride). */
+  quickRestart(): void {
+    if (this.cur !== 'none') return;
+    this.failed();
+    this.ride(this.h.level(), false, true);
+  }
+
   /** Called by the game ~1.2 s after the finish line. */
   showResults(d: ResultData): void {
     const s = this.h.store.data;
@@ -286,6 +294,7 @@ export class Flow {
     }
     if (d.canDouble && d.coins > 0) analytics.offer('double_coins');
     this.saveNow();
+    d = { ...d, nextItem: nextItemLine(s) };
     this.lastResult = d;
     this.h.setMode('menu');
     this.h.park('here');
@@ -336,7 +345,7 @@ export class Flow {
     this.h.store.data.wallet += d.coins;
     this.saveNow();
     uiSound.play('purchase');
-    this.results.set({ ...d, coins: d.coins * 2, coinsNote: 'DOUBLED', canDouble: false, tryOffer: this.tried ? undefined : d.tryOffer });
+    this.results.set({ ...d, coins: d.coins * 2, coinsNote: 'DOUBLED', canDouble: false, nextItem: nextItemLine(this.h.store.data), tryOffer: this.tried ? undefined : d.tryOffer });
     if (this.tried && this.tryItem) this.results.setTry('tried', this.tryItem.name);
   }
 

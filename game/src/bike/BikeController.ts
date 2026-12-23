@@ -164,6 +164,14 @@ export class BikeController {
     this.prevQuat.copy(this.currQuat);
   }
 
+  /** What the player holds right now, set each step by the game (null: the controls passed to preStep). */
+  pedals: { throttle: number; brake: number } | null = null;
+  /** 0..1 at every take-off: how much the bike lines itself up with its flight path (small ramps; 0 = none). */
+  airAssist: (() => number) | null = null;
+  private gasHeldOver = false;
+  private brakeHeldOver = false;
+  private assist = 0;
+
   /** Drop test (debug): bike level, `h` metres (wheels' lowest point) above the surface at `pos`, moving at `speed`. */
   dropAt(pos: THREE.Vector3, fwd: THREE.Vector3, up: THREE.Vector3, h: number, speed = 0): void {
     _pos.copy(pos).addScaledVector(up, h + BIKE.droop);
@@ -437,6 +445,8 @@ export class BikeController {
       // ---- air
       const A = B.air;
       if (!wasAir) {
+        this.gasHeldOver = this.brakeHeldOver = true;   // cleared below unless the pedal is really down
+        this.assist = this.airAssist?.() ?? 0;
         // take-off: the rider absorbs the crest, the bike keeps its attitude (no pitch / yaw spin from the hill shape)
         this.launchSpeed = _v.length();
         _w.set(0, 0, 0);
@@ -454,10 +464,22 @@ export class BikeController {
       this.airControl = kT * kV;
       // local axes: pitch about right (nose up = +), yaw about up (+ = left), roll about forward
       let wPitch = _w.dot(_right), wYaw = _w.dot(_up), wRoll = _w.dot(_fwd);
-      const pitchIn = c.brake - c.throttle; // BRAKE = nose up (back flip), GAS = nose down (front flip)
+      // a pedal held since before the take-off doesn't flip the bike: let go and press again (2026-12-23). `pedals` = what
+      // the player really holds (c is zeroed while a stunt pose runs, which must not count as letting go)
+      const held = this.pedals ?? c;
+      if (!(held.throttle > 0)) this.gasHeldOver = false;
+      if (!(held.brake > 0)) this.brakeHeldOver = false;
+      const pitchIn = (this.brakeHeldOver ? 0 : c.brake) - (this.gasHeldOver ? 0 : c.throttle); // BRAKE = nose up (back flip), GAS = nose down (front flip)
       this.airControl *= this.airControlScale;
       if (pitchIn !== 0 && this.airControl > 0) wPitch = THREE.MathUtils.clamp(wPitch + pitchIn * A.pitchAcc * this.airControl * dt, -A.pitchRateMax, A.pitchRateMax);
       else wPitch *= Math.exp(-A.pitchDamp * dt);
+      // small ramps: hands off, the nose follows the flight path; the first pitch input or spin ends it for this flight
+      if (pitchIn !== 0 || Math.abs(wYaw) > 1.5) this.assist = 0;
+      if (this.assist > 0 && this.airTime > A.controlDelay) {
+        const off = Math.atan2(_v.dot(_up), _v.dot(_fwd));
+        const over = Math.sign(off) * Math.max(0, Math.abs(off) - A.assistSlack);
+        if (Math.abs(off) < 1.2) wPitch += (THREE.MathUtils.clamp(over * A.assistGain, -A.assistRateMax, A.assistRateMax) - wPitch) * (1 - Math.exp(-A.assistFollow * this.assist * dt));
+      }
       if (c.steer !== 0 && this.airControl > 0) wYaw = THREE.MathUtils.clamp(wYaw - c.steer * A.yawAcc * this.airControl * dt, -A.yawRateMax, A.yawRateMax);
       else wYaw *= Math.exp(-A.yawDamp * dt);
       wRoll *= Math.exp(-A.rollDamp * dt); // damping only: nothing levels the bike

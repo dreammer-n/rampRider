@@ -18,6 +18,9 @@ export class Keyboard {
     addEventListener('blur', this.clear);
   }
 
+  /** R is down (held: restart the level) */
+  get restartHeld(): boolean { return this.down.has('KeyR'); }
+
   private onDown = (e: KeyboardEvent) => {
     if (MAP[e.code] || e.code === 'F3') e.preventDefault();
     if (e.repeat) return;

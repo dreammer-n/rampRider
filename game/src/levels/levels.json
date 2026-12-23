@@ -3,15 +3,16 @@
     "id": "1",
     "name": "First Flight",
     "seed": 1001,
+    "gentle": true,
     "difficulty": 1,
     "lengthSec": 62,
     "width": [
-      11,
-      13
+      13,
+      15
     ],
     "narrow": 0,
     "rails": 1,
-    "checkpoints": 2,
+    "checkpoints": 3,
     "encounters": 2,
     "features": [
       "slalom",
@@ -63,11 +64,19 @@
         "formation": "ringKicker"
       },
       {
-        "type": "ribbon"
+        "type": "ribbon",
+        "checkpoint": true,
+        "width": 8,
+        "turn": 12,
+        "size": 2.5
       },
       {
         "type": "gap",
         "size": 10
+      },
+      {
+        "type": "straight",
+        "len": 40
       }
     ],
     "finale": [
@@ -76,7 +85,7 @@
         "size": 12
       }
     ],
-    "medals": { "gold": 63, "silver": 69.5, "bronze": 81.5 },
+    "medals": { "gold": 62, "silver": 68.5, "bronze": 80 },
     "elements": {
       "moving": {
         "hammer": 1
@@ -98,15 +107,16 @@
     "id": "2",
     "name": "Harbour Hop",
     "seed": 2002,
+    "gentle": true,
     "difficulty": 2,
     "lengthSec": 68,
     "width": [
-      10,
-      12
+      12,
+      14
     ],
-    "narrow": 0.1,
+    "narrow": 0,
     "rails": 1,
-    "checkpoints": 3,
+    "checkpoints": 4,
     "weights": {
       "straight": 1,
       "curve": 2,
@@ -151,6 +161,7 @@
       },
       {
         "type": "kicker",
+        "checkpoint": true,
         "size": 1.3,
         "formation": "ringKicker"
       }
@@ -164,7 +175,7 @@
         "type": "halfpipe"
       }
     ],
-    "medals": { "gold": 76, "silver": 84, "bronze": 98.5 },
+    "medals": { "gold": 73.5, "silver": 81.5, "bronze": 95.5 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -211,15 +222,16 @@
     "id": "3",
     "name": "Sky Bridge",
     "seed": 3003,
+    "gentle": true,
     "difficulty": 3,
     "lengthSec": 84,
     "width": [
-      9,
-      11
+      11,
+      13
     ],
-    "narrow": 0.25,
+    "narrow": 0,
     "rails": 0.85,
-    "checkpoints": 3,
+    "checkpoints": 4,
     "weights": {
       "straight": 1,
       "curve": 2,
@@ -260,12 +272,19 @@
       },
       {
         "type": "sbend",
+        "checkpoint": true,
         "turn": 35,
         "radius": 45
       },
       {
         "type": "gap",
+        "checkpoint": true,
         "size": 16
+      },
+      {
+        "type": "straight",
+        "checkpoint": true,
+        "len": 40
       }
     ],
     "finale": [
@@ -274,7 +293,7 @@
         "size": 16
       }
     ],
-    "medals": { "gold": 108, "silver": 119.5, "bronze": 140 },
+    "medals": { "gold": 115, "silver": 127, "bronze": 149 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -323,15 +342,16 @@
     "id": "4",
     "name": "Dockside Drop",
     "seed": 4004,
+    "gentle": true,
     "difficulty": 4,
     "lengthSec": 86,
     "width": [
-      9,
-      11
+      11,
+      13
     ],
-    "narrow": 0.3,
+    "narrow": 0,
     "rails": 0.8,
-    "checkpoints": 3,
+    "checkpoints": 4,
     "weights": {
       "straight": 1,
       "curve": 2,
@@ -376,6 +396,7 @@
       },
       {
         "type": "gap",
+        "checkpoint": true,
         "size": 17
       }
     ],
@@ -388,7 +409,7 @@
         "type": "halfpipe"
       }
     ],
-    "medals": { "gold": 106, "silver": 117.5, "bronze": 138 },
+    "medals": { "gold": 93.5, "silver": 103, "bronze": 121 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -507,7 +528,7 @@
         "size": 17
       }
     ],
-    "medals": { "gold": 112, "silver": 124, "bronze": 145.5 },
+    "medals": { "gold": 106.5, "silver": 118, "bronze": 138.5 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -625,7 +646,7 @@
         "type": "halfpipe"
       }
     ],
-    "medals": { "gold": 115, "silver": 127.5, "bronze": 149.5 },
+    "medals": { "gold": 117, "silver": 129.5, "bronze": 152 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -743,7 +764,7 @@
         "size": 18
       }
     ],
-    "medals": { "gold": 141.5, "silver": 156.5, "bronze": 183.5 },
+    "medals": { "gold": 140, "silver": 154.5, "bronze": 181.5 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -863,7 +884,7 @@
         "type": "halfpipe"
       }
     ],
-    "medals": { "gold": 130.5, "silver": 144, "bronze": 169 },
+    "medals": { "gold": 131.5, "silver": 145, "bronze": 170.5 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -980,7 +1001,7 @@
         "size": 19
       }
     ],
-    "medals": { "gold": 139, "silver": 154, "bronze": 180.5 },
+    "medals": { "gold": 112, "silver": 123.5, "bronze": 145 },
     "elements": {
       "moving": {
         "hammer": 1,
@@ -1098,7 +1119,7 @@
         "size": 20
       }
     ],
-    "medals": { "gold": 173, "silver": 191, "bronze": 224 },
+    "medals": { "gold": 146, "silver": 161.5, "bronze": 189.5 },
     "elements": {
       "moving": {
         "hammer": 1,

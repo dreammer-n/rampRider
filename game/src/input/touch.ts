@@ -36,6 +36,7 @@ export class TouchControls {
   /** Lift every held pad (menus, ad opened). */
   release(): void {
     for (const k of Object.keys(this.held) as (keyof HeldState)[]) this.held[k] = false;
+    this.restartHeld = false;
     this.root.querySelectorAll('.tbtn.down').forEach((b) => b.classList.remove('down'));
   }
 
@@ -60,7 +61,16 @@ export class TouchControls {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
+  /** the respawn icon is down (held: restart the level) */
+  restartHeld = false;
+
   private bindTap(el: HTMLButtonElement) {
+    if (el.dataset.act === 'respawn') {
+      const up = () => { this.restartHeld = false; el.classList.remove('hold'); };
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, up);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); this.restartHeld = true; el.classList.add('hold'); });
+    }
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();

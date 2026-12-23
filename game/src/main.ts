@@ -30,13 +30,14 @@ import { SaveStore, recordFinish, type FinishRecord, type Settings } from './gam
 import { TrackCash } from './gameplay/TrackCash';
 import { Trail } from './fx/Trail';
 import { RunMods } from './app/runMods';
-import { RevivePrompt } from './ui/revivePrompt';
+import { RevivePrompt, REVIVE_GAS_AFTER } from './ui/revivePrompt';
 import { analytics } from './debug/analytics';
 import { loadReport, loadTimings, mark } from './debug/loadReport';
 import * as rules from './gameplay/rewards';
 import { addAdView, buyWithCoins, itemById } from './gameplay/catalog';
 import { NITRO, REWARDED } from './gameplay/economyConfig';
 import { payout } from './gameplay/economy';
+import { nearestGoal, splitGap } from './gameplay/goals';
 import { RaceUi } from './ui/raceUi';
 import { BikeController, BIKE, type BikeControls } from './bike/BikeController';
 import { BikeVisual } from './bike/BikeVisual';
@@ -153,7 +154,7 @@ async function boot() {
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   // scene + sky first: the small sky downloads and its environment light is made while the models download
   const scene = new THREE.Scene();
-  const env = createEnvironment(renderer, scene, coarse ? 1024 : 2048);
+  const env = createEnvironment(renderer, scene, 1024);
   const skyReady = env.preload().then(() => mark('skyReady'));
 
   const trail = new Trail();
@@ -212,7 +213,7 @@ async function boot() {
         // track cash (M8): lines of bills on the straights, seeded per level
         trackCash = new TrackCash(track.frames, flat.gap, el.sections, track.finishFrame, cfg.seed);
         trackCash.onTake = () => events.emit('cash', {});
-        decor = buildDecor(track, el);   // curbs, hazard edges, bend barriers, signs, trap zones (part of the track)
+        decor = buildDecor(track, el, cfg.gentle);   // curbs, hazard edges, bend barriers, signs, trap zones (part of the track)
         pickups = new Pickups(track.frames, el.rings, el.boosts);
         scene.add(trackCash.group, pickups.group);
       },
@@ -279,6 +280,14 @@ async function boot() {
   startCompile(renderer, visual.root, scene, cam.camera);   // bike and rider
   const firstTrack = track;
   const prog = new Progress(track, bike);
+  // small ramps line the bike up when the rider does nothing; mega ramps and sky drops stay fully manual, except the
+  // first level's mega, which a new player must survive hands-off
+  bike.airAssist = () => {
+    let i = prog.frame;
+    while (i > 0 && track.gapFrames.has(i)) i--;
+    const n = track.segments[track.frames[i].seg]?.name ?? '';
+    return /^skydrop|^mega/.test(n) && !level.tutorial ? 0 : 1;
+  };
   bike.surfaceAt = () => track.surfaceAt(prog.frame, bike.currPos);
 
   const touchEl = $('touch');
@@ -363,10 +372,13 @@ async function boot() {
   let race = new Race(level, track, gates);
   const cpTotal = () => track.checkpoints.length - 1;
   let resultsShown = false;
+  let backs = 0;   // respawns in this run
   events.on('checkpoint', (e) => {
     race.checkpoint(e.index);
     raceUi.setCheckpoints(e.index, cpTotal());
-    if (race.state === 'running') raceUi.show(`CHECKPOINT ${e.index}/${cpTotal()}  ·  ${formatTime(race.time)}`, 'split', performance.now() + 1800);
+    // the gap to the best run (only a best run on this same track layout has a split for every checkpoint)
+    const sp = save.levels[level.id]?.splits, best = sp && sp.length === cpTotal() ? sp[e.index - 1] : 0;
+    if (race.state === 'running') raceUi.show(`CHECKPOINT ${e.index}/${cpTotal()}  ·  ${best > 0 ? splitGap(race.time, best) : formatTime(race.time)}`, 'split', performance.now() + 1800);
   });
   events.on('go', () => raceUi.show('GO!', 'go', performance.now() + 700));
   events.on('go', () => loadReport.go());
@@ -383,9 +395,9 @@ async function boot() {
       delete save.fails[level.id];
       if (!wasOpen) save.skipped.push(level.id);
       rec = { bestTime: false, bestScore: false, bestCoins: false, firstClear: false, prevMedalRank: 0 };
-    } else rec = recordFinish(save, level.id, e.time, e.medal, stunts.score, runCoins());
+    } else rec = recordFinish(save, level.id, e.time, e.medal, stunts.score, runCoins(), race.splits);
     const medal = boosted ? null : e.medal;
-    const pay = payout(save, medal, stunts.coins, trackCash?.coins ?? 0, { boosted, double: mods.double });
+    const pay = payout(save, medal, stunts.coins, trackCash?.coins ?? 0, { boosted, double: mods.double, id: level.id }, rec);
     save.stats.playSec += race.time;
     store.touch();
     store.flush();
@@ -394,7 +406,7 @@ async function boot() {
     // leaderboard (GAME_DESIGN): total of the best stunt score of every level (boosted runs never change it)
     if (!boosted) platform.sendScore(Object.values(save.levels).reduce((t, r) => t + (r.score ?? 0), 0));
     const m = level.medals;
-    const target = boosted || medal === 'gold' || !(m.bronze > 0) ? '' : medal === 'silver' ? `GOLD ${formatTime(m.gold)}` : medal === 'bronze' ? `SILVER ${formatTime(m.silver)}` : `BRONZE ${formatTime(m.bronze)}`;
+    const target = boosted ? '' : nearestGoal(e.time, medal, m, save.levels[level.id]?.best ?? e.time);
     const note = [`FINISH ${pay.finish}`, pay.medal ? `MEDAL ${pay.medal}` : '', pay.track ? `PICKUPS ${pay.track}` : '', pay.stunts ? `STUNTS ${pay.stunts}` : '',
       pay.multiplier > 1 ? 'DOUBLE CASH ×2' : ''].filter(Boolean).join(' · ');
     lastResult = {
@@ -411,6 +423,7 @@ async function boot() {
   const restart = () => {
     raceUi.clear();
     resultsShown = false;
+    backs = 0;
     race.reset();
     prog.checkpoint = 0;
     prog.respawn('manual', 0);
@@ -470,6 +483,11 @@ async function boot() {
   let scraping = false, scrapeT = 0;
   const scrapeEv = { active: false, speed: 0 };
   events.on('respawn', () => cam.snap());
+  // after a few trips back to a checkpoint in one run: how to start the level over (once per run)
+  events.on('respawn', (e) => {
+    if (mode !== 'ride' || race.state !== 'running' || e.reason === 'revive') return;
+    if (++backs === 3) raceUi.show(input.touchActive ? 'HOLD THE RESPAWN BUTTON TO RESTART' : 'HOLD R TO RESTART THE LEVEL', 'split', performance.now() + 2600);
+  });
 
   const resize = () => {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
@@ -519,7 +537,9 @@ async function boot() {
       mode = 'ride';
       setRideUi(true);
       if (cfg.id !== level.id) loadLevel(cfg); else restart();
-      race.waitForGas = !!waitForGas;
+      // (auto-throttle players may never touch GAS: they keep the short countdown)
+      raceUi.gasPrompt = save.stats.runs > 1;
+      race.waitForGas = !!waitForGas && !(save.settings.autoThrottle && save.stats.finishes > 0);
     },
     setMode: (m) => {
       mode = m; setRideUi(m === 'ride');
@@ -557,6 +577,9 @@ async function boot() {
   let camOverride: ((c: THREE.PerspectiveCamera) => void) | null = null; // debug: camera placement after the chase cam
   const controls: BikeControls = { throttle: 0, brake: 0, steer: 0 };
 
+  const pedals = { throttle: 0, brake: 0 };
+  bike.pedals = pedals;
+  let prevGas = 0;
   const _upS = new THREE.Vector3();
   let prevVu = 0, accUp = 0, accUpSum = 0, accUpT = 0; // averaged over the physics steps since the last render (fps-independent)
   function step(dt: number) {
@@ -582,7 +605,10 @@ async function boot() {
       prog.reviveAt(r.pos, r.fwd, r.up, r.speed);
       cam.snap();
     }
-    if (revive.isOpen && s.respawn) { revive.choose('no'); s.respawn = false; }
+    // the revive prompt closes on R, or on a NEW press of GAS (never one already held in the crash); then get up at once
+    const gasNow = (forced ?? s).throttle, newGas = gasNow > 0 && prevGas === 0;
+    prevGas = gasNow;
+    if (revive.isOpen && (s.respawn || (newGas && revive.age >= REVIVE_GAS_AFTER))) { revive.choose('no'); crash.getUp = true; s.respawn = false; }
     if (forced) Object.assign(controls, forced);
     else if (auto) {
       const lane = pilot ? pilot.update(prog.frame, obstacles?.clock ?? 0, bike.speed, prog.lateral(_lat), dt) : undefined;
@@ -594,6 +620,7 @@ async function boot() {
     }
     if (race.waitForGas && s.throttle > 0) race.gas();   // first ride: GO on the first press of gas, this very step
     if (crash.crashed || race.holding) controls.throttle = controls.brake = controls.steer = 0;
+    pedals.throttle = controls.throttle; pedals.brake = controls.brake;
     // stunt input: STUNT (+ direction, read from the raw controls) in the air; flip / spin input is off while posing
     const stuntHeld = stuntForced ? stuntForced.held : s.stunt;
     const dir: StuntDef['input'] = stuntForced ? stuntForced.dir
@@ -652,7 +679,8 @@ async function boot() {
     if (s.camera) cam.toggle();
     if (s.debug) debug.toggle();
     if (s.pause && mode === 'ride' && !resultsShown) flow.requestPause();
-    s.camera = s.debug = s.pause = false;
+    if (s.restart && mode === 'ride' && !loop.paused && !resultsShown && race.state !== 'finished') flow.quickRestart();
+    s.camera = s.debug = s.pause = s.restart = false;
 
     crash.updateReal(frameDt, loop.paused);
     const simDt = loop.paused ? 0 : frameDt * loop.timeScale;
