@@ -36,7 +36,7 @@ GT Cars Mega Ramps, PolyTrack (instant restarts, chasing times), Trials (stunts,
 | Throttle | right-side GAS button | W / ↑ | RT |
 | Brake / reverse | right-side BRAKE button | S / ↓ | LT |
 | Steer left/right (on ground) | left-side ◀ ▶ buttons (option: tilt or virtual stick) | A D / ← → | left stick |
-| In air: pitch (front/back flip) | GAS / BRAKE (Trials-style) | W / S | left stick Y |
+| In air: pitch (front/back flip), pressed anew after take-off | GAS / BRAKE (Trials-style) | W / S | left stick Y |
 | In air: spin / lean | ◀ ▶ | A / D | left stick X |
 | Stunt pose (superman / no-hands) | STUNT button (hold) | Space (+ direction picks the trick) | A |
 | Respawn at checkpoint | button in HUD | R | Y |
@@ -645,3 +645,23 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   L8): the turn is capped so the bends use at most 42 % of the flat-road grip at the predicted speed.
 - 2026-12-20: **Test rider** (autopilot, debug only) steers by its direction of travel, takes the simplest clean line and
   brakes without locking up. It finishes all 10 levels (3 of 10 before). Medal times are unchanged.
+- 2026-12-23 (Package A, approved): **GAS held since before take-off does not flip.** Release it and press again to flip;
+  BRAKE works the same way. Off small ramps a bike nobody is steering in the air is gently pitched toward its flight path
+  (only the error beyond 0.42 rad is corrected, so it lands GOOD, not a free PERFECT); any pitch or spin input ends the
+  help for that flight. Mega ramps and sky drops stay fully manual, except level 1's mega ramp. Hint at that ramp:
+  "RELEASE, THEN PRESS GAS TO FLIP". Numbers: `BIKE.air.assist*`.
+- 2026-12-23 (Package A): **Levels 1–4 are gentler** (`gentle` in levels.json): wider roads, 4–7 checkpoints with one before
+  or right after each hard opening piece, bridges 1.2 m wider, a straight before the main danger and after a cone bend
+  that leads to a bridge, longer run-outs after sky drops, chevron barriers on every bend. Levels 5–10 keep their layout.
+  A checkpoint must follow an opening jump closely: without one, a missed bend sends the rider back through it.
+- 2026-12-23 (Package A): **Retries.** Holding R or the respawn button for 0.5 s restarts the level, without an ad. A retry
+  has no countdown: the clock starts on the first GAS. RETRY and RESTART in the menus keep their ad rule. The revive
+  prompt closes on R or on a new GAS press at least 0.4 s after it appears, never on GAS already held.
+- 2026-12-23 (Package A): **Results show the nearest goal** ("0.8 S FROM GOLD"), what the cash buys next, and at checkpoints
+  the gap to the best run. Only true numbers.
+- 2026-12-23 (Package A): **Medal bonus once per medal and level** (user decision): a better medal pays the difference. Medals
+  already won count as paid and are kept when times change.
+- 2026-12-23 (Package A): **Medal times** set again on all 10 levels by the one rule (clean run ×1.04 / ×1.15 / ×1.35, rounded
+  up to 0.5 s).
+- 2026-12-23: **Rendering.** Auto quality uses a 1024 shadow map at most (2048 only when the player picks High), the sky dome is
+  drawn after the track, the road no longer casts a shadow, and the three cloud layers are one draw call.

@@ -110,7 +110,7 @@ interface Platform {
 - Draw calls ≤ ~120 in gameplay; triangles ≤ ~300k visible.
 - Track built in chunks with merged geometry per chunk; repeated props via InstancedMesh; frustum culling per chunk.
 - Rider: LOD0 near, LOD1 beyond ~25 m. Bike LOD1 likewise.
-- One directional light with a tight shadow box following the bike (1024 on mobile, 2048 desktop);
+- One directional light with a tight shadow box following the bike (1024; 2048 only on the High setting);
   baked/fake shadows (blob) for distant props. Environment map from a small pre-rendered sky (no per-frame PMREM).
 - Quality tiers (auto-detect + setting): pixel ratio cap, shadow size, post-effects, particle counts, LOD distances,
   physics iterations. Dynamic resolution if frame time stays > 18 ms.
