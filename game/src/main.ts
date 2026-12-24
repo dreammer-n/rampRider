@@ -820,6 +820,10 @@ async function boot() {
   // game ready only once the loader has faded out and is removed (Playgama / YouTube: never while a loading screen shows)
   setTimeout(() => {
     $('loading').remove(); analytics.ready(); platform.gameReady(); readyAt = performance.now(); loadReport.ready();
+    // FPS numbers on screen for phone tests: `?loadreport` only, its own chunk
+    if (new URLSearchParams(location.search).has('loadreport')) void import('./debug/fpsReport').then((m) => m.createFpsReport(() => ({
+      riding: mode === 'ride' && !loop.paused && race.state === 'running' && !race.waitForGas, ride: save.stats.runs, level: level.id, tier: quality.tier, loadMs: readyAt,
+    })));
     loaded = true;
     platform.track('load_timing', loadTimings());
     void (async () => {
