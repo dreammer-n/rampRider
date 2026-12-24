@@ -18,6 +18,8 @@ const LOADING_TIMEOUT_MS = 12000;
 /** Hosts differ in whether 'rewarded' arrives before or right after 'closed'. */
 const REWARD_GRACE_MS = 400;
 
+const LOAD_EVENTS = ['load_timing', 'load_interrupted'];
+
 type AdKind = 'interstitial' | 'rewarded';
 interface PendingAd { kind: AdKind; rewarded: boolean; done: (rewarded: boolean) => void; timer: number; }
 
@@ -105,7 +107,10 @@ export class BridgePlatform implements Platform {
 
   onAdStateChange(cb: (open: boolean) => void): void { this.adCbs.push(cb); }
 
+  /** Off by default (2026-12-23): only the load-time events, and only on Playgama's own platform. Bridge's own events are
+   *  off everywhere else too (`sendAnalyticsEvents: false` in playgama-bridge-config.json). */
   track(event: string, data: Record<string, string | number | boolean>): void {
+    if (this.b.platform.id !== 'playgama' || !LOAD_EVENTS.includes(event)) return;
     try { this.b.analytics.send(event, data); } catch (e) { console.warn('[platform:bridge] analytics.send failed', e); }
   }
 

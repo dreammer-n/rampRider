@@ -1,4 +1,5 @@
 {
+    "sendAnalyticsEvents": false,
     "advertisement": {
         "initialInterstitialDelay": 60,
         "minimumDelayBetweenInterstitial": 90,
