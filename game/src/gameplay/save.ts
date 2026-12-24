@@ -16,7 +16,14 @@ export type Quality = 'low' | 'medium' | 'high' | 'auto';
 /** Equip slots. Celebrations have two: the one played on the bike (finish line) and the one standing beside it (results). */
 export type Slot = 'rider' | 'suit' | 'helmet' | 'gloves' | 'boots' | 'bike' | 'rims' | 'trail' | 'cel_bike' | 'cel_stand';
 
-export interface LevelRecord { best: number; medal: Medal; score?: number; coins?: number; /** checkpoint times of the best run (start not included) */ splits?: number[]; }
+/**
+ * Track version per level (not listed = 1). Raise it when a level's track changes: best time and splits from an older
+ * version are dropped on load; medal, best stunt score, cash and unlocks stay.
+ */
+export const TRACK_VERSION: Record<string, number> = { 1: 2, 2: 2, 3: 2, 4: 2 };
+export const trackVersion = (id: string) => TRACK_VERSION[id] ?? 1;
+
+export interface LevelRecord { /** best time (s); 0 = none on this version of the track */ best: number; /** track version the best time was ridden on */ v?: number; medal: Medal; score?: number; coins?: number; /** checkpoint times of the best run (start not included) */ splits?: number[]; }
 export interface Settings {
   music: number;          // 0..1
   sfx: number;            // 0..1
@@ -93,11 +100,12 @@ export function sanitize(raw: unknown): SaveData {
   if (isObj(raw.levels)) {
     for (const [id, r] of Object.entries(raw.levels)) {
       if (!isObj(r) || !/^[\w-]{1,16}$/.test(id)) continue;
-      const best = num(r.best, 0, 36000, NaN);
-      if (!(best > 0)) continue;
+      const old = Math.round(num(r.v, 1, 1e4, 1)) !== trackVersion(id), best0 = num(r.best, 0, 36000, NaN);
+      if (!(best0 >= 0)) continue;
+      const best = old ? 0 : best0;
       const medal = typeof r.medal === 'string' && MEDAL_RANK[r.medal] ? (r.medal as Medal) : null;
-      s.levels[id] = { best, medal, score: Math.round(num(r.score, 0, 1e9, 0)), coins: Math.round(num(r.coins, 0, 1e6, 0)) };
-      if (Array.isArray(r.splits) && r.splits.length <= 20 && r.splits.every((t) => typeof t === 'number' && t >= 0 && t < 36000)) s.levels[id].splits = r.splits as number[];
+      s.levels[id] = { best, medal, score: Math.round(num(r.score, 0, 1e9, 0)), coins: Math.round(num(r.coins, 0, 1e6, 0)), v: trackVersion(id) };
+      if (best && Array.isArray(r.splits) && r.splits.length <= 20 && r.splits.every((t) => typeof t === 'number' && t >= 0 && t < 36000)) s.levels[id].splits = r.splits as number[];
     }
   }
   s.wallet = Math.round(num(raw.wallet, 0, 1e9, 0));
@@ -210,11 +218,11 @@ export function recordFinish(save: SaveData, id: string, time: number, medal: Me
   const r = save.levels[id];
   const prevMedalRank = save.medalPaid[id] ?? 0;
   if (!r) {
-    save.levels[id] = { best: time, medal, score, coins, splits: sp };
+    save.levels[id] = { best: time, medal, score, coins, splits: sp, v: trackVersion(id) };
     return { bestTime: true, bestScore: score > 0, bestCoins: coins > 0, firstClear: true, prevMedalRank };
   }
   const out = { bestTime: time < r.best, bestScore: score > (r.score ?? 0), bestCoins: coins > (r.coins ?? 0), firstClear: false, prevMedalRank };
-  if (out.bestTime) { r.best = time; r.splits = sp; }
+  if (out.bestTime || !r.best) { r.best = time; r.splits = sp; r.v = trackVersion(id); }
   if (out.bestScore) r.score = score;
   if (out.bestCoins) r.coins = coins;
   if ((MEDAL_RANK[medal ?? ''] ?? 0) > (MEDAL_RANK[r.medal ?? ''] ?? 0)) r.medal = medal;

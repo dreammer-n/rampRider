@@ -81,7 +81,7 @@ export class LevelSelectScreen extends Screen {
   private levelHtml(r: LevelRow, i: number): string {
     const n = r.rec?.medal ? STRIPES[r.rec.medal] : 0;
     const num = String(i + 1).padStart(2, '0');
-    const best = r.rec ? `<span class="ls-best"><small>BEST</small><b>${formatTime(r.rec.best)}</b></span>
+    const best = r.rec ? `<span class="ls-best"><small>BEST</small><b>${r.rec.best ? formatTime(r.rec.best) : '–'}</b></span>
       <span class="ls-best"><small>STUNTS</small><b>${fmtInt(r.rec.score ?? 0)}</b></span>` : `<span class="ls-best new"><small>${r.unlocked ? 'NOT RIDDEN YET' : 'LOCKED'}</small></span>`;
     return `<div class="ls-level${r.unlocked ? '' : ' locked'}" data-i="${i}" role="option" aria-label="Level ${i + 1} ${r.cfg.name}${r.unlocked ? '' : ', locked'}">
       <div class="ls-num"><span>${num}</span></div>
