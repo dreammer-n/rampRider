@@ -2,13 +2,16 @@
 import { chromium } from 'playwright-core';
 const base = process.argv[2] ?? 'http://localhost:4173/';
 const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
-const ok = (c, m) => console.log(c ? 'PASS' : 'FAIL', m);
+let fails = 0;
+const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
+/** loaded: our loader is gone, and so is Playgama Bridge's own splash, which covers the screen up to ~1 s longer (taps land on it) */
+const ready = async (page) => { await page.waitForFunction(() => window.__rr && !document.getElementById('loading') && !document.getElementById('loading-overlay'), null, { timeout: 60000 }); await page.waitForTimeout(500); };
 const st = (page) => page.evaluate(() => ({ v: window.__rr.bike.speed * 3.6, yaw: window.__rr.bike.yawRate, steer: window.__rr.bike.steer, cam: window.__rr.cam.modeName, paused: window.__rr.loop.paused, d: window.__rr.prog.distance, dbg: !document.getElementById('debug').hidden }));
 
 { // keyboard
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto(base + '?debug&level=test');
-  await page.waitForFunction(() => window.__rr, null, { timeout: 60000 });
+  await ready(page);
   await page.waitForTimeout(500); await page.keyboard.down('KeyW'); await page.waitForTimeout(1500);
   let s = await st(page); ok(s.v > 20, `W accelerates (${s.v.toFixed(0)} km/h)`);
   await page.keyboard.down('KeyD'); await page.waitForTimeout(300);
@@ -28,7 +31,7 @@ const st = (page) => page.evaluate(() => ({ v: window.__rr.bike.speed * 3.6, yaw
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.goto(base + '?debug&level=test');
-  await page.waitForFunction(() => window.__rr, null, { timeout: 60000 });
+  await ready(page);
   ok(await page.evaluate(() => !document.getElementById('touch').hidden), 'touch controls shown on a touch device');
   const c = async (sel) => { const b = await page.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const gas = await c('[data-act="gas"]'), right = await c('[data-act="right"]');
@@ -53,3 +56,4 @@ const st = (page) => page.evaluate(() => ({ v: window.__rr.bike.speed * 3.6, yaw
   await ctx.close();
 }
 await browser.close();
+process.exit(fails ? 1 : 0);

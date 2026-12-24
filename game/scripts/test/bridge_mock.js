@@ -42,6 +42,7 @@
       showInterstitial(p) { calls.push(`showInterstitial:${p}`); play('interstitial', mock.next ?? DEFAULT.interstitial); mock.next = null; },
       showRewarded(p) { calls.push(`showRewarded:${p}`); play('rewarded', mock.next ?? DEFAULT.rewarded); mock.next = null; },
     }),
+    analytics: { send(event) { calls.push(`analytics:${event}`); return Promise.resolve(); } },
     leaderboards: { type: q.get('mocklb') || 'native', setScore(id, n) { calls.push(`setScore:${id}:${n}`); return Promise.resolve(); } },
   };
   window.__mock = mock;

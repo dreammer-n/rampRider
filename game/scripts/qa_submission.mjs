@@ -6,13 +6,14 @@
 //     before game ready), no external requests (load, title, shop, a ride), no AudioContext before the first input,
 //     aspect ratios from 9:21 to 21:9 + 1:1 (fills the viewport, no page scroll), state kept on resize/rotation,
 //     peak JS heap, save size, page / console errors
-// usage: node scripts/qa_submission.mjs [baseUrl] [outDir]
+// usage: node scripts/qa_submission.mjs [baseUrl] [outDir] [distDir=dist]   (distDir: the folder baseUrl serves)
 import { chromium } from 'playwright-core';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const BASE = process.argv[2] ?? 'http://localhost:4176/';
 const OUT = process.argv[3] ?? '../docs/reports/m8/phase4';
+const DIST = process.argv[4] ?? 'dist';
 mkdirSync(OUT + '/screens', { recursive: true });
 const checks = [], lines = [];
 const say = (m) => { lines.push(m); console.log(m); };
@@ -25,8 +26,8 @@ const mib = (n) => (n / MiB).toFixed(2) + ' MiB';
 // ------------------------------------------------------------------ A. dist
 say('== A. build folder (dist/)');
 const files = [];
-const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); const st = statSync(p); if (st.isDirectory()) walk(p); else files.push({ path: relative('dist', p).replace(/\\/g, '/'), size: st.size }); } };
-walk('dist');
+const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); const st = statSync(p); if (st.isDirectory()) walk(p); else files.push({ path: relative(DIST, p).replace(/\\/g, '/'), size: st.size }); } };
+walk(DIST);
 const total = files.reduce((t, f) => t + f.size, 0);
 files.sort((a, b) => b.size - a.size);
 ok('index.html at the archive root', files.some((f) => f.path === 'index.html'));
@@ -37,14 +38,14 @@ const over512 = files.filter((f) => f.size > 512 * KiB);
 should('no file over 512 KiB (YouTube SHOULD)', over512.length === 0, over512.map((f) => `${f.path} ${(f.size / KiB).toFixed(0)} KiB`).join(', ') || 'none');
 const badNames = files.filter((f) => !/^[A-Za-z0-9_\-./]+$/.test(f.path));
 ok('file names: letters, digits, _ - . only', badNames.length === 0, badNames.map((f) => f.path));
-const html = readFileSync('dist/index.html', 'utf8');
+const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
 ok('index.html references are relative (data: favicon allowed)', refs.every((r) => r.startsWith('./') || r.startsWith('data:') || (!r.startsWith('/') && !/^[a-z]+:/i.test(r))), refs);
 ok('Bridge SDK is the first script in <head>', /<head>[\s\S]*?<script[^>]*src="\.\/playgama-bridge\.js"/.test(html) && html.indexOf('playgama-bridge.js') < html.indexOf('<script type="module"'));
 // absolute URLs in our own code (the Bridge SDK loads each platform's own scripts by itself: allowed)
 const urlHits = {};
 for (const f of files.filter((x) => /\.(js|css|html)$/.test(x.path) && x.path !== 'playgama-bridge.js')) {
-  const src = readFileSync(join('dist', f.path), 'utf8');
+  const src = readFileSync(join(DIST, f.path), 'utf8');
   for (const m of src.matchAll(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'`)]*/gi)) (urlHits[f.path] ??= new Set()).add(m[0].slice(0, 80));
 }
 const urlList = Object.entries(urlHits).map(([k, v]) => `${k}: ${[...v].join(' ')}`);
@@ -87,7 +88,7 @@ await page.mouse.click(195, 420);
 await page.waitForTimeout(500);
 const afterTap = await page.evaluate(() => ({ ctx: window.__rr.audio.sys.ctx?.state ?? null }));
 ok('audio starts on the first input', afterTap.ctx === 'running', afterTap);
-await page.evaluate(() => { const r = window.__rr; r.skipCountdown(); r.setAutopilot(true, 99); });
+await page.evaluate(() => { const r = window.__rr; r.race.waitForGas = false; r.skipCountdown(); r.setAutopilot(true, 99); });
 await page.waitForTimeout(8000);
 // resize / rotate mid-ride: state kept
 const before = await page.evaluate(() => ({ level: window.__rr.level.id, t: window.__rr.race.time, d: window.__rr.prog.distance, wallet: window.__rr.store.data.wallet }));

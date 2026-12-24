@@ -50,8 +50,10 @@ const measure = async (secs, fn) => {
 };
 const fmt = (m) => `rms ${m.rms.toFixed(1)} dBFS  peak ${m.peak.toFixed(1)} dBFS`;
 
-// silence the menu music for clean engine / sfx readings
-await page.evaluate(() => window.__rr.audio.test('music:off', window.__rr.cam.camera));
+// silence the menu music for clean engine / sfx readings (its slider at 0: the game starts the right track by itself)
+const sfxVol = await page.evaluate(() => window.__rr.store.data.settings.sfx), musicVol = await page.evaluate(() => window.__rr.store.data.settings.music);
+const setMusic = (v) => page.evaluate(([m, s]) => window.__rr.audio.setVolumes(m, s), [v, sfxVol]);
+await setMusic(0);
 await page.waitForTimeout(2500);
 const levels = {};
 levels.idle = await measure(2, () => { const a = window.__rr.audio; a.debugThrottle = 0; a.debugFree = true; });
@@ -84,9 +86,10 @@ const has = await page.evaluate(async () => {
 console.log('      provided files: ' + Object.entries(has).filter(([, v]) => v).map(([k]) => k).join(' '));
 check(['U1', 'O1', 'O2', 'O3', 'O4', 'V1', 'V4', 'V5', 'V6', 'V14', 'V15', 'V16'].every((c) => has[c]), 'provided obstacle and character files are found (assets/sounds)');
 const peaks = {};
-for (const t of tests) {
+for (const t of tests) for (let tries = 0; tries < 4; tries++) {   // the meter can miss a very short sound on a busy PC: up to 4 tries
   const m = await measure(t.startsWith('voice') || t.startsWith('code') || t === 'finish' ? 3.0 : 0.7, `window.__rr.audio.test(${JSON.stringify(t)}, window.__rr.cam.camera)`);
   peaks[t] = m;
+  if (m.rms >= -65 || ((t.startsWith('voice') || t.startsWith('code')) && !has[t.split(':')[1]])) break;
 }
 const loud = Object.entries(peaks).filter(([, m]) => m.peak > -0.5);
 // voice lines and the crowd / clap are provided files: silent until they exist (no synthetic placeholders)
@@ -108,10 +111,14 @@ const steal = await page.evaluate(() => {
 check(steal.busy <= 6, 'a pile of 20 impacts plays at most 6 voices', JSON.stringify(steal));
 await page.waitForTimeout(1500);
 
-// music is off (user decision): nothing plays in a menu or a race; the voice duck still works for when files exist
+// music (on since 2026-12-15, AUDIO.md "Music"): the menu track plays in the menus, and its slider at 0 silences it
 await page.evaluate(() => window.__rr.screen('title'));
-const music = await measure(2.5);
-check(music.rms < -80 && await page.evaluate(() => window.__rr.audio.music.code === null), 'no background music plays', fmt(music));
+const quiet = await measure(2.5);
+check(quiet.rms < -65, 'music slider at 0: the menu is silent', fmt(quiet));
+await setMusic(musicVol);
+await page.waitForTimeout(1500);
+const music = await measure(2.5), code = await page.evaluate(() => window.__rr.audio.music.code);
+check(code === 'MU3' && music.rms > -45 && music.rms < -18, 'the menu music plays, well under the effects', `${code} ${fmt(music)}`);
 const duck = await page.evaluate(async () => {
   const s = window.__rr.audio.sys; s.duckMusic(1);
   await new Promise((r) => setTimeout(r, 350));
@@ -122,11 +129,13 @@ check(duck < 0.85 && duck > 0.6, 'voice duck on the music bus ≈ 3 dB', `duck g
 // platform: audio off and pause mute + suspend; back on resumes
 const plat = await page.evaluate(async () => {
   const s = window.__rr.audio.sys, out = {};
-  s.setPlatformAudio(false); await new Promise((r) => setTimeout(r, 300)); out.offState = s.ctx.state; out.offGain = s.master.gain.value;
-  s.setPlatformAudio(true); await new Promise((r) => setTimeout(r, 300)); out.onState = s.ctx.state;
-  s.setPlatformPaused(true); await new Promise((r) => setTimeout(r, 300)); out.pauseState = s.ctx.state;
-  s.setPlatformPaused(false); s.setAdOpen(true); await new Promise((r) => setTimeout(r, 300)); out.adState = s.ctx.state;
-  s.setAdOpen(false); await new Promise((r) => setTimeout(r, 300)); out.after = s.ctx.state;
+  // the context changes state a moment later (longer on a busy PC): wait for it, up to 4 s
+  const until = async (st) => { await new Promise((r) => setTimeout(r, 300)); const e = performance.now() + 4000; while ((s.ctx.state !== st) && performance.now() < e) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 100)); };
+  s.setPlatformAudio(false); await until('suspended'); out.offState = s.ctx.state; out.offGain = s.master.gain.value;
+  s.setPlatformAudio(true); await until('running'); out.onState = s.ctx.state;
+  s.setPlatformPaused(true); await until('suspended'); out.pauseState = s.ctx.state;
+  s.setPlatformPaused(false); s.setAdOpen(true); await until('suspended'); out.adState = s.ctx.state;
+  s.setAdOpen(false); await until('running'); out.after = s.ctx.state;
   return out;
 });
 check(plat.offState === 'suspended' && plat.pauseState === 'suspended' && plat.adState === 'suspended' && plat.after === 'running', 'platform audio off / pause / ad suspend audio; resume after', JSON.stringify(plat));

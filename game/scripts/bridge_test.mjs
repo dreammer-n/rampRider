@@ -27,7 +27,7 @@ async function open(query = '', storeObj = null) {
   qs.set('debug', '');
   if (storeObj) qs.set('mockstore', JSON.stringify(storeObj));
   await page.goto(`${BASE}?${qs.toString().replace('debug=', 'debug')}`);
-  await page.waitForFunction(() => window.__rr?.flow && window.__rr.race, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__rr?.flow && window.__rr.race && window.__mock.calls.includes('message:game_ready'), null, { timeout: 90000 });
   await page.waitForTimeout(800);
   return { ctx, page, errs };
 }
@@ -37,6 +37,13 @@ const state = (page) => page.evaluate(() => {
     race: r.race.state, time: +r.race.time.toFixed(3), calls: window.__mock.calls.slice() };
 });
 const wait = (page, ms) => page.waitForTimeout(ms);
+/** a fresh player's first ride waits for the first press of gas (decision 2026-12-18): start it */
+const go = async (page) => {
+  await page.evaluate(() => { window.__rr.race.waitForGas = false; });
+  await page.waitForFunction(() => window.__rr.race.state === 'running', null, { timeout: 20000 });
+};
+/** the audio context resumes a moment after the game does: wait for it instead of a fixed time (up to 3 s) */
+const audioBack = (page) => page.waitForFunction(() => window.__rr.audio.sys.audible && window.__rr.audio.sys.ctx?.state === 'running', null, { timeout: 3000 }).catch(() => {});
 const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wait(page, 400); };
 
 // ------------------------------------------------------------------ 1. start-up, language, fresh save
@@ -66,11 +73,15 @@ const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wa
   const v1 = { levels: { 1: { best: 61.2, medal: 'silver' }, 2: { best: 70.4, medal: null } }, wallet: 230, owned: ['suit_navy', 'helmet_black', 'bike_blue', 'suit_red', 'cel_twerk'], equipped: { suit: 'suit_red' } };
   const v2 = { v: 2, levels: { 1: { best: 58.7, medal: 'gold', score: 3194, coins: 61 } }, wallet: 900, owned: ['suit_navy', 'helmet_black', 'bike_blue', 'cel_fist_pump', 'cel_dance'], equipped: { suit: 'suit_navy', helmet: 'helmet_black', bike: 'bike_blue', cel_bike: 'cel_fist_pump', cel_stand: 'cel_dance' }, settings: { music: 0.2, sfx: 0.9, autoThrottle: true, tilt: false, sensitivity: 1.2, quality: 'low' }, onboarded: true, medalPaid: { 1: 3 }, stats: { runs: 12, finishes: 4, playSec: 300 } };
   const cases = [
-    ['v1 (M4) save', { save: JSON.stringify(v1) }, (d, st) => st === 'migrated' && d.v === 4 && d.levels['1'].best === 61.2 && d.onboarded && d.medalPaid['1'] === 2 && d.wallet === 230 + 550 && !d.owned.includes('cel_twerk') && d.equipped.suit === 'suit_red'],
+    ['v1 (M4) save', { save: JSON.stringify(v1) }, (d, st) => st === 'migrated' && d.v === 4 && d.levels['1'].best === 0 && d.levels['1'].medal === 'silver' && d.onboarded && d.medalPaid['1'] === 2 && d.wallet === 230 + 550 && !d.owned.includes('cel_twerk') && d.equipped.suit === 'suit_red'],
     ['v2 (M5–M7) save', { save: JSON.stringify(v2) }, (d, st) => st === 'migrated' && d.v === 4 && d.wallet === 900 && d.settings.quality === 'low' && d.settings.autoThrottle && d.stats.runs >= 12 && d.lang === 'de'],
     ['corrupt JSON', { save: '{"v":2,"wallet":12' }, (d, st) => st === 'repaired' && d.v === 4 && d.wallet === 0 && Object.keys(d.levels).length === 0],
     ['tampered fields', { save: JSON.stringify({ ...v2, wallet: -50, levels: { 1: { best: 'fast' }, x: 5 }, settings: { music: 9 }, equipped: { suit: 'not_owned' } }) }, (d, st) => st === 'migrated' && d.wallet === 0 && !d.levels['1'] && d.settings.music === 1 && d.equipped.suit === 'suit_navy'],
     ['v3 (M8 phase 1) save', { save: JSON.stringify({ ...v2, v: 3, lang: 'en' }) }, (d, st) => st === 'migrated' && d.v === 4 && d.equipped.cel_stand === 'cel_dance' && d.owned.includes('cel_thumbs_up') && d.daily.last === -1 && d.powerups.shield === 0 && d.firstGold === true],
+    ['v4 save from before the levels 1-4 rework (2026-12-23)', { save: JSON.stringify({ ...v2, v: 4, levels: Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [i, { best: 50 + i, medal: 'gold', score: 1000 + i, coins: 60, splits: [10, 20] }])) }) },
+      (d, st) => [1, 2, 3, 4].every((i) => d.levels[i].best === 0 && !d.levels[i].splits && d.levels[i].medal === 'gold' && d.levels[i].score === 1000 + i && d.levels[i].coins === 60 && d.medalPaid[i] === 3)
+        && [5, 6].every((i) => d.levels[i].best === 50 + i && d.levels[i].splits.length === 2) && d.wallet === 900 && d.owned.includes('cel_dance')],
+    ['v4 save with a best time set on the new track', { save: JSON.stringify({ ...v2, v: 4, levels: { 1: { best: 58.7, medal: 'gold', score: 1, coins: 1, splits: [9], v: 2 } } }) }, (d) => d.levels['1'].best === 58.7 && d.levels['1'].splits.length === 1],
     ['not a string (host returned an object)', { save: { v: 3, wallet: 77, lang: 'fr' } }, (d, st) => d.v === 4 && d.wallet === 77 && d.lang === 'de'],
   ];
   for (const [name, store, ok] of cases) {
@@ -89,7 +100,7 @@ const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wa
   log('\n== host pause / resume and platform audio');
   const { ctx, page, errs } = await open();
   await unlockAudio(page);
-  await page.waitForFunction(() => window.__rr.race.state === 'running', null, { timeout: 20000 });
+  await go(page);
   await page.evaluate(() => { const s = window.__rr.store; s.data.stats.runs += 0; s.touch(); });
   let s = await state(page);
   check('riding: loop running, audio running', !s.loop && s.audible && s.ctx === 'running', `ctx ${s.ctx}`);
@@ -102,7 +113,7 @@ const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wa
   check('pause_state_changed(true): audio muted and context suspended', !s.audible && s.ctx === 'suspended', `ctx ${s.ctx}`);
   check('pause_state_changed(true): save written and Bridge storage flushed', s.calls.includes('storage.set:save') && s.calls.includes('storage.flush'));
   await page.evaluate(() => window.__mock.emitPause(false));
-  await wait(page, 400);
+  await audioBack(page);
   s = await state(page);
   check('pause_state_changed(false): loop and audio resume', !s.loop && s.audible && s.ctx === 'running', `ctx ${s.ctx}`);
   await page.evaluate(() => window.__mock.emitAudio(false));
@@ -110,7 +121,7 @@ const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wa
   s = await state(page);
   check('audio_state_changed(false): game muted, still playing', !s.audible && s.ctx === 'suspended' && !s.loop);
   await page.evaluate(() => window.__mock.emitAudio(true));
-  await wait(page, 300);
+  await audioBack(page);
   s = await state(page);
   check('audio_state_changed(true): sound back', s.audible && s.ctx === 'running');
   check('no page errors', errs.length === 0, errs.join(' | '));
@@ -127,7 +138,6 @@ const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wa
 // ------------------------------------------------------------------ 4. ads
 async function adCase(page, name, kind, steps, expectReward, extra) {
   await page.evaluate((st) => { window.__mock.next = st; window.__mock.calls.length = 0; }, steps);
-  const t0 = (await state(page)).time;
   const res = page.evaluate((k) => (k === 'rewarded' ? window.__rr.platform.showRewarded('double_coins') : window.__rr.platform.showInterstitial('level_completed').then(() => 'closed')), kind);
   const open = steps.some(([st]) => st === 'loading' || st === 'opened');
   await wait(page, 220);   // loading → opened
@@ -137,13 +147,14 @@ async function adCase(page, name, kind, steps, expectReward, extra) {
     await page.click('[data-act="pause"]', { force: true }).catch(() => {});
     await page.keyboard.press('Escape');
   }
-  const during = await state(page);
+  const during = await state(page), t0 = during.time;   // the game may run on until the ad starts loading, not after
   await wait(page, 300);
   const t1 = (await state(page)).time;
   if (extra) await extra(page);
   const r = await res;
   if (open) await page.keyboard.up('w');
-  await wait(page, 300);
+  await audioBack(page);
+  await wait(page, 100);
   const after = await state(page);
   if (open) {
     check(`${name}: loop paused, race clock frozen while open`, during.loop && t1 === t0, `clock ${t0} → ${t1}`);
@@ -162,7 +173,7 @@ async function adCase(page, name, kind, steps, expectReward, extra) {
   log('\n== ads (loop, race clock, audio, input, result)');
   const { ctx, page, errs } = await open();
   await unlockAudio(page);
-  await page.waitForFunction(() => window.__rr.race.state === 'running', null, { timeout: 20000 });
+  await go(page);
   await adCase(page, 'interstitial shown', 'interstitial', [['loading', 50], ['opened', 100], ['closed', 900]]);
   await adCase(page, 'interstitial failed after loading', 'interstitial', [['loading', 50], ['failed', 900]]);
   await adCase(page, 'interstitial skipped by frequency limit', 'interstitial', [['failed', 20]]);
@@ -181,7 +192,7 @@ async function adCase(page, name, kind, steps, expectReward, extra) {
   await page.evaluate(() => { window.__mock.next = [['loading', 50]]; });
   const t = Date.now();
   const r = await page.evaluate(() => window.__rr.platform.showRewarded('revive'));
-  await wait(page, 300);
+  await audioBack(page);
   const s = await state(page);
   check('rewarded stuck in loading: released by the 12 s watchdog, no reward', r === false && !s.loop && s.audible, `${((Date.now() - t) / 1000).toFixed(1)} s`);
   check('no page errors', errs.length === 0, errs.join(' | '));
@@ -201,7 +212,8 @@ async function adCase(page, name, kind, steps, expectReward, extra) {
   await page.evaluate(() => {
     const r = window.__rr, H = r.loop.hooks;
     r.loop.stop();
-    r.skipCountdown?.();
+    r.race.waitForGas = false;
+    r.skipCountdown();
     r.setAutopilot(true, 99);
     for (let i = 0; i < 60 * 240 && r.race.state !== 'finished'; i++) { H.step(1 / 60); if (i % 30 === 0) H.render(1, 1 / 60); }
   });
@@ -216,6 +228,17 @@ async function adCase(page, name, kind, steps, expectReward, extra) {
   const n = await page.evaluate(() => { window.__rr.platform.sendScore(1234); return window.__mock.calls.filter((c) => c.startsWith('setScore')).length; });
   check('leaderboards not_available: no setScore', n === 0);
   await ctx.close();
+}
+
+// ------------------------------------------------------------------ 6. analytics: off, except load times on Playgama's own platform
+{
+  log('\n== analytics (off by default; load-time events only on platform playgama)');
+  for (const [id, want] of [['playgama', 'analytics:load_timing'], ['youtube', ''], ['crazy_games', ''], ['mock', '']]) {
+    const { ctx, page } = await open('mockid=' + id);
+    const got = await page.evaluate(() => { window.__rr.platform.track('some_other_event', {}); return window.__mock.calls.filter((c) => c.startsWith('analytics')).join(' '); });
+    check(`platform ${id}: ${want || 'nothing'} sent`, got === want, got || '(nothing)');
+    await ctx.close();
+  }
 }
 
 log(`\n${pass}/${pass + fail} checks passed`);

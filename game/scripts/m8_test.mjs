@@ -1,6 +1,7 @@
 // Milestone 8 phase 3 test (production build, web stand-in):
 //  1. reward / economy rules (pure functions over a save object, run in the page): daily streak, free cash cap, try-once,
-//     skip offer, celebration offer cadence, first-gold gift, power-ups, interstitial placement rule, payout, ad unlocks
+//     skip offer, celebration offer cadence, first-gold gift, power-ups, interstitial placement rule, payout (medal bonus
+//     once per medal), ad unlocks
 //  2. interstitial frequency (Bridge-like timing in the web stand-in + our placement rules) → frequency_log.txt
 //  3. boosted-run rule: time-affecting power-ups → no medal / record / leaderboard, cash still paid; magnet + double are not boosted
 //  4. revive, shield, nitro in a ride
@@ -20,7 +21,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const RETURNING = {
   v: 4, wallet: 2450, onboarded: true,
-  levels: { 1: { best: 52.1, medal: 'gold', score: 2100, coins: 80 }, 2: { best: 61.4, medal: 'silver', score: 1800, coins: 70 }, 3: { best: 70.2, medal: 'bronze', score: 900, coins: 40 } },
+  // (v = track version, save.ts TRACK_VERSION: times without it are from the old tracks and are reset on load)
+  levels: { 1: { best: 52.1, medal: 'gold', score: 2100, coins: 80, v: 2 }, 2: { best: 61.4, medal: 'silver', score: 1800, coins: 70, v: 2 }, 3: { best: 70.2, medal: 'bronze', score: 900, coins: 40, v: 2 } },
   stats: { runs: 6, finishes: 3, playSec: 200 }, firstGold: true, powerups: { magnet: 2, double: 1, revive: 1, shield: 1, nitro: 1 },
   daily: { last: -1, streak: 0 }, celOffer: { since: 0, last: false },
 };
@@ -42,9 +44,14 @@ async function open(save, q = '', vp = { width: 390, height: 844 }) {
 async function fastFinish(page) {
   await page.evaluate(() => {
     const r = window.__rr, H = r.loop.hooks; r.loop.stop();
-    r.skipCountdown(); r.setAutopilot(true, 99);
-    let n = 0; while (r.race.state !== 'finished' && n < 60 * 300) { H.step(1 / 60); n++; if (n % 6 === 0) H.render(1, 0.1); }
+    r.race.waitForGas = false; r.skipCountdown(); r.setAutopilot(true, 99);
+    let n = 0; while (r.race.state !== 'finished' && n < 60 * 300) {
+      H.step(1 / 60); n++; if (n % 6 === 0) H.render(1, 0.1);
+      // a revive prompt holds the respawn until it is answered: decline, like a player tapping NO THANKS
+      if (r.revive.isOpen) document.querySelector('.revive [data-act=no]').click();
+    }
     r.setAutopilot(false); r.loop.start();
+    if (r.race.state !== 'finished') throw new Error(`level ${r.level.id} not finished after 300 s, at ${Math.round(r.prog.distance)} m`);
   });
   await page.waitForFunction(() => window.__rr.flow.screen === 'results', null, { timeout: 20000 });
   await wait(700);
@@ -95,13 +102,16 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
     d = fresh(); d.wallet = 100; out.power = [R.buyPowerup(d, 'magnet'), d.wallet, d.powerups.magnet, R.buyPowerup(d, 'shield')];
     // interstitial placement rule
     const A = R.interstitialAllowed;
-    out.inter = [A({ riding: false, firstSessionFirstLevel: false, sinceRewarded: 1e9 }), A({ riding: true, firstSessionFirstLevel: false, sinceRewarded: 1e9 }),
-      A({ riding: false, firstSessionFirstLevel: true, sinceRewarded: 1e9 }), A({ riding: false, firstSessionFirstLevel: false, sinceRewarded: 89 }), A({ riding: false, firstSessionFirstLevel: false, sinceRewarded: 91 })];
+    out.inter = [A({ riding: false }), A({ riding: true })];
     // payout: finish 50 + medal + track + stunts; boosted: no medal bonus; double ×2
     d = fresh(); const p1 = R.payout(d, 'gold', 40, 30, { boosted: false, double: false });
     const p2 = R.payout(d, 'gold', 40, 30, { boosted: true, double: false });
     const p3 = R.payout(d, 'silver', 40, 30, { boosted: false, double: true });
-    out.payout = { p1: p1.total, p2: p2.total, p3: p3.total };
+    // the medal bonus is paid once per medal: silver, then gold pays the difference, then gold again pays none
+    const m1 = R.payout(d, 'silver', 0, 0, { boosted: false, double: false, id: '1' }, { prevMedalRank: 0 });
+    const m2 = R.payout(d, 'gold', 0, 0, { boosted: false, double: false, id: '1' }, { prevMedalRank: 2 });
+    const m3 = R.payout(d, 'gold', 0, 0, { boosted: false, double: false, id: '1' }, { prevMedalRank: 3 });
+    out.payout = { p1: p1.total, p2: p2.total, p3: p3.total, silver: m1.medal, upgrade: m2.medal, again: m3.medal, gold: p1.medal };
     // unlock by ads: progress saved, unlocks at the tier's count; buying
     d = fresh(); const hip = R.itemById('cel_hiphop'), dance = R.itemById('cel_dance');
     const a1 = R.addAdView(d, hip), prog1 = d.adProgress.cel_hiphop, a2 = R.addAdView(d, hip), a3 = R.addAdView(d, hip);
@@ -122,8 +132,9 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
   ok('try-a-celebration: never without rewarded ads', r.offer.none.every((v) => !v), r.offer.none);
   ok('first gold gift: one locked celebration, once', !!r.gift.first && r.gift.owned && r.gift.second === null, r.gift);
   ok('power-ups: bought with cash, stock +1, no buy when poor', r.power.join() === 'true,40,1,false', r.power);
-  ok('interstitial rule: ok / riding / first level of first session / 89 s after rewarded / 91 s', r.inter.join() === 'true,false,false,false,true', r.inter);
+  ok('interstitial rule: at every break, never while riding (timing is Bridge\'s: decisions 2026-12-15 / 12-18)', r.inter.join() === 'true,false', r.inter);
   ok('payout: gold 200, boosted 120 (no medal bonus), silver doubled 320', r.payout.p1 === 200 && r.payout.p2 === 120 && r.payout.p3 === 320, r.payout);
+  ok('payout: medal bonus once (silver → gold pays the difference, gold again pays none)', r.payout.silver > 0 && r.payout.silver + r.payout.upgrade === r.payout.gold && r.payout.again === 0, r.payout);
   ok('ad unlock: progress saved 1/3, unlocks on the 3rd view, progress cleared', r.ads.prog1 === 1 && !r.ads.a1.unlocked && r.ads.a3.unlocked && r.ads.owned && r.ads.progAfter === null, r.ads);
   ok('buy: too poor / ad-only / ok / owned / coming soon', r.buy.join() === 'poor,adOnly,ok,owned,soon,200', r.buy);
   ok('no page errors (rules)', errs.length === 0, errs);
@@ -140,7 +151,7 @@ const note = (m) => { freq.push(m); console.log('   ' + m); };
   await page.click('.results [data-act=next]'); await wait(700);
   const l = logs.map((x) => x.text).filter((t) => /interstitial/.test(t));
   note('first session, level 1 → NEXT: ' + (l.join(' | ') || '(nothing)'));
-  ok('freq: no interstitial after level 1 of the first session', l.some((t) => /blocked by placement rules/.test(t)) && !l.some((t) => /fake interstitial/.test(t)), l);
+  ok('freq: first session, level 1 → NEXT: asked for, held back by the 60 s initial delay', l.some((t) => /requested/.test(t)) && l.some((t) => /skipped: frequency limit/.test(t)) && !l.some((t) => /fake interstitial/.test(t)), l);
   await ctx.close();
 }
 {
@@ -159,21 +170,19 @@ const note = (m) => { freq.push(m); console.log('   ' + m); };
   ok('freq: none inside the initial delay', /skipped: frequency limit/.test(g) && !/fake interstitial/.test(g), g);
   g = await step('after the initial delay (clock +61 s)', () => { window.__rr.platform.t0 -= 61000; });
   ok('freq: shown after the initial delay', /fake interstitial 'level_completed'/.test(g), g);
-  g = await step('right after that one (gap 180 s)');
-  ok('freq: none inside the 180 s gap', /skipped: frequency limit/.test(g) && !/fake interstitial/.test(g), g);
-  // a completed rewarded ad (DOUBLE) → none for 90 s
-  await page.evaluate(() => { window.__rr.platform.lastInterstitial -= 181000; });
+  g = await step('right after that one (gap 90 s)');
+  ok('freq: none inside the 90 s gap', /skipped: frequency limit/.test(g) && !/fake interstitial/.test(g), g);
+  // a completed rewarded ad (DOUBLE) does not hold interstitials back: no timing rule of our own (decision 2026-12-18)
+  await page.evaluate(() => { window.__rr.platform.lastInterstitial -= 91000; });
   await ride(page, '2'); await fastFinish(page);
   await page.click('.results [data-act=double]'); await wait(900);
   let n = inter().length;
   await page.click('.results [data-act=next]'); await wait(600);
   g = inter().slice(n).join(' ');
   note(`gap over, but a rewarded ad (DOUBLE) just completed: ${g || '(nothing)'}`);
-  ok('freq: none within 90 s after a rewarded ad', /blocked by placement rules/.test(g) && !/fake interstitial/.test(g), g);
-  g = await step('91 s after the rewarded ad', () => { const f = window.__rr.flow; f.lastRewarded -= 91000; });
-  ok('freq: shown again 91 s after the rewarded ad', /fake interstitial 'level_completed'/.test(g), g);
+  ok('freq: gap over → shown, also after a rewarded ad', /fake interstitial 'level_completed'/.test(g), g);
   // leaving a level to the menu
-  await page.evaluate(() => { window.__rr.platform.lastInterstitial -= 181000; });
+  await page.evaluate(() => { window.__rr.platform.lastInterstitial -= 91000; });
   await ride(page, '3'); await wait(1500);
   n = inter().length;
   const during = inter().length;
@@ -242,7 +251,7 @@ writeFileSync(OUT + '/frequency_log.txt', freq.join('\n') + '\n');
   // revive prompt after a crash mid-run (a REVIVE TOKEN picked on the strip)
   await page.evaluate(() => window.__rr.mods.toggle('revive'));
   await ride(page, '2');
-  await page.evaluate(() => { const r = window.__rr; r.skipCountdown(); r.setAutopilot(true, 99); });
+  await page.evaluate(() => { const r = window.__rr; r.race.waitForGas = false; r.skipCountdown(); r.setAutopilot(true, 99); });
   await wait(5000);
   await page.evaluate(() => { const r = window.__rr; r.setAutopilot(false); r.crash.crash('debug'); });
   await wait(600);
@@ -259,7 +268,7 @@ writeFileSync(OUT + '/frequency_log.txt', freq.join('\n') + '\n');
   // shield: a real crash reason is absorbed once
   await page.evaluate(() => { const r = window.__rr; r.mods.toggle('shield'); });
   await ride(page, '2');
-  await page.evaluate(() => { const r = window.__rr; r.skipCountdown(); r.setAutopilot(true, 99); });
+  await page.evaluate(() => { const r = window.__rr; r.race.waitForGas = false; r.skipCountdown(); r.setAutopilot(true, 99); });
   await wait(4000);
   const sh = await page.evaluate(() => { const r = window.__rr; r.crash.crash('impact'); return { crashed: r.crash.crashed, shield: r.mods.shield, boosted: r.mods.boosted }; });
   await wait(300);
