@@ -126,23 +126,28 @@ interface Platform {
   offline (`scripts/bake_env.mjs`, no PMREM at startup), fonts subset to the characters in use.
 - After gameReady, nothing blocking the ride: full sky (2048, then 4096 on medium / high), full cloud sea, rider
   clips, full bike + helmet geometry and all full textures swapped in place (`scene/modelStream.ts`), the rest of the
-  track deck (first 600 m built before the start, then 4 ms per frame; built at once if the bike gets within 250 m of
-  the end of the built part, e.g. after a respawn).
+  track deck (first 600 m built before the start, then small steps of about 4 ms on every second frame; built at once if
+  the bike gets within 250 m of the end of the built part, e.g. after a respawn).
+- One heavy thing at a time after gameReady (2026-12-23): late shaders one by one → big sky, uploaded in strips → full
+  models. Together they froze the first second of a ride. `keepPrograms()` keeps every shader program when a level closes
+  (three deleted them and the next level compiled the same ones again); the honeycomb pipe's are compiled in a menu.
 - Work overlaps instead of queueing (2026-12-20): the level is generated and its meshes built while the models and the
   physics engine download (track colliders wait in `Track.addCollider` until `track.attach(physics)`); the shaders start
   compiling as soon as the level is prepared, and the ragdoll warm-up runs meanwhile. The shadow pass's shaders are
   compiled the same way (`scene/depthMaterials.ts`: startCompile / programsReady; three's compileAsync skips them and
   waits for only one program per material). Cash, obstacles, sparks and the bike trail are added right after gameReady.
   Keep shader variants few: `__rr.programs()` with `?debug` lists them.
-- Real players' load times: one `load_timing` event through Bridge analytics at gameReady, `load_interrupted` if the
-  player leaves or switches away before it (fields: `loadTimings()` in `debug/loadReport.ts`). Both carry the version
+- Analytics are off by default (2026-12-23). Only on Playgama's own platform: one `load_timing` event through Bridge
+  analytics at gameReady, `load_interrupted` if the player leaves or switches away before it (fields: `loadTimings()` in `debug/loadReport.ts`). Both carry the version
   from game/package.json, as do Playgama's error reports: raise it for every upload.
-  Bridge sends its queue every 30 s and when the page is hidden or left; it never sends from localhost, and it sends
-  nothing itself on YouTube, Facebook, Poki, Reddit, GameSnacks and GameDistribution (external calls are off there).
+  Everywhere else `sendAnalyticsEvents: false` (playgama-bridge-config.json) silences Bridge's own events too. Bridge never
+  sends from localhost, so check with `scripts/network_log.mjs`, which runs a build under another host name, logs every
+  outside request and blocks it.
 - First launch: no countdown, the ride starts on the first gas; retries and later levels count down 1.5 s.
 - `npm run build` ends with `scripts/check_size.mjs`: lists the first-load files with their brotli size, warns above
   1536 KiB, fails above 1750 KiB. `npm run build:loadtest` + `npm run load:profile` measure the real waterfall and
-  timeline (desktop and Fast 4G + 4× CPU, 3 runs, medians); `?loadreport` logs the same in the console and F3 overlay.
+  timeline (desktop and Fast 4G + 4× CPU, 3 runs, medians); `?loadreport` logs the same in the console and F3 overlay, and shows FPS numbers
+  on screen for phone tests (average, lowest, frames over 50 ms of the current ride; its own chunk, never loaded for players).
 
 ## Rider integration (port from the test page, see assets/TECH_NOTES.md)
 - Single-key pose clips (9 ride poses) blended manually per frame by gameplay state (ground/air/turn/wheelie/stunt).

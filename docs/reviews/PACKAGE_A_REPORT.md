@@ -101,7 +101,7 @@ Phone profile: portrait, CPU slowed 4×. Landscape: level 1 40 / 7 → 38 / 7, l
 | Older shop and rewards test (`m8_test`) | Not run; it was already out of date |
 
 ## Known issues
-1. **Browser page crashes in tests, cause unknown.** On this laptop the audio test makes Chrome's page crash every time, on the old build too. The bridge test also crashed it. In 80-second rides, and in 32 starts of the new and old builds, it did not happen. Brave finished the audio test, but crashed once in the bridge test. Watch for it in play-tests.
+1. **Browser page crashes in tests: a false alarm (corrected later on 2026-12-23).** The game was not crashing. The time limit used to run the tests killed the browser's processes, and Chrome reports that as a page crash. An empty page with no game does the same. Without the limit, the full audio test (3 runs) and the bridge test (2 runs) finish with no crash.
 2. **Level 3's last mega ramp** traps some casual riders. The bike levels itself on level 1's mega ramp only, as approved.
 3. **Backflips on level 1's mega ramp** still crash if BRAKE is released early (1.6 s or less).
 4. **Frame drops remain,** and nothing here has been measured on a real phone.

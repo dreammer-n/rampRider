@@ -665,3 +665,15 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   up to 0.5 s).
 - 2026-12-23: **Rendering.** Auto quality uses a 1024 shadow map at most (2048 only when the player picks High), the sky dome is
   drawn after the track, the road no longer casts a shadow, and the three cloud layers are one draw call.
+- 2026-12-23 (after Package A): **Analytics off by default** (user decision). Only the load-time events are sent, and only on
+  Playgama's own platform, through Bridge. `sendAnalyticsEvents: false` in playgama-bridge-config.json also turns off
+  Bridge's own events everywhere else; on Playgama's platform Bridge still sends its own session events (no switch for that).
+  Checked by `scripts/network_log.mjs`.
+- 2026-12-23 (after Package A): **Best times on levels 1–4 reset once** (user decision: their tracks changed). Medals, cash, stunt
+  scores and unlocks stay. Each saved record carries its track version (`TRACK_VERSION` in save.ts): raise a level's number
+  whenever its track changes and its old times go by themselves.
+- 2026-12-23 (after Package A): **Mega ramps stay manual on levels 2–4 for now** (user decision). If 2 or more play-testers tip over
+  on the last ramp of level 2 or 3, self-levelling is extended to levels 2 and 3 only.
+- 2026-12-23 (after Package A): **Work spread out at the start of a ride.** The shaders that load late compile one at a time, then the
+  big sky (uploaded in strips), then the full models; the deck ahead is built in small steps once the shaders are done. Shader
+  programs are kept when a level is closed. The honeycomb pipe's shaders are compiled in a menu.
