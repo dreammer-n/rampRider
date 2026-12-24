@@ -23,6 +23,7 @@ import { createTrackMaterials } from './track/materials';
 import { buildTrack, type Track } from './track/TrackBuilder';
 import { buildGates, type Gates } from './track/gates';
 import { buildDecor, type Decor } from './track/decor';
+import { tubeSample } from './track/tube';
 import { LEVELS, levelById, nextLevel, segmentsFor } from './levels';
 import type { GeneratedLevel, LevelConfig } from './track/generator';
 import { Race, formatTime } from './gameplay/Race';
@@ -43,7 +44,7 @@ import { BikeController, BIKE, type BikeControls } from './bike/BikeController';
 import { BikeVisual } from './bike/BikeVisual';
 import { ChaseCamera } from './camera/ChaseCamera';
 import { createEnvironment } from './scene/environment';
-import { programsReady, startCompile } from './scene/depthMaterials';
+import { keepPrograms, programsReady, startCompile } from './scene/depthMaterials';
 import { DebugOverlay } from './debug/overlay';
 import { Progress } from './gameplay/Progress';
 import { autopilot } from './debug/autopilot';
@@ -120,6 +121,9 @@ async function boot() {
   };
   document.addEventListener('visibilitychange', onHide, true);   // capture: before Bridge sends its last batch
   $('loading').classList.remove('pre');
+  // the riding HUD is drawn once behind the loading screen: the browser compiles its own shaders for it while the models
+  // download, not in the first second of the ride (0.15-0.4 s frozen on a laptop). flow.start() shows or hides it for real
+  for (const id of ['hud', 'icons']) $(id).hidden = false;
   const fontsReady = loadFonts();
   // ---- audio (M6): nothing plays before the first tap; the platform owns audio on/off, pause and ads
   const audio = new GameAudio();
@@ -447,6 +451,7 @@ async function boot() {
   };
   /** Swap the track for another level (no page reload). */
   const loadLevel = (cfg: LevelConfig) => {
+    keepPrograms(renderer);   // before the old level's materials go
     track.dispose(physics);
     obstacles?.dispose();
     pickups?.dispose();
@@ -479,6 +484,14 @@ async function boot() {
     stuntUi.boost(performance.now());
   });
   const sparks = new Sparks();
+  /** the honeycomb pipe's shaders: only later levels have one, so they are compiled in a menu, never during a ride */
+  let tubesWarm = false, modelsIn = false;
+  const warmTubes = () => {
+    modelsIn ||= loaded;
+    if (tubesWarm || !modelsIn || mode !== 'menu') return;
+    tubesWarm = true;
+    startCompile(renderer, tubeSample(), scene, cam.camera);
+  };
   scene.add(sparks.points);
   let scraping = false, scrapeT = 0;
   const scrapeEv = { active: false, speed: 0 };
@@ -543,7 +556,7 @@ async function boot() {
     },
     setMode: (m) => {
       mode = m; setRideUi(m === 'ride');
-      if (m === 'menu') { ctlHints.hide(); raceUi.clear(); stuntUi.clear(); revive.close(); crash.hold = false; pendingRevive = null; trail.clear(); }
+      if (m === 'menu') { ctlHints.hide(); raceUi.clear(); stuntUi.clear(); revive.close(); crash.hold = false; pendingRevive = null; trail.clear(); warmTubes(); }
     },
     park: (where) => {
       if (where === 'deck') {
@@ -670,11 +683,13 @@ async function boot() {
   let comboRev = -1, comboText = '';
   let lod: 0 | 1 = 0, crashCam = false;
   const topPose = () => { let k = 0; for (let i = 1; i < POSES.length; i++) if (rider.weights[i] > rider.weights[k]) k = i; return POSES[k]; };
+  /** the shaders that compile just after the start are done (the deck ahead can wait for them: the first 600 m exist) */
+  let lateDone = false, buildTurn = false;
   const speedEl = $('speedVal');
   let shownSpeed = -1;
   function render(alpha: number, frameDt: number) {
     loadReport.frame();
-    if (track.building) track.buildMore(TRACK_SLICE_MS);
+    if (track.building && lateDone && (buildTurn = !buildTurn)) track.buildMore(TRACK_SLICE_MS);   // every second frame
     const s = input.state;
     if (s.camera) cam.toggle();
     if (s.debug) debug.toggle();
@@ -807,24 +822,34 @@ async function boot() {
     $('loading').remove(); analytics.ready(); platform.gameReady(); readyAt = performance.now(); loadReport.ready();
     loaded = true;
     platform.track('load_timing', loadTimings());
-    for (const o of late) startCompile(renderer, o, scene, cam.camera);
-    void programsReady(renderer).then(() => {
-      // (another level may have been opened meanwhile: its own objects are in the scene already)
-      scene.add(...(track === firstTrack ? late : [trail.mesh, sparks.points]));
-    });
+    void (async () => {
+      // one at a time: compiled together they kept every core busy and froze the first second of the ride (0.4 s frames).
+      // The big sky and the full models wait until this is done
+      for (const o of late) {
+        // (another level may have been opened meanwhile: its own objects are in the scene already)
+        if (track !== firstTrack && o !== trail.mesh && o !== sparks.points) continue;
+        startCompile(renderer, o, scene, cam.camera);
+        await programsReady(renderer);
+        if (track === firstTrack || o === trail.mesh || o === sparks.points) scene.add(o);
+        await breathe();
+      }
+      lateDone = true;
+      env.streamIn();
+      setTimeout(streamModels, 1500);
+    })();
   }, LOADER_FADE_MS);
   // after gameReady, in order: sky + cloud sea at full size, celebration clips, full model textures. Nothing here
   // blocks the ride; each piece swaps in when it arrives (same shaders, no recompile)
-  setTimeout(() => env.streamIn(), 400);
-  setTimeout(() => {
+  const streamModels = () => {
     const t = performance.now(), roots = [scene];
     Promise.all([
       streamModel(loader, bikeFullUrl, roots, { geometry: true }),
       streamModel(loader, helmetFullUrl, roots, { geometry: true }),
       streamModel(loader, riderTexUrl, roots, { geometry: false }),
     ]).then((r) => console.info(`[ramp-rider] full models: ${r.reduce((a, b) => a + b.parts, 0)} parts, ${r.reduce((a, b) => a + b.textures, 0)} textures in ${(performance.now() - t).toFixed(0)} ms`))
-      .catch((e) => console.warn('[ramp-rider] full models not loaded', e));
-  }, 2500);
+      .catch((e) => console.warn('[ramp-rider] full models not loaded', e))
+      .then(warmTubes);
+  };
   // celebration clips (≈140 KB): fetched once the game is running, bound to the rider when they arrive
   setTimeout(() => {
     const t = performance.now();

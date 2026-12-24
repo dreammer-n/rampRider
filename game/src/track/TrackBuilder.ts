@@ -297,7 +297,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
 
   // chunk accumulators
   let geo = new Geo(), chunkStart = 0, chunkNo = 0;
-  const flush = () => {
+  const flush = function* () {
     if (geo.idx.length) {
       const mesh = new THREE.Mesh(geo.geometry(), mats.concrete);
       mesh.name = 'track_' + chunkNo;
@@ -307,17 +307,19 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
       useVariantDepth(mesh);
       track.group.add(mesh);
       track.triangles += geo.idx.length / 3;
+      yield;
     }
     if (geo.cidx.length) track.addCollider(new Float32Array(geo.cpos), new Uint32Array(geo.cidx), 0.9);
     geo = new Geo(); chunkNo++;
   };
 
-  // deck geometry + colliders, one segment at a time (resumable)
+  // deck geometry + colliders, one segment at a time; each `yield` is a point where the work can stop until the next frame
+  // (a whole segment, or a chunk's mesh plus its collider, took 20-40 ms in one go)
   let si = 0;
-  const buildSeg = () => {
+  const buildSeg = function* () {
     const seg = segs[si], frames = all[si];
     if (seg.section === 'none') return;
-    if (frames[frames.length - 1].s - chunkStart > CHUNK) { flush(); chunkStart = frames[0].s; }
+    if (frames[frames.length - 1].s - chunkStart > CHUNK) { yield* flush(); yield; chunkStart = frames[0].s; }
 
     // cross-section(s) per frame: the width eases between segments, so the deck and its lips never step sideways
     const partsOf = frames.map((f) => crossParts(seg, f));
@@ -349,6 +351,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
         continue;   // next part
       }
       geo.grid(frames.map((f, r) => csAt(r).map(([x, y]) => at(f, x, y))), (r, c) => [lats[r][c], frames[r].s / TEX], seg.style === 'ribbon' ? COL_ASPHALT : COL_TOP, true);
+      yield;
 
       // every 4th frame (2 m) is enough for the skirts; the driving surface keeps full resolution
       const coarse = frames.map((_, i) => i).filter((i) => i % 4 === 0 || i === frames.length - 1);
@@ -363,6 +366,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
       for (const [ab, col] of skirt) {
         geo.grid(coarse.map((r) => { const [a, b] = ab(r); return [at(frames[r], a[0], a[1]), at(frames[r], b[0], b[1])]; }),
           (r, c) => [frames[coarse[r]].s / TEX, (ab(coarse[r])[c][1]) / TEX], col, false);
+        yield;
       }
 
       // end caps where the surface stops (gaps, section changes, track ends) or the slab thickness changes
@@ -416,25 +420,23 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
       geo.quad([wp(-W, 2.4, 0), wp(W, 2.4, 0), wp(W, 2.4, 0.6), wp(-W, 2.4, 0.6)], f.up, COL_SIDE, true);
     }
   };
+  const work = (function* () {
+    while (si < segs.length) { yield* buildSeg(); si++; yield; }
+    yield* flush();
+  })();
   track.buildMore = (ms) => {
     const t0 = performance.now();
-    while (si < segs.length) {
-      buildSeg();
-      si++;
-      if (performance.now() - t0 >= ms) break;
-    }
-    if (si < segs.length) {
-      // built so far: up to the start of the open chunk (its geometry is flushed later)
-      track.builtTo = chunkStart;
-      return false;
-    }
-    flush();
-    track.builtTo = Infinity;
-    return true;
+    do {
+      if (work.next().done) { track.builtTo = Infinity; return true; }
+    } while (performance.now() - t0 < ms);
+    // built so far: up to the start of the open chunk (its geometry is flushed later)
+    track.builtTo = chunkStart;
+    return false;
   };
   // the first stretch now (whole segments, then up to the end of the chunk being filled so it is flushed too)
-  while (si < segs.length && all[si][0].s < firstMetres) { buildSeg(); si++; }
-  if (si < segs.length) { flush(); chunkStart = all[si][0].s; track.builtTo = chunkStart; }
+  const now = (g: Generator) => { while (!g.next().done); };
+  while (si < segs.length && all[si][0].s < firstMetres) { now(buildSeg()); si++; }
+  if (si < segs.length) { now(flush()); chunkStart = all[si][0].s; track.builtTo = chunkStart; }
   else track.buildMore(Infinity);
 
   return track;

@@ -56,6 +56,18 @@ function materials(): [THREE.MeshBasicMaterial, THREE.MeshStandardMaterial] {
   return [shellMat, frameMat!];
 }
 
+/** Tiny stand-ins using the pipe's materials: compiled ahead of the first level that has one (main.ts). */
+export function tubeSample(): THREE.Group {
+  const g = new THREE.Group(), [sm, fm] = materials();
+  for (const mat of [sm, fm]) {
+    const geo = new THREE.PlaneGeometry(0.01, 0.01), m = new THREE.Mesh(geo, mat);
+    if (mat === sm) geo.deleteAttribute('normal');   // like the real shell: the same shader variant
+    else { geo.deleteAttribute('uv'); m.receiveShadow = true; }
+    g.add(m);
+  }
+  return g;
+}
+
 /** Closed outline of the tube (lateral x, height y): floor, right wall up and over, top, left wall down. */
 function profile(F: number): { pts: P2[]; nrm: P2[] } {
   const pts: P2[] = [[-F, 0], [0, 0], [F, 0]];

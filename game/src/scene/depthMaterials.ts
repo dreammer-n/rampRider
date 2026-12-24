@@ -78,6 +78,16 @@ export function startCompile(renderer: THREE.WebGLRenderer, root: THREE.Object3D
   compileShadowPass(renderer, root, scene, camera);
 }
 
+const kept = new WeakSet<object>();
+/**
+ * Keep every shader program compiled so far for the rest of the session. A level change disposes its materials, and three
+ * then deletes programs nobody uses: the next level compiled the very same ones again, inside its first frames (0.3 s on
+ * a laptop). The number of different programs is small and fixed, so this cannot grow without end.
+ */
+export function keepPrograms(renderer: THREE.WebGLRenderer): void {
+  for (const p of (renderer.info.programs ?? []) as unknown as { usedTimes: number }[]) if (!kept.has(p)) { kept.add(p); p.usedTimes++; }
+}
+
 /**
  * Resolves when every program requested so far is compiled. (renderer.compileAsync only waits for the last program of
  * each material: a material with plain and instanced users then stalled the first frame, ≈ 0.6 s on a laptop.)

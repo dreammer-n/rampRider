@@ -209,6 +209,7 @@ export class Obstacles {
       const mesh = new THREE.Mesh(g, mat);
       mesh.name = 'obst_static';
       mesh.castShadow = mesh.receiveShadow = true;
+      useVariantDepth(mesh);
       this.group.add(mesh);
       this.triangles += g.getAttribute('position').count / 3;
     }

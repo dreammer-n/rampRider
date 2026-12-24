@@ -28,6 +28,7 @@ export class GameLoop {
       let dt = (now - this.last) / 1000;
       this.last = now;
       if (dt > 0.25) dt = 0.25;
+      else if (dt < 0) dt = 0; // the first frame's timestamp can be older than start(): never owe time
       const t0 = performance.now();
       this.hooks.frame?.();
       if (!this.paused) {

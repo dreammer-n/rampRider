@@ -161,6 +161,27 @@ export function createEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Sc
     t.needsUpdate = true;
     return t;
   };
+  /**
+   * Uploads a big picture a strip per frame, then returns the finished texture: 4096×2048 in one go froze a frame for
+   * 0.15 s in the middle of the ride (integrated laptop GPU).
+   */
+  const uploadInStrips = async (src: THREE.Texture) => {
+    const img = src.image as ImageBitmap, rows = Math.max(32, Math.floor((512 * 1024) / img.width));
+    const dst = domeTex(new THREE.Texture(img));
+    dst.flipY = false;
+    dst.source.dataReady = false;   // storage only
+    dst.needsUpdate = true;
+    renderer.initTexture(dst);
+    dst.generateMipmaps = false;    // once, with the last strip
+    const box = new THREE.Box2(), at = new THREE.Vector2();
+    for (let y = 0; y < img.height; y += rows) {
+      await new Promise((r) => requestAnimationFrame(r));
+      box.min.set(0, y); box.max.set(img.width, Math.min(img.height, y + rows));
+      dst.generateMipmaps = box.max.y === img.height;
+      renderer.copyTextureToTexture(src, dst, box, at.set(0, y));
+    }
+    return dst;
+  };
   /** the dome picture (same shader whatever the image size: swapping never recompiles) */
   const setDome = (tex: THREE.Texture) => {
     const old = skyMat.uniforms.map.value as THREE.Texture | null;
@@ -183,13 +204,13 @@ export function createEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Sc
   const loadHi = () => {
     if (hiLoaded || !ready || tier === 'low' || renderer.capabilities.maxTextureSize < 4096) return;
     hiLoaded = true;
-    void skyTex(skyHiUrl).then(setDome);
+    void skyTex(skyHiUrl).then(uploadInStrips).then(setDome);
   };
   const streamIn = () => {
     if (ready) return;
     ready = true;
     // the 2048 dome, then the 4096 one where the quality tier allows; the cloud sea's full tile alongside
-    void skyTex(skyLoUrl).then((tex) => { setDome(tex); loadHi(); });
+    void skyTex(skyLoUrl).then(uploadInStrips).then((tex) => { setDome(tex); loadHi(); });
     clouds.streamIn();
   };
 

@@ -19,6 +19,10 @@ export class StuntUi {
   private until = 0;
   private boostUntil = 0;
 
+  /** The cash counter pops once when the HUD first shows (bike still standing): the browser prepares the scaled counter
+   *  then, not at the first pick-up in full ride (a 0.1 s hitch). */
+  constructor() { this.purse.classList.add('pop'); }
+
   /** Per render frame. `liveText` = the combo being built in the air ('' when none). */
   update(coins: number, score: number, liveText: string, nowMs: number): void {
     if (coins !== this.shownCoins) {

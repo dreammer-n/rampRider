@@ -53,9 +53,11 @@ export class CloudLayers {
   private streamed = false;
 
   private loadSea(url: string, done: (t: THREE.Texture) => void): THREE.Texture {
-    const t = new THREE.TextureLoader().load(url, done);
+    return this.seaTexture(new THREE.TextureLoader().load(url, done), true);
+  }
+  private seaTexture(t: THREE.Texture, premultiply: boolean): THREE.Texture {
     t.colorSpace = THREE.NoColorSpace;          // display values, used raw (drawn without tone mapping)
-    t.premultiplyAlpha = true;
+    t.premultiplyAlpha = premultiply;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = Math.min(8, this.maxAniso);
     return t;
@@ -65,7 +67,11 @@ export class CloudLayers {
   streamIn(): void {
     if (this.streamed) return;
     this.streamed = true;
-    this.loadSea(seaUrl, (t) => {
+    // decoded, flipped and premultiplied off the main thread (as an image element the upload froze a frame for 70 ms)
+    new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' }).load(seaUrl, (img) => {
+      const t = this.seaTexture(new THREE.Texture(img), false);
+      t.flipY = false;
+      t.needsUpdate = true;
       const old = this.mat.uniforms.map.value as THREE.Texture;
       this.mat.uniforms.map.value = t;
       old.dispose();
