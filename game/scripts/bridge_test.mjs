@@ -141,6 +141,8 @@ async function adCase(page, name, kind, steps, expectReward, extra) {
   const res = page.evaluate((k) => (k === 'rewarded' ? window.__rr.platform.showRewarded('double_coins') : window.__rr.platform.showInterstitial('level_completed').then(() => 'closed')), kind);
   const open = steps.some(([st]) => st === 'loading' || st === 'opened');
   await wait(page, 220);   // loading → opened
+  // a busy computer can take longer: press nothing before the ad has paused the game (if it never does, the checks below fail)
+  if (open) await page.waitForFunction(() => window.__rr.loop.paused && window.__rr.audio.sys.ctx?.state !== 'running', null, { timeout: 3000, polling: 20 }).catch(() => {});
   // input while the ad is open: key, HUD pause button, Escape (an ad skipped at once never opens: input stays normal)
   if (open) {
     await page.keyboard.down('w');
