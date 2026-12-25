@@ -55,12 +55,13 @@ All values live in `game/src/bike/bikeConfig.ts` (live sliders: F4 in debug buil
   ~17 cm (1 m drop) to full travel (10 m drop) and settle in ~0.4 s without bouncing.
 - **Traction**: tyre friction circle (grip μ 1.15, peak slip 0.14; surfaces: concrete, wood kickers); turning is limited
   by grip, so the bike drifts wide when overcooked; the rear wheel can spin up and power-slide.
-- **Balance**: the game holds the bike upright only within 35° of roll; beyond that gravity tips it over, and past 55°
-  of roll on the ground (or bars touching) it is a crash.
+- **Balance**: the game holds the bike upright within 35° of roll; a bike that tips further while a wheel is on the road
+  swings back onto both wheels and keeps riding.
 - **Air control** scales with air time and launch speed: small hops give almost none, big ramps (≥ 26 m/s) give full
   flip control. No auto-level: the player must bring the bike round. Take-off keeps no leftover spin.
-- **Landing judged** by angle between bike and surface + wheel contact (crash past 50° or impact > 19 m/s into the
-  surface): **Perfect** (small angle, both wheels) → speed bonus + coin bonus; **Good**; **Crash**.
+- **Landing judged** by what touches first. A wheel: always rides on, at any angle (past 40° the bike swings onto both
+  wheels in about 0.3 s and loses up to 25% speed). The rider's head or chest: **Crash**. **Perfect** (small angle, both
+  wheels) → speed bonus + coin bonus; everything else on wheels is **Good**.
 - Lean is cosmetic, rate-limited, follows the real yaw rate. Scraping the frame on the ground throws sparks.
 - Wheelie on the ground with GAS + BRAKE at speed (stunt points per second). Boost pads give a speed burst.
 - **Rider on the bike**: hip-hinged riding posture; the body has inertia (it lags the bike's up/down acceleration,
@@ -69,7 +70,7 @@ All values live in `game/src/bike/bikeConfig.ts` (live sliders: F4 in debug buil
 
 ## Stunts and scoring
 - Front flip, back flip (each full rotation), spins (yaw 360s), barrel rolls if the controls allow.
-- Superman, no-hands (rider stunt poses while airborne; must be released before landing or crash).
+- Superman, no-hands (rider stunt poses while airborne; a pose still held at landing earns nothing).
 - Airtime, wheelie distance, near-miss (passing close to an obstacle), ring fly-through.
 - Combo multiplier: tricks chained in one jump multiply; a perfect landing banks the combo; a crash loses it.
 - On-screen trick text (e.g. "BACKFLIP + SUPERMAN ×2 · PERFECT").
@@ -712,3 +713,7 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   some timings. Rings are solid orange, green once passed (they had washed out to pink and white).
 - 2026-12-25 (user request): **Third camera, close**: right behind the rider's shoulders, looking over the helmet. The camera button
   and C go near → far → close. The choice is saved and is also in Settings (CLOSE / NEAR / FAR). Near stays the default.
+- 2026-12-25 (user request): **A landing on a wheel never crashes, at any angle**; only landing on the rider does
+  (`game/src/bike/righting.ts`). This replaces the 50° landing rule (M2), the 55° roll and handlebar rules (physics pass) and
+  "still posing at touchdown = crash" (M4): a pose held into the ground now earns nothing. Obstacle hits, walls and falls
+  crash as before. No levelling in the air; the bike only swings level once a wheel is on the road.

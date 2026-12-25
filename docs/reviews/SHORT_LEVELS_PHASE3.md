@@ -128,3 +128,20 @@ All pass: rewards 45, ads and saves 89, menu flow 23, input 18 (3 new for the ca
 
 - A real phone, and any human rider.
 - The new sounds (dirt, ice, rainbow road) by ear.
+
+## Update, 2026-12-25: wheel landings always ride on
+A wheel on the road first keeps riding at any angle; landing on the rider's head or chest still crashes. This settles the
+mega jump problem above: with only GAS held, the big jumps on levels 7, 10, 15, 17 and 20 now ride away.
+
+![Nose-first, sideways and tail-first landings](img/short3/wheel_landings.jpg)
+
+| | Before | After |
+|---|---|---|
+| Casual simulated riders finishing (13 levels, 4 rides each) | 34 of 52 | 47 of 52 |
+| Crashes in those rides | 198 | 62 |
+| of which landing angle | 99 | 0 |
+| Obstacle crashes | 61 | 56 |
+
+- 384 test landings (all pitches, four rolls, two headings, two speeds): 296 rode on, 60 landed on the rider and crashed,
+  28 had wheel and rider within 15 cm of each other (not judged), 0 wrong. Run `node scripts/landing_test.mjs`.
+- Clean runs on all 20 levels never trigger it, so medal times stay valid.
