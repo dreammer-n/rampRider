@@ -31,7 +31,7 @@ src/
   audio/                  synth engine + music sequencer, sample player, engine RPM mixer, buses
   ui/                     screens, HUD, responsive touch layout, settings
   save/                   save model, versioning, platform storage
-  levels/                 levels.json (10 seeds + configs + medal times)
+  levels/                 levels.json (names + medal times), short/ (hand-made layouts of the short levels)
   debug/                  overlay (fps, calls, colliders, seed, pose weights) – stripped in prod
 ```
 

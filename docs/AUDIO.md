@@ -81,7 +81,10 @@ V2 and V7 are retired: every crash plays V1, and perfect landings play V5.
 - **Checkpoint:** a two-note chime (rising fifth), the same every time.
 - **Finish:** a short low hit.
 - **Countdown:** ticks and a GO tone.
-- **Boost:** a soft low lift.
+- **Boost:** a soft low lift. Pads in a row (turbo road) climb a scale, one note per pad.
+- **Road materials** (`surfaceSounds.ts`): rolling sound of wood, metal, glass and turbo road, filtered noise chopped at the
+  rate the wheels cross the boards or plates. Concrete stays silent.
+- **Trampoline:** a springy bounce.
 - **Obstacles without a file**: one sound per contact, by material:
   - crate: wooden knock;
   - barrier: heavy low thud;

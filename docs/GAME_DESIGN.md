@@ -681,3 +681,21 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   docs/reviews/SHORT_LEVELS_PHASE1.md). Pieces are built and tested on a dev-only track first (`?level=pieces`).
 - 2026-12-25 (short levels, Phase 1): **Loops hold the bike near their centre line** and carry part of its weight; bends have
   edge blocks twice as high and are sized for 36 m/s. A ball crashes the bike only when the bike rides hard into it; fans never do.
+- 2026-12-25 (short levels, Phase 2): **Levels 1–5 are the new short ones**, laid out by hand in `src/levels/short/` (road pieces and
+  obstacles by name; no generator). Until Phase 3 the game has only these five; the old ten live in git (`work/package-a`).
+- 2026-12-25 (short levels, Phase 2): **Cash halved per level** (user approved): finish $25, medals $10 / $20 / $40, 15 bills per level,
+  placed by hand on the good line. Cash per minute stays about the same.
+- 2026-12-25 (short levels, Phase 2): **Saves of the long levels lose their level records** (times, medals, stunt scores, unlocked levels):
+  every level is new. Cash, items, power-ups, settings, daily reward and totals stay. Save version 5.
+- 2026-12-25 (user request): **The gate shuts completely.** Five green lamps count down, the last one turns yellow, then the doors meet
+  in the middle.
+- 2026-12-25 (user request): **Some obstacles are irregular** (`wild`): four beats of different length and some feints, then the same
+  four again. Only the quiet wait changes; warning and movement always take the same time, and every run of a level gets the same
+  pattern. The first meeting with an obstacle is always regular.
+- 2026-12-25 (user request): **Road materials** differ in look, sound and a little in grip: wooden boards, metal plates (grip 0.9),
+  glass over the clouds (0.9), and the turbo road, whose pads climb a musical scale. **Trampolines** are new: they throw the bike
+  up, never crash it. No material makes one player faster than another: everyone rides the same road.
+- 2026-12-25 (short levels, Phase 2): **Flights over gaps line up with the road** when the rider leaves the steering alone (at most
+  0.25 rad, gently). A take-off a few degrees off line used to end 10 m beside the landing. Landings are 4 m wider than the road.
+- 2026-12-25 (short levels, Phase 2): **A loop gives no speed** beyond what the bike came in with, and its two lanes pass each other
+  with a clear gap. **Scenery:** towers under the road and balloons in the level's colours, one draw call.
