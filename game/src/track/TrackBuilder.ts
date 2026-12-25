@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { PhysicsWorld, RAPIER } from '../physics/world';
 import type { TrackMaterials } from './materials';
-import { sampleSegments, type Frame, type Segment } from './path';
+import { bermAt, sampleSegments, type Frame, type Segment } from './path';
 import type { Surface } from '../bike/bikeConfig';
 import { useVariantDepth } from '../scene/depthMaterials';
+import { drawLook, drawPipe, rgb, ROAD, UNDER, type Look } from './look';
 
 type P2 = [number, number]; // (lateral x: + = right, height y)
 
@@ -52,7 +53,11 @@ const hash = (n: number) => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^
 
 /** Outline(s) of the driving surface at a frame: one polyline, or two for a split piece (left lane, right lane). */
 export function crossParts(seg: Segment, f: Frame): P2[][] {
-  if (!seg.split) return [crossSection(seg, f.width, lipScale(seg, f.s, -1), lipScale(seg, f.s, 1))];
+  if (!seg.split) {
+    const cs = crossSection(seg, f.width, lipScale(seg, f.s, -1), lipScale(seg, f.s, 1));
+    if (seg.berm) { const k = bermAt(seg, f.u); for (const q of cs) if (q[1] > 0) q[1] *= k; }
+    return [cs];
+  }
   const W = f.width, v = Math.max(0, splitVoid(seg, f.u)) / 2, n = 4;
   const lip = (c: number): P2[] => {
     const out: P2[] = [];
@@ -67,9 +72,11 @@ export function crossParts(seg: Segment, f: Frame): P2[][] {
   return [left, right];
 }
 
+const isPipe = (seg: Segment) => seg.style === 'tube' || seg.style === 'pipe';
+
 function crossSection(seg: Segment, W: number, cl = 1, cr = 1): P2[] {
   if (seg.section === 'halfpipe') {
-    const tubeWall = seg.style === 'tube';
+    const tubeWall = isPipe(seg);
     // the pipe: narrow flat floor, walls round to the top (180°) and a ceiling closing it (last point back to the start)
     const F = W / 2, R = tubeWall ? TUBE.radius : 6, maxA = THREE.MathUtils.degToRad(tubeWall ? 180 : 72), deck = 2.5, N = tubeWall ? 18 : 12;
     const right: P2[] = [];
@@ -85,7 +92,7 @@ function crossSection(seg: Segment, W: number, cl = 1, cr = 1): P2[] {
   // banked pieces twist along their length: a wide deck quad between two rows is then a saddle, and its two triangles
   // sag up to 7 cm below the true surface between the rows (a washboard that unloaded the wheels at the bank's entry
   // and exit). Split the deck into ~1 m columns there; flat pieces stay one quad wide.
-  const n = seg.bank ? 12 : 1, pts: P2[] = [[-W / 2, 0]];
+  const n = seg.bank || seg.roll ? 12 : 1, pts: P2[] = [[-W / 2, 0]];
   for (let i = 0; i <= n; i++) pts.push([-W / 2 + 0.5 + ((W - 1) * i) / n, 0]);
   pts.push([W / 2, 0]);
   // curved lips outside the deck width (W stays the flat riding width: obstacles, gates and the autopilot use it);
@@ -179,6 +186,13 @@ class Geo {
     }
   }
 
+  /** One flat face with its own corners (crisp edges), evenly coloured: the texture is sampled at a single clean spot. */
+  face(p: THREE.Vector3[], c: [number, number, number], out: THREE.Vector3): void {
+    const n = _e1.subVectors(p[1], p[0]).cross(_e2.subVectors(p[2], p[0])), base = this.pos.length / 3, flip = n.dot(out) < 0;
+    for (const q of p) this.v(q, 0.3, 0.3, c);
+    for (let i = 1; i < p.length - 1; i++) this.idx.push(base, base + (flip ? i + 1 : i), base + (flip ? i : i + 1));
+  }
+
   geometry(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     const pos = new Float32Array(this.pos);
@@ -194,7 +208,7 @@ class Geo {
 
 const at = (f: Frame, x: number, y: number) => f.pos.clone().addScaledVector(f.right, x).addScaledVector(f.up, y);
 
-const _d = new THREE.Vector3();
+const _d = new THREE.Vector3(), _e1 = new THREE.Vector3(), _e2 = new THREE.Vector3();
 
 
 export interface Checkpoint { frame: number; name: string; speed: number; }
@@ -279,7 +293,7 @@ export class Track {
  * riding (main.ts), so a level starts without waiting for the whole deck. Needs no physics engine: the colliders are
  * created by track.attach(physics).
  */
-export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = Infinity): Track {
+export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = Infinity, look: Look | null = null): Track {
   const track = new Track();
   track.segments = segs;
   const all = sampleSegments(segs, new THREE.Vector3(0, 0, 0), 0);
@@ -288,7 +302,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
     const seg = segs[si], frames = all[si];
     // flatten frames (skip the duplicated first frame of every segment after the first)
     for (let i = si === 0 ? 0 : 1; i < frames.length; i++) {
-      if (seg.section === 'none') track.gapFrames.add(track.frames.length);
+      if (seg.section === 'none' && !seg.deck) track.gapFrames.add(track.frames.length);
       if (i === (si === 0 ? 0 : 1) && seg.checkpoint) track.checkpoints.push({ frame: track.frames.length, name: seg.name, speed: seg.spawnSpeed ?? 0 });
       if (seg.finish && track.finishFrame < 0 && frames[i].s - frames[0].s >= 5) track.finishFrame = track.frames.length;
       track.frames.push(frames[i]);
@@ -323,10 +337,10 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
 
     // cross-section(s) per frame: the width eases between segments, so the deck and its lips never step sideways
     const partsOf = frames.map((f) => crossParts(seg, f));
-    const nParts = partsOf[0].length, thick = deckThickness(seg);
+    const nParts = partsOf[0].length, thick = look ? 0.8 : deckThickness(seg);
     const prev = segs[si - 1], next = segs[si + 1];
     const sec = (x?: Segment) => x?.section ?? 'road';
-    const thickOf = (x?: Segment) => (x && x.section !== 'none' ? deckThickness(x) : thick);
+    const thickOf = (x?: Segment) => (x && x.section !== 'none' && !look ? deckThickness(x) : thick);
     for (let p = 0; p < nParts; p++) {
       const csAt = (r: number) => partsOf[r][p];
       const cs0 = csAt(0);
@@ -350,11 +364,29 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
         geo.grid(frames.map((f) => [at(f, -hs, 0.012), at(f, hs, 0.012)]), (r, c) => [c * TUBE.strip / TEX, frames[r].s / TEX], COL_STRIP, false);
         continue;   // next part
       }
-      geo.grid(frames.map((f, r) => csAt(r).map(([x, y]) => at(f, x, y))), (r, c) => [lats[r][c], frames[r].s / TEX], seg.style === 'ribbon' ? COL_ASPHALT : COL_TOP, true);
+      if (look && isPipe(seg)) {
+        const cr = frames.map((_, r) => r).filter((r) => r % 2 === 0 || r === frames.length - 1);
+        geo.gridCollider(cr.map((r) => csAt(r).map(([x, y]) => at(frames[r], x, y))));
+        geo.grid(frames.map((f) => [at(f, -f.width / 2, 0.005), at(f, f.width / 2, 0.005)]), (r, c) => [(c * frames[r].width) / TEX, frames[r].s / TEX], ROAD, false);
+        yield;
+        drawPipe(geo, frames, look, TUBE.radius, { start: !prev || !isPipe(prev), end: !next || !isPipe(next) });
+        yield;
+        continue;
+      }
+      if (look) {
+        // the raised edges are part of the collider only: the coloured blocks are drawn over them
+        geo.gridCollider(frames.map((f, r) => csAt(r).map(([x, y]) => at(f, x, y))));
+        const flat = csAt(0).map((q, j) => (Math.abs(q[0]) <= frames[0].width / 2 + 1e-4 && Math.abs(q[1]) < 1e-6 ? j : -1)).filter((j) => j >= 0);
+        geo.grid(frames.map((f, r) => flat.map((j) => at(f, csAt(r)[j][0], 0))), (r, c) => [lats[r][flat[c]], frames[r].s / TEX], ROAD, false);
+        yield;
+        if (p === 0) drawLook(geo, seg, frames, look, {
+          gapBefore: prev?.section === 'none' && !prev.deck, gapAfter: next?.section === 'none' && !next.deck, void: seg.split ? (f) => splitVoid(seg, f.u) : undefined,
+        });
+      } else geo.grid(frames.map((f, r) => csAt(r).map(([x, y]) => at(f, x, y))), (r, c) => [lats[r][c], frames[r].s / TEX], seg.style === 'ribbon' ? COL_ASPHALT : COL_TOP, true);
       yield;
 
       // every 4th frame (2 m) is enough for the skirts; the driving surface keeps full resolution
-      const coarse = frames.map((_, i) => i).filter((i) => i % 4 === 0 || i === frames.length - 1);
+      const coarse = frames.map((_, i) => i).filter((i) => i % (seg.loop ? 1 : 4) === 0 || i === frames.length - 1);
       const edge = (r: number, side: number): P2 => { const cs = csAt(r); return side < 0 ? cs[0] : cs[cs.length - 1]; };
 
       // skirts: each edge of the outline below the surface is its own strip (sharp corners)
@@ -363,9 +395,10 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
         [(r) => [[edge(r, 1)[0], yMin], [edge(r, -1)[0], yMin]], COL_UNDER],
         [(r) => [[edge(r, -1)[0], yMin], edge(r, -1)], COL_SIDE],
       ];
-      for (const [ab, col] of skirt) {
+      for (const [ab, col0] of skirt) {
+        const col = look ? (seg.loop && col0 === COL_UNDER ? rgb(look.b, 0.85) : UNDER) : col0;
         geo.grid(coarse.map((r) => { const [a, b] = ab(r); return [at(frames[r], a[0], a[1]), at(frames[r], b[0], b[1])]; }),
-          (r, c) => [frames[coarse[r]].s / TEX, (ab(coarse[r])[c][1]) / TEX], col, false);
+          (r, c) => (look ? [0.3, 0.3] : [frames[coarse[r]].s / TEX, (ab(coarse[r])[c][1]) / TEX]), col, false);
         yield;
       }
 

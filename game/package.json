@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/check_size.mjs dist",
     "build:loadtest": "tsc --noEmit && vite build --mode loadtest --outDir dist-loadtest && node scripts/check_size.mjs dist-loadtest",
+    "build:pieces": "tsc --noEmit && vite build --mode pieces --outDir dist-pieces",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "assets:opt": "node scripts/optimize_glb.mjs && node scripts/verify_opt_glb.mjs && node scripts/make_env_small.mjs && node scripts/bake_env.mjs && node scripts/subset_fonts.mjs",

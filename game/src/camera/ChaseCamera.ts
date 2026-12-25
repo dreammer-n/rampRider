@@ -15,7 +15,16 @@ const _dir = new THREE.Vector3(), _want = new THREE.Vector3(), _target = new THR
 const _vel = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 
+/** Where the camera goes on road that leaves the horizontal (loop, wall ride): a point behind the bike along the road. */
+export interface RoadView { k: number; loop: boolean; eye: THREE.Vector3; up: THREE.Vector3; }
+
+const _up = new THREE.Vector3(), _eye = new THREE.Vector3();
+
 export class ChaseCamera {
+  /** Set by the game: the road's view `back` m behind the bike, `h` m above it; null on normal road. */
+  road: ((back: number, h: number) => RoadView | null) | null = null;
+  private roadK = 0;
+  private roadUp = new THREE.Vector3(0, 1, 0);
   readonly camera: THREE.PerspectiveCamera;
   mode = 0;
   private heading = new THREE.Vector3(0, 0, 1);
@@ -66,6 +75,8 @@ export class ChaseCamera {
     _want.copy(target).addScaledVector(this.crashDir, d);
     _want.y = target.y + h;
     const k = 1 - Math.exp(-dt * 3);
+    this.roadK = 0;
+    this.camera.up.lerp(UP, k).normalize();
     this.camera.position.lerp(_want, k);
     this.camY = this.camera.position.y;
     this.lookAt.lerp(target, 1 - Math.exp(-dt * 8));
@@ -87,7 +98,8 @@ export class ChaseCamera {
     if (_dir.lengthSq() < 1e-4) _dir.set(_fwd.x, 0, _fwd.z);
     _dir.normalize();
     const kH = this.first ? 1 : 1 - Math.exp(-dt * (bike.mode === 'air' ? 1.5 : 4));
-    this.heading.lerp(_dir, kH).normalize();
+    const rv = this.road?.(this.dist, this.height) ?? null;
+    if (!rv?.loop) this.heading.lerp(_dir, kH).normalize();   // upside down the flattened direction points backwards
 
     this.air += ((bike.mode === 'air' ? 1 : 0) - this.air) * (1 - Math.exp(-dt * 2));
     const portrait = this.aspect < 1 ? 1 : 0;
@@ -104,8 +116,18 @@ export class ChaseCamera {
     this.camY = this.first ? wantY : this.camY + (wantY - this.camY) * (1 - Math.exp(-dt * 8));
     this.camera.position.set(_want.x, Math.max(this.camY, bikePos.y + 0.6), _want.z);
 
+    // loop / wall ride: blend to a camera that trails along the road itself, with the road's up axis
+    this.roadK += ((rv ? rv.k : 0) - this.roadK) * (this.first ? 1 : 1 - Math.exp(-dt * 7));
+    if (rv) this.roadUp.copy(rv.up);
+    if (this.roadK > 0.002) {
+      _up.copy(UP).lerp(this.roadUp, this.roadK);
+      if (_up.lengthSq() < 0.01) _up.copy(this.roadUp);
+      this.camera.up.copy(_up.normalize());
+      if (rv) { this.camera.position.lerp(_eye.copy(rv.eye), this.roadK); if (rv.loop) this.camY = this.camera.position.y; }
+    } else this.camera.up.copy(UP);
+
     // look slightly ahead of the bike along its velocity
-    _target.copy(bikePos).addScaledVector(UP, m.look).addScaledVector(v, 0.08 * (1 - this.air * 0.6));
+    _target.copy(bikePos).addScaledVector(this.camera.up, m.look).addScaledVector(v, 0.08 * (1 - this.air * 0.6));
     const kL = this.first ? 1 : 1 - Math.exp(-dt * 12);
     this.lookAt.lerp(_target, kL);
     this.camera.lookAt(this.lookAt);

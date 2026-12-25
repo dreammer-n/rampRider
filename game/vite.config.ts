@@ -71,10 +71,10 @@ export function __rrLoadWasm() {
 // Static build: index.html at the root of dist/, relative paths, safe file names [a-zA-Z0-9_.-].
 const safe = (s: string) => s.replace(/[^a-zA-Z0-9_.-]/g, '_');
 
-export default defineConfig({
+export default defineConfig(({ mode, command }) => ({
   base: './',
   // sent to Playgama with events and error reports: raise "version" in package.json for every upload
-  define: { __GAME_VERSION__: JSON.stringify(pkg.version) },
+  define: { __GAME_VERSION__: JSON.stringify(pkg.version), __PIECES__: JSON.stringify(command === 'serve' && mode === 'development' || mode === 'pieces') },
   // Playgama Bridge, bundled locally (mode 'local': dist/playgama-bridge.js + a relative <script> first in <head>).
   // Build only: the dev server runs the plain web stand-in (src/platform/web.ts). public/ holds playgama-bridge-config.json.
   plugins: [rapierWasm(), watchSounds(), { ...playgamaBridge({ mode: 'local' }), apply: 'build' }],
@@ -103,4 +103,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

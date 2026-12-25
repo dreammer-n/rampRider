@@ -46,7 +46,7 @@ export function autopilot(track: Track, bike: BikeController, frame: number, out
   const v = bike.speed;
   for (let i = frame; i < Math.min(track.frames.length - 5, frame + 120); i += 4) {
     const a = track.frames[i], b = track.frames[i + 4];
-    if (track.gapFrames.has(i)) continue;
+    if (track.gapFrames.has(i) || a.loop) continue;
     const k = Math.abs(a.fwd.x * b.fwd.z - a.fwd.z * b.fwd.x) / Math.max(0.1, b.s - a.s);
     if (k < 1e-3) continue;
     const bank = Math.abs(Math.asin(THREE.MathUtils.clamp(b.right.y, -1, 1)));
@@ -54,10 +54,13 @@ export function autopilot(track: Track, bike: BikeController, frame: number, out
     const dist = a.s - track.frames[frame].s;
     if (v * v - vReq * vReq > 2 * 9 * dist) { out.throttle = 0; out.brake = 0.6; break; }
   }
+  if (track.frames[frame].loop) { out.steer = 0; return out; }   // held on line by the loop itself (rideModel.loopGuide)
   // pure pursuit: the arc through a point ~0.5 s ahead (further and it cuts the corners of narrow ribbons and chicanes)
   const ahead = Math.round(8 + Math.max(0, bike.speed) * 0.95);   // frames of 0.5 m
   const ja = Math.min(track.frames.length - 1, frame + ahead), f = track.frames[ja];
-  _to.subVectors(f.pos, bike.currPos).addScaledVector(f.right, lane(ja));
+  // split road: down the middle of the right lane, not into the hole
+  const sg = track.segments[f.seg], split = sg?.split ? sg.split / 2 + ((sg.width ?? 12) - sg.split) / 4 : 0;
+  _to.subVectors(f.pos, bike.currPos).addScaledVector(f.right, lane === noLane ? split : lane(ja));
   // from where the bike is going, not where it points: in a bend the tyres slip a few degrees and it ran wide
   if (bike.speed > 6) { _fwd.copy(bike.velocity).normalize(); _up.set(0, 1, 0).applyQuaternion(bike.currQuat); _right.crossVectors(_fwd, _up).normalize(); }
   const side = _to.dot(_right), fwd = _to.dot(_fwd);

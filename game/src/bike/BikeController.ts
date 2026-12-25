@@ -168,6 +168,12 @@ export class BikeController {
   pedals: { throttle: number; brake: number } | null = null;
   /** 0..1 at every take-off: how much the bike lines itself up with its flight path (small ramps; 0 = none). */
   airAssist: (() => number) | null = null;
+  /** Steep or overhanging road under the bike (loop, wall ride): extra grip (m/s² per unit of tilt) and the share of the
+   *  uphill pull taken away; `curve` = 1/radius of the loop (the load beyond a hard landing is carried, or the
+   *  suspension bottoms out); `guide` = yaw rate (rad/s, + = right) back to the centre line of a loop, NaN = steer freely.
+   *  null on normal road. */
+  steep: (() => { stick: number; relief: number; curve: number; guide: number } | null) | null = null;
+  private onSteep = false;
   private gasHeldOver = false;
   private brakeHeldOver = false;
   private assist = 0;
@@ -402,6 +408,10 @@ export class BikeController {
       if (rear.wheelspin) yawT *= 1 + B.tyre.rearPowerSlide * rearDeficit;
       const vAbs = Math.max(1, Math.abs(vF));
       yawT = THREE.MathUtils.clamp(yawT, -aMax / vAbs, aMax / vAbs);
+      // steep road (used again below); a loop holds the bike near its centre line: the rider can still drift, not slide off
+      const st = this.steep?.() ?? null;
+      this.onSteep = !!st;
+      if (st && !Number.isNaN(st.guide)) yawT = yawT * 0.3 + st.guide;
       const wYaw = _w.dot(_n), wPitch = _w.dot(_rG);
       const yawNew = wYaw + (-yawT - wYaw) * B.yawFollow;
       this.yawRate = -yawNew;
@@ -432,6 +442,13 @@ export class BikeController {
       }
       _w.set(0, 0, 0).addScaledVector(_n, yawNew).addScaledVector(_rG, pitchNew).addScaledVector(_fG, rollNew);
       body.setAngvel({ x: _w.x, y: _w.y, z: _w.z }, true);
+
+      // steep road (loop, wall ride): pressed into the surface the more it leans over, as long as the bike really rides;
+      // too slow and it still falls off
+      if (st && vF > 8) {
+        const j = (st.stick * (1 - _n.y) - Math.max(0, vF * vF * st.curve - 30)) * m * dt, up = _fG.y > 0 ? st.relief * _fG.y * 9.81 * B.gravityScale * m * dt : 0;
+        body.applyImpulse({ x: -_n.x * j + _fG.x * up, y: -_n.y * j + _fG.y * up, z: -_n.z * j + _fG.z * up }, true);
+      }
 
       // aero drag
       const sp3 = _v.length();
@@ -541,7 +558,7 @@ export class BikeController {
     }
     const slow = Math.hypot(lv.x, lv.y, lv.z) < 2.5;
     const stuck = this.mode === 'air' && slow && this.airTime > 0.6;
-    if (upright < -0.1 && this.mode === 'ground' || upright < 0.35 && stuck) this.crashTimer += dt;
+    if (upright < -0.1 && this.mode === 'ground' && !this.onSteep || upright < 0.35 && stuck) this.crashTimer += dt;
     else this.crashTimer = Math.max(0, this.crashTimer - dt);
   }
 

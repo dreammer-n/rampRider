@@ -42,11 +42,15 @@ import { nearestGoal, splitGap } from './gameplay/goals';
 import { RaceUi } from './ui/raceUi';
 import { BikeController, BIKE, type BikeControls } from './bike/BikeController';
 import { BikeVisual } from './bike/BikeVisual';
-import { ChaseCamera } from './camera/ChaseCamera';
+import { ChaseCamera, type RoadView } from './camera/ChaseCamera';
+import { LOOP_RELIEF } from './track/rideModel';
+import { isMachine } from './obstacles/machineKinds';
+import type { Machines as MachinesT } from './obstacles/Machines';
 import { createEnvironment } from './scene/environment';
 import { keepPrograms, programsReady, startCompile } from './scene/depthMaterials';
 import { DebugOverlay } from './debug/overlay';
 import { Progress } from './gameplay/Progress';
+import { loopGuide } from './track/rideModel';
 import { autopilot } from './debug/autopilot';
 import { RiderRig, POSES, type BikeIKRefs } from './rider/RiderRig';
 import { Ragdoll, RAGDOLL_ITERS } from './rider/Ragdoll';
@@ -186,10 +190,13 @@ async function boot() {
   // ---- level: seed + config → track (rebuilt in place on level change, see loadLevel)
   const params = new URLSearchParams(location.search);
   let level: LevelConfig = levelById(params.get('level'));
+  // the machines are a chunk of their own: levels without any never download it
+  const MachinesC = __PIECES__ ? (await import('./obstacles/Machines')).Machines : null;
   let gen: GeneratedLevel | null = null;
   let track!: Track;
   let gates: Gates | null = null;
   let obstacles: Obstacles | null = null;
+  let machines: MachinesT | null = null;
   let pickups: Pickups | null = null;
   let tutorial: Tutorial | null = null;
   let trackCash: TrackCash | null = null;
@@ -201,7 +208,7 @@ async function boot() {
     return [
       () => { built = segmentsFor(cfg); gen = built.gen; },
       () => {
-        track = buildTrack(built.segments, mats, FIRST_TRACK_M);
+        track = buildTrack(built.segments, mats, FIRST_TRACK_M, cfg.look);
         scene.add(track.group);
         placeClouds();
       },
@@ -217,7 +224,7 @@ async function boot() {
         // track cash (M8): lines of bills on the straights, seeded per level
         trackCash = new TrackCash(track.frames, flat.gap, el.sections, track.finishFrame, cfg.seed);
         trackCash.onTake = () => events.emit('cash', {});
-        decor = buildDecor(track, el, cfg.gentle);   // curbs, hazard edges, bend barriers, signs, trap zones (part of the track)
+        decor = cfg.look ? null : buildDecor(track, el, cfg.gentle);   // curbs, hazard edges, bend barriers, signs, trap zones (part of the track)
         pickups = new Pickups(track.frames, el.rings, el.boosts);
         scene.add(trackCash.group, pickups.group);
       },
@@ -225,6 +232,7 @@ async function boot() {
   };
   /** the rest: track colliders and obstacle bodies */
   const attachLevel = (cfg: LevelConfig) => {
+    machines?.dispose(); machines = null;
     track.attach(physics);
     if (gen) {
       const el = gen.elements;
@@ -236,6 +244,12 @@ async function boot() {
         const v = bike.body.linvel(), k = 1 - Math.min(0.08, m * 0.003);
         bike.body.setLinvel({ x: v.x * k, y: v.y, z: v.z * k }, true);
       };
+      const el2 = el.obstacles.filter((o) => isMachine(o.kind));
+      if (MachinesC && el2.length) {
+        machines = new MachinesC(physics, track.frames, el2, cfg.look!, mats.concrete);
+        machines.onNearMiss = (c) => { stunts.nearMiss(c); events.emit('nearMiss', { clearance: c }); };
+        scene.add(machines.group);
+      }
       obstacles.onNearMiss = (c) => { stunts.nearMiss(c); events.emit('nearMiss', { clearance: c }); };
     }
     audio.setObstacles(obstacles);
@@ -244,6 +258,21 @@ async function boot() {
       `deck built to ${Math.min(track.builtTo, track.length).toFixed(0)} m` + (gen ? `, predicted ${gen.predictedSec.toFixed(0)} s` : ''));
   };
   const cam = new ChaseCamera();
+  const rv: RoadView = { k: 0, loop: false, eye: new THREE.Vector3(), up: new THREE.Vector3() }, _rd = new THREE.Vector3();
+  cam.road = (back, h) => {
+    const F = track.frames, f = F[prog.frame], k = track.segments[f.seg]?.camFollow ?? 0;
+    if (!k || crash.crashed || bike.mode === 'air' && !f.loop) return null;
+    // the bike's own place along the road (between two frames), then `back` metres behind it on the road
+    _rd.copy(visual.root.position).sub(f.pos);
+    const at = f.s + _rd.dot(f.fwd) - back, x = _rd.dot(f.right);
+    let i = prog.frame;
+    while (i > 0 && F[i].s > at) i--;
+    const a = F[i], b = F[Math.min(F.length - 1, i + 1)], u = b.s > a.s ? THREE.MathUtils.clamp((at - a.s) / (b.s - a.s), 0, 1) : 0;
+    rv.k = k; rv.loop = !!f.loop;
+    rv.eye.copy(a.pos).lerp(b.pos, u).addScaledVector(a.up, h).addScaledVector(a.right, x);
+    rv.up.copy(f.up).add(a.up).normalize();
+    return rv;
+  };
   await breathe();
   const mats = createTrackMaterials(maxAniso);
   for (const step of levelSteps(level)) { await breathe(); step(); }
@@ -293,6 +322,15 @@ async function boot() {
     return /^skydrop|^mega/.test(n) && !level.tutorial ? 0 : 1;
   };
   bike.surfaceAt = () => track.surfaceAt(prog.frame, bike.currPos);
+  const steepNow = { stick: 0, relief: 0, curve: 0, guide: NaN };
+  bike.steep = () => {
+    const f = track.frames[prog.frame], sg = track.segments[f.seg];
+    if (!sg?.stick) return null;
+    steepNow.stick = sg.stick; steepNow.relief = f.loop ? LOOP_RELIEF : 0;
+    steepNow.curve = f.loop && sg.loop ? sg.loop.curve(f.u) : 0;
+    steepNow.guide = f.loop ? loopGuide(f, bike.currPos, bike.currQuat) : NaN;
+    return steepNow;
+  };
 
   const touchEl = $('touch');
   const input = new Input(touchEl, $('icons'));
@@ -356,9 +394,9 @@ async function boot() {
     revive.ask(mods.reviveToken, ad, REWARDED.revivePromptSec);
   });
   crash.isPosing = () => stunts.poseW > JUDGE.poseCrashW;
-  crash.obstacleTouch = () => obstacles?.touching() ?? false;
-  crash.squeezed = () => obstacles?.squeezed ?? false;
-  crash.nearObstacle = () => (obstacles?.nearest ?? Infinity) < 2.5;
+  crash.obstacleTouch = () => (obstacles?.touching() ?? false) || (machines?.touching() ?? false);
+  crash.squeezed = () => (obstacles?.squeezed ?? false) || (machines?.hardHit ?? false);
+  crash.nearObstacle = () => Math.min(obstacles?.nearest ?? Infinity, machines?.nearest ?? Infinity) < 2.5;
   events.on('combo', (e) => {
     stuntUi.result(e.text, e.points, e.coins, e.banked, performance.now());
     if (landed.pending) {
@@ -432,6 +470,7 @@ async function boot() {
     prog.checkpoint = 0;
     prog.respawn('manual', 0);
     obstacles?.reset();
+    machines?.reset(true);
     pickups?.reset();
     trackCash?.reset();
     trail.clear();
@@ -471,6 +510,7 @@ async function boot() {
     rider.absorb.reset(); sparks.clear(); prevVu = NaN; accUp = 0;
     stunts.respawn();
     obstacles?.reset(Math.max(0, prog.frame - 40));
+    machines?.reset(false);
     trackCash?.respawned();
     trail.clear();
   });
@@ -605,6 +645,7 @@ async function boot() {
       b.setTranslation({ x: park.x, y: t.y, z: park.z }, true);
       b.setLinvel({ x: 0, y: v.y, z: 0 }, true);
       obstacles?.preStep(dt);
+      machines?.preStep(dt, null);
       bike.preStep(controls, dt);
       physics.step();
       bike.postStep(dt);
@@ -640,6 +681,7 @@ async function boot() {
       : controls.throttle > 0 ? 'up' : controls.brake > 0 ? 'down' : controls.steer < 0 ? 'left' : controls.steer > 0 ? 'right' : 'none';
     if (bike.mode === 'air' && (stunts.posing || stuntHeld)) controls.throttle = controls.brake = controls.steer = 0;
     obstacles?.preStep(dt);
+    machines?.preStep(dt, crash.crashed ? null : bike);
     if (race.state === 'finished') { controls.throttle = 0; controls.brake = 1; controls.steer = 0; } // roll to a stop
     crash.preStep();
     bike.preStep(controls, dt);
@@ -659,6 +701,7 @@ async function boot() {
     if (sc.active !== scraping || (sc.active && scrapeT > 0.1)) { scraping = sc.active; scrapeT = 0; scrapeEv.active = sc.active; scrapeEv.speed = sc.speed; events.emit('scrape', scrapeEv); }
     const tap = s.respawn && crash.crashed;
     obstacles?.postStep(bike.currPos, bike.currQuat, bike.velocity.length(), crash.crashed);
+    machines?.postStep(bike, crash.crashed);
     crash.postStep(dt, forced ?? input.state, tap);
     stunts.step(dt, stuntHeld && !crash.crashed, dir, crash.crashed);
     _chest.copy(bike.currPos).addScaledVector(_upS, 1.0);
@@ -702,6 +745,7 @@ async function boot() {
     visual.update(bike, alpha, simDt);
     sparks.update(simDt);
     obstacles?.render((1 - alpha) * FIXED_DT);
+    machines?.render((1 - alpha) * FIXED_DT);
     pickups?.update(simDt);
     trackCash?.update(simDt);
     if (!loop.paused) revive.update(frameDt);
@@ -953,7 +997,7 @@ async function boot() {
     };
     Object.defineProperties(rr, {
       track: { get: () => track }, decor: { get: () => decor }, race: { get: () => race }, level: { get: () => level }, gen: { get: () => gen },
-      obstacles: { get: () => obstacles }, pickups: { get: () => pickups }, pilot: { get: () => pilot }, trackCash: { get: () => trackCash },
+      obstacles: { get: () => obstacles }, machines: { get: () => machines }, pickups: { get: () => pickups }, pilot: { get: () => pilot }, trackCash: { get: () => trackCash },
     });
     (window as unknown as Record<string, unknown>).__rr = rr;
   }

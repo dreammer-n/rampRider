@@ -7,11 +7,13 @@
  * Moving obstacles run on the level clock (seconds since the level started, countdown included), with a phase from the
  * level seed: the same level always has the same timing, so runs are comparable.
  */
+import { isMachine, machineCapsules, type MachineKind, type MachineSpec } from './machineKinds';
+
 export type MovingKind = 'hammer' | 'spinner' | 'pusher' | 'crusher' | 'roller';
 /** 'void': not an object: the open middle of a split path, seen only by the clean-line check (you fall, not crash). */
 export type HeavyKind = 'barrier' | 'void';
 export type LightKind = 'cone' | 'barrel' | 'crate';
-export type ObstacleKind = MovingKind | HeavyKind | LightKind;
+export type ObstacleKind = MovingKind | HeavyKind | LightKind | MachineKind;
 
 export const MOVING: readonly MovingKind[] = ['hammer', 'spinner', 'pusher', 'crusher', 'roller'];
 export const LIGHT: readonly LightKind[] = ['cone', 'barrel', 'crate'];
@@ -185,13 +187,13 @@ export function capsules(o: ObstacleSpec, t: number, out: Float32Array, off = 0)
       put(o.x - c * (hx - r), hy, -s * (hx - r), o.x + c * (hx - r), hy, s * (hx - r), Math.max(r, hy));
       break;
     }
-    default: break;
+    default: if (isMachine(o.kind)) machineCapsules(o as MachineSpec, t, put);
   }
   return n;
 }
 
 /** Most capsules any kind writes (buffer sizing). */
-export const MAX_CAPS = 3;
+export const MAX_CAPS = 4;
 const W_ = (o: ObstacleSpec) => o.width;
 
 /** Squared distance between segments p1-q1 and p2-q2 (3D). */

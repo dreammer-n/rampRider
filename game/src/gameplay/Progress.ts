@@ -52,7 +52,7 @@ export class Progress {
     }
 
     if (wantRespawn) return this.respawn('manual');
-    if (pos.y < f.pos.y - FALL_BELOW) return this.respawn('fell');
+    if (pos.y < f.pos.y - (this.track.segments[f.seg]?.fallBelow ?? FALL_BELOW)) return this.respawn('fell');
   }
 
   /** Distance travelled along the track (m). */

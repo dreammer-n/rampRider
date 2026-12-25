@@ -8,6 +8,7 @@ import {
 import { EncounterPlanner } from './sequences';
 import { placeElements, type ElementConfig, type LevelElements } from './elements';
 import { setSpawnSpeeds } from './spawnSpeed';
+import type { Look } from './look';
 
 /**
  * Seeded level generator (TECH_PLAN "Level generation"): same seed + config → same track on every device.
@@ -41,6 +42,7 @@ export interface LevelConfig {
   features?: string[];             // road pieces, formations, traps and payoffs this level may use (sequences.ts)
   introduce?: string[];            // which of them are new on this level (met first, on their own)
   encounters?: number;             // designed encounters in the rolled middle (replaces `zones`)
+  look?: Look;                     // grey road with edge blocks in two colours (look.ts); unset = the concrete look
   test?: boolean;                  // the hand-made Milestone 1 test track
 }
 

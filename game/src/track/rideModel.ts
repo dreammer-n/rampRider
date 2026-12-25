@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { BIKE } from '../bike/bikeConfig';
 import type { Frame } from './path';
 
@@ -14,6 +15,16 @@ export const A_LAT = BIKE.tyre.mu * G * 0.9;
 export function groundAccel(v: number, sinUp: number): number {
   const engine = BIKE.accel * Math.max(0, 1 - v / BIKE.vmax);
   return Math.min(engine, BIKE.tyre.longMu * G) - BIKE.drag * v * v - BIKE.rollResist - G * sinUp;
+}
+
+/** Share of the uphill pull taken away on a loop, so a rider who enters it a little slow still gets round. */
+export const LOOP_RELIEF = 0.45;
+
+const _off = new THREE.Vector3();
+/** Yaw rate (rad/s, + = right) that brings a bike back to the centre line of a loop. */
+export function loopGuide(f: Frame, pos: THREE.Vector3, quat: THREE.Quaternion): number {
+  const lat = _off.subVectors(pos, f.pos).dot(f.right), head = _off.set(0, 0, 1).applyQuaternion(quat).dot(f.right);
+  return 7 * (Math.max(-0.12, Math.min(0.12, -0.05 * lat)) - head);
 }
 
 export interface SpeedResult { v: number; t: number; }
@@ -41,7 +52,8 @@ export function rideFrames(frames: Frame[], v0: number, isGap?: (i: number) => b
       continue;
     }
     if (wasGap) { v *= 0.92; wasGap = false; }
-    const sinUp = dy / ds;
+    // on a loop the bike keeps more of its speed uphill (BikeController.stick)
+    const sinUp = (dy / ds) * (b.loop && dy > 0 ? 1 - LOOP_RELIEF : 1);
     // a = v dv/ds → v² += 2·a·ds (one explicit step per 0.5 m frame is plenty for these accelerations)
     const acc = groundAccel(v, sinUp);
     const v2 = Math.max(0.25, v * v + 2 * acc * ds);
@@ -51,7 +63,7 @@ export function rideFrames(frames: Frame[], v0: number, isGap?: (i: number) => b
     // curvature cap (horizontal heading change per metre), banking adds grip via the normal load
     const cross = a.fwd.x * b.fwd.z - a.fwd.z * b.fwd.x;
     const k = Math.abs(cross) / ds;
-    if (k > 1e-4) {
+    if (k > 1e-4 && !b.loop) {
       const bank = Math.abs(Math.asin(Math.max(-1, Math.min(1, b.right.y))));
       const vCap = Math.sqrt((A_LAT / Math.cos(bank) + G * Math.tan(bank)) / k);
       if (v > vCap) v = vCap;

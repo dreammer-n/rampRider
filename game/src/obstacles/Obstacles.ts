@@ -8,6 +8,7 @@ import {
   MAX_CAPS, type ObstacleKind, type ObstacleSpec,
 } from './kinds';
 import type { LightKind } from './kinds';
+import { isMachine } from './machineKinds';
 import { FIXED_DT } from '../core/loop';
 import {
   barrelGeo, barrierGeo, coneGeo, crateGeo, gantryGeo, hammerSwingGeo, obstacleMaterial, pistonGeo, pusherHousingGeo,
@@ -117,7 +118,7 @@ export class Obstacles {
     const rotX = (() => { const q = new THREE.Quaternion().setFromAxisAngle(X, Math.PI / 2); return { x: q.x, y: q.y, z: q.z, w: q.w }; })();
 
     for (const o of specs) {
-      if (o.kind === 'void') continue;           // the open middle of a split path: nothing to build
+      if (o.kind === 'void' || isMachine(o.kind)) continue;           // the open middle of a split path: nothing to build
       const a = this.anchor(o.frame);
       if (isLight(o.kind)) {
         // body origin on the ground at the prop's base (local x = left in body space)

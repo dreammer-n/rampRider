@@ -9,7 +9,7 @@ import type { Surface } from '../bike/bikeConfig';
  * Conventions (three.js / glTF, matches the bike GLB): +Y up, forward at yaw 0 = +Z, right = -X.
  */
 export type Section = 'road' | 'halfpipe' | 'none';
-export type RoadStyle = 'bridge' | 'recovery' | 'broken' | 'split' | 'ribbon' | 'tube' | 'drop';
+export type RoadStyle = 'bridge' | 'recovery' | 'broken' | 'split' | 'ribbon' | 'tube' | 'drop' | 'pipe';
 
 export interface Segment {
   name: string;
@@ -33,6 +33,15 @@ export interface Segment {
   role?: string;                     // encounter role (approach, warning, escalation, danger, payoff, recovery): debug / maps
   checkpoint?: boolean;              // respawn point at the start of this segment
   spawnSpeed?: number;               // m/s: a respawn here starts rolling at this speed (mega deck: the drop needs it)
+  ease?: number;                     // share of the piece over which curvature and bank ease in and out (default 0.15)
+  roll?: (u: number) => number;      // extra roll of the road about its centreline (rad, + = right edge down)
+  loop?: LoopShape;                  // a full vertical loop (len = its arc length, see loopShape)
+  deck?: boolean;                    // with section 'none': moving decks fill this stretch (machines), it is not a jump
+  camFollow?: number;                // 0..1: how far the camera's up axis follows the road's (loop 1, wall ride ~0.5)
+  stick?: number;                    // m/s² per unit of tilt: extra grip into steep or overhanging road (BikeController.stick)
+  fallBelow?: number;                // m under the road that count as fallen off (default 25; less where the road passes under itself)
+  berm?: number;                     // edge height factor in the middle of the piece (1 = normal): bends hold a wide line
+  hazard?: boolean;                  // yellow / black edge blocks instead of the level's colours
   finish?: boolean;                  // the finish line is 5 m into this segment
   surface?: Surface;                 // tyre grip (bikeConfig.surfaces); default concrete, kickers are wood
 }
@@ -46,11 +55,38 @@ export interface Frame {
   right: THREE.Vector3;
   width: number;        // road / floor width here (eases between segments of different width)
   up: THREE.Vector3;
+  loop?: boolean;       // on a loop: heading and slope rules for flat roads don't apply
 }
+
+/** Side view of a loop: tight at the top, wide at the bottom (gentle entry). Position and heading angle by arc length. */
+export interface LoopShape { shift: number; len: number; height: number; curve(u: number): number; at(s: number): { x: number; y: number; a: number }; }
+
+/** Curvature goes from 1/rBottom to 1/rTop and back; `shift` = how far the exit lies to the right (−: left) of the entry. */
+export function loopShape(rBottom: number, rTop: number, shift: number): LoopShape {
+  const kb = 1 / rBottom, kt = 1 / rTop, N = 720, da = (2 * Math.PI) / N;
+  const S = new Float64Array(N + 1), X = new Float64Array(N + 1), Y = new Float64Array(N + 1);
+  for (let i = 1; i <= N; i++) {
+    const a = (i - 0.5) * da, ds = da / (kb + (kt - kb) * Math.sin(a / 2) ** 2);
+    S[i] = S[i - 1] + ds; X[i] = X[i - 1] + Math.cos(a) * ds; Y[i] = Y[i - 1] + Math.sin(a) * ds;
+  }
+  return {
+    shift, len: S[N], height: Y[N / 2],
+    curve(u) { const s = u * S[N]; let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m] <= s) lo = m; else hi = m; } return kb + (kt - kb) * Math.sin((lo * da) / 2) ** 2; },
+    at(s) {
+      let lo = 0, hi = N;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m] <= s) lo = m; else hi = m; }
+      const t = Math.min(1, Math.max(0, (s - S[lo]) / (S[hi] - S[lo])));
+      return { x: X[lo] + (X[hi] - X[lo]) * t, y: Y[lo] + (Y[hi] - Y[lo]) * t, a: (lo + t) * da };
+    },
+  };
+}
+
+/** Edge height factor at u: grows from 1 at both ends, so neighbouring pieces always meet. */
+export const bermAt = (seg: Segment, u: number): number => (seg.berm ? 1 + (seg.berm - 1) * smooth(u / 0.12) * smooth((1 - u) / 0.12) : 1);
 
 export const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Weight used for curvature and bank: eases in over the first 15 % and out over the last 15 %. */
-export const easeInOut = (u: number) => smooth(u / 0.15) * (1 - smooth((u - 0.85) / 0.15));
+export const easeInOut = (u: number, e = 0.15) => smooth(u / e) * (1 - smooth((u - 1 + e) / e));
 
 const STEP = 0.5; // m between samples
 
@@ -84,15 +120,36 @@ export function sampleFrom(segs: Segment[], st: PathState): Frame[][] {
     const dsH = seg.len / n;
     if (seg.startDrop) pos.y -= seg.startDrop;
     const y0 = pos.y;
+    if (seg.loop) {
+      // the loop's plane is turned a little so that its sideways shift is a straight line on the surface: riding it needs
+      // no steering, and the exit points the same way as the entry
+      const L = seg.loop, al = Math.asin(Math.max(-0.5, Math.min(0.5, L.shift / L.len))), p0 = pos.clone(), s0 = s, W = seg.width ?? 10;
+      const side = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw));            // right of the entry heading
+      const F = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      const fl = F.clone().multiplyScalar(Math.cos(al)).addScaledVector(side, -Math.sin(al));
+      const rt = side.clone().multiplyScalar(Math.cos(al)).addScaledVector(F, Math.sin(al));
+      const frames: Frame[] = [];
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, q = L.at(u * L.len), w = u * L.len * Math.tan(al);
+        const p = p0.clone().addScaledVector(fl, q.x).addScaledVector(upW, q.y).addScaledVector(rt, w);
+        const up = fl.clone().multiplyScalar(-Math.sin(q.a)).addScaledVector(upW, Math.cos(q.a));
+        const fwd = fl.clone().multiplyScalar(Math.cos(q.a)).addScaledVector(upW, Math.sin(q.a)).multiplyScalar(Math.cos(al)).addScaledVector(rt, Math.sin(al));
+        const width = prevWidth + (W - prevWidth) * smooth((u * L.len) / (seg.taper ?? 12));
+        frames.push({ s: s0 + u * L.len / Math.cos(al), seg: st.segIndex + si, u, pos: p, fwd, right: new THREE.Vector3().crossVectors(fwd, up).normalize(), up, width, loop: true });
+      }
+      out.push(frames);
+      pos.copy(frames[n].pos); s = frames[n].s; prevWidth = W;
+      continue;
+    }
     const turn = seg.turn ?? 0;
     // normalise the ease weights so the heading changes by exactly `turn`
     let wsum = 0;
-    for (let i = 0; i < n; i++) wsum += easeInOut((i + 0.5) / n);
+    for (let i = 0; i < n; i++) wsum += easeInOut((i + 0.5) / n, seg.ease);
     const frames: Frame[] = [];
     for (let i = 0; i <= n; i++) {
       const u = i / n;
       if (i > 0) {
-        const w = easeInOut((i - 0.5) / n) / (wsum || 1);
+        const w = easeInOut((i - 0.5) / n, seg.ease) / (wsum || 1);
         const yawMid = yaw - (turn * w) / 2;
         pos.x += Math.sin(yawMid) * dsH;
         pos.z += Math.cos(yawMid) * dsH;
@@ -110,8 +167,8 @@ export function sampleFrom(segs: Segment[], st: PathState): Frame[][] {
       const fwd = flat.clone().multiplyScalar(1).add(new THREE.Vector3(0, grade, 0)).normalize();
       const right = new THREE.Vector3().crossVectors(fwd, upW).normalize();
       const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
-      const bankMag = (seg.bank ?? 0) * easeInOut(u);
-      const b = bankMag * Math.sign(turn); // right turn → right (inner) edge down
+      const bankMag = (seg.bank ?? 0) * easeInOut(u, seg.ease);
+      const b = bankMag * Math.sign(turn) + (seg.roll ? seg.roll(u) : 0); // right turn → right (inner) edge down
       if (b !== 0) {
         const r2 = right.clone().multiplyScalar(Math.cos(b)).addScaledVector(up, -Math.sin(b));
         const u2 = up.clone().multiplyScalar(Math.cos(b)).addScaledVector(right, Math.sin(b));

@@ -2,6 +2,7 @@ import type { Segment } from '../track/path';
 import { generateLevel, type GeneratedLevel, type LevelConfig } from '../track/generator';
 import { TEST_TRACK } from '../track/testTrack';
 import LEVELS_JSON from './levels.json';
+import { buildPieces, pieceLevel } from '../dev/pieceTrack';
 
 /** Level list (TECH_PLAN "Level generation"): fixed seeds + configs; medal times come from the validator runs. */
 export const LEVELS = LEVELS_JSON as unknown as LevelConfig[];
@@ -15,6 +16,7 @@ const TEST: LevelConfig = {
 
 export function levelById(id: string | null): LevelConfig {
   if (id === 'test') return TEST;
+  if (__PIECES__ && id && /^piece/.test(id)) { const p = pieceLevel(id); if (p) return p; }
   return LEVELS.find((l) => l.id === id) ?? LEVELS[0];
 }
 
@@ -25,6 +27,6 @@ export function nextLevel(cfg: LevelConfig): LevelConfig | null {
 
 export function segmentsFor(cfg: LevelConfig): { segments: Segment[]; gen: GeneratedLevel | null } {
   if (cfg.test) return { segments: TEST_TRACK, gen: null };
-  const gen = generateLevel(cfg);
+  const gen = __PIECES__ && /^piece/.test(cfg.id) ? buildPieces(cfg) : generateLevel(cfg);
   return { segments: gen.segments, gen };
 }
