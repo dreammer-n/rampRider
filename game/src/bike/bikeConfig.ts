@@ -99,9 +99,6 @@ export const BIKE = {
   balanceLimit: THREE.MathUtils.degToRad(35), // rider can hold the bike up to this roll off the surface normal
   balanceGain: 10,            // 1/s, how fast she corrects a small roll error
   balanceRate: 2.5,           // rad/s, max correction rate
-  rollLimit: THREE.MathUtils.degToRad(55),   // past this roll on the ground: crash (no auto-righting)
-  landingCrashSpeed: 19,      // m/s into the surface (no longer a crash rule: wheels-down landings always ride away)
-  landingMaxAngle: THREE.MathUtils.degToRad(50),
 
   // ---------------------------------------------------------------- crashed bike (compound body, rider gone)
   crashed: {

@@ -11,11 +11,11 @@ import { EARN } from './economyConfig';
  *   counts per full pitch rotation (with FLIP_TOL of slack: the bike also pitches with the jump's arc), a spin per full
  *   yaw rotation, a barrel roll per full roll rotation.
  * - Rider stunt poses (STUNTS, data-driven): hold STUNT in the air (+ a direction picks the trick). The pose blends in
- *   and out with the pose system; flip / spin input is off while posing. Landing before it has blended out is a crash.
+ *   and out with the pose system; flip / spin input is off while posing. A pose still held at touchdown earns nothing.
  * - Airtime, wheelie distance, near misses and stunt rings score too.
  * - Landing judge (touchdowns after ≥ JUDGE_AIR s of air): angle between the bike's up axis and the surface normal,
- *   wheel contact order (both wheels within BOTH_WINDOW s) and the impact speed → PERFECT / GOOD; crash rules
- *   (CrashDirector) make it a CRASH.
+ *   wheel contact order (both wheels within BOTH_WINDOW s) and the impact speed → PERFECT / GOOD. A wheel landing is
+ *   never a CRASH (bike/righting.ts); landing on the rider is (CrashDirector).
  * - Combo: tricks in one airtime chain; total = Σ points × number of tricks (×1.5 on a PERFECT landing). A clean landing
  *   banks it into the stunt score (+1 coin per 100 points, +5 coins and a speed bonus for a PERFECT); a crash loses it.
  */
@@ -50,7 +50,6 @@ export const JUDGE = {
   flipTol: 75 * Math.PI / 180, // slack: the jump's arc pitches the bike ~55° nose-down on the mega, against a backflip
   spinTol: 50 * Math.PI / 180,
   poseRate: 9,                // 1/s pose blend (in and out)
-  poseCrashW: 0.3,            // pose weight at touchdown above which it's a crash
   poseInputW: 0.5,            // pose weight below which flip / spin input works again (hands about back on the bars)
 };
 
@@ -201,7 +200,8 @@ export class Stunts {
         this.pose = k; this.held = 0; this.lastPose = STUNTS[k].pose;
       }
     }
-    if (this.pose >= 0 && (!stuntHeld || !air)) this.releasePose();
+    if (this.pose >= 0 && !air) { this.pose = -1; this.held = 0; }          // held into the ground: rides on, no points
+    else if (this.pose >= 0 && !stuntHeld) this.releasePose();
     this.stuntWas = stuntHeld;
     const target = this.pose >= 0 ? 1 : 0;
     this.poseW += (target - this.poseW) * (1 - Math.exp(-JUDGE.poseRate * dt));

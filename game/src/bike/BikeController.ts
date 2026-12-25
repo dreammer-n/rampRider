@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RAPIER, Layer, RIDER_ALL, groups, type PhysicsWorld } from '../physics/world';
 import { BIKE, type Surface } from './bikeConfig';
+import { COS_RIGHT, Righting } from './righting';
 
 export { BIKE };
 
@@ -15,8 +16,9 @@ export { BIKE };
  *   forces act at the contact patches below the centre of mass, so braking dives the fork and throttle squats the rear;
  * - tyres: slip angle → lateral grip curve, longitudinal wheelspin / lock-up, friction circle, per-surface grip;
  * - steering sets a yaw-rate demand limited by the available grip; the rider balances the body perpendicular to the
- *   surface (the visible lean is cosmetic, see BikeVisual); a bike that has fallen past the roll limit is a crash;
- * - air: no inherited pitch spin from crests, no auto-levelling; control ramps in with air time and launch speed.
+ *   surface (the visible lean is cosmetic, see BikeVisual); a bike that tips over is put back on its wheels;
+ * - air: no inherited pitch spin from crests, no auto-levelling; control ramps in with air time and launch speed;
+ * - a landing on a wheel at any angle rides on (righting.ts).
  * Crashed: a free compound body (frame, wheel discs, bars, pegs) that slides with scraping friction.
  */
 
@@ -50,7 +52,6 @@ const _h = new THREE.Vector3(), _l = new THREE.Vector3();
 const _m = new THREE.Matrix4();
 const _imp = { x: 0, y: 0, z: 0 }, _pt = { x: 0, y: 0, z: 0 };
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
-const BAR_ENDS = [new THREE.Vector3(0.40, 1.04, 0.55), new THREE.Vector3(-0.40, 1.04, 0.55)];
 
 /** Lateral grip vs slip angle: rises to 1 at slipPeak, falls to slideFactor at 3 × slipPeak. */
 function latCurve(a: number): number {
@@ -80,7 +81,6 @@ export class BikeController {
   lastLandingUpDot = 1;  // cos of the angle between the bike's up axis and the surface normal at touchdown
   bottomOut = 0;         // m/s killed by the inelastic stop at full compression this step
   impactDv = 0;          // velocity change caused by collisions during the last step (m/s)
-  barsTouch = false;     // a handlebar end is on the ground
   readonly scrape = { active: false, x: 0, y: 0, z: 0, speed: 0 }; // crashed bike sliding (sparks / sound hook)
   surface: Surface = 'concrete';
   /** Surface under the bike (set by main from the track). */
@@ -98,6 +98,9 @@ export class BikeController {
   private prevGroundN = new THREE.Vector3();
   private lastGroundN = new THREE.Vector3();
   private frame: RAPIER.Collider;
+  /** Swinging down onto both wheels after a wheel-first landing at a bad angle. */
+  private righting: Righting;
+  get isRighting(): boolean { return this.righting.active; }
   private crashParts: RAPIER.Collider[] = [];
   private velAfterPre = new THREE.Vector3();
   private loopV = 0;            // m/s at the last step on a loop (0 = not on one)
@@ -109,6 +112,7 @@ export class BikeController {
   constructor(private physics: PhysicsWorld) {
     const W = physics.world;
     this.body = W.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true).setCanSleep(false));
+    this.righting = new Righting(physics, this.body);
     this.setRidingMass();
     this.frame = W.createCollider(RAPIER.ColliderDesc.capsule(0.5, 0.27).setTranslation(0, 0.8, 0)
       .setRotation({ x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 })
@@ -153,12 +157,12 @@ export class BikeController {
     this.setRidingMass();
     this.body.setAngularDamping(0);
     this.body.setLinearDamping(0);
+    this.righting.active = false;
     this.impactDv = this.bottomOut = this.accelLong = 0;
     this.prevVF = speed;
     this.crashTimer = 0;
     this.airTime = 0;
     this.steer = 0;
-    this.barsTouch = false;
     this.scrape.active = false;
     this.readPose();
     this.prevPos.copy(this.currPos);
@@ -205,6 +209,7 @@ export class BikeController {
   crash(): void {
     if (this.mode === 'crashed') return;
     this.mode = 'crashed';
+    this.righting.active = false;
     this.wheelie = false;
     const C = BIKE.crashed, W = this.physics.world, I = C.inertia;
     this.body.setAdditionalMassProperties(C.mass, { x: 0, y: 0.55, z: 0 }, { x: I.pitch, y: I.yaw, z: I.roll }, { x: 0, y: 0, z: 0, w: 1 }, true);
@@ -249,6 +254,20 @@ export class BikeController {
     _w.set(av.x, av.y, av.z);
     const half = B.mass / 2;
     const vPreX = _v.x, vPreY = _v.y, vPreZ = _v.z; // velocity before the suspension acts (landing impact)
+
+    // ---- wheel-first landing at a bad angle: the bike comes down onto both wheels before anything else
+    if (this.righting.active) { this.rideOut(c, dt); return; }
+    if (this.mode === 'air' && _up.y < 0.8 && this.righting.wheelFirst(_pos, _q, _v, _w, _com, dt)) {
+      _n.copy(this.righting.n);
+      if (_up.dot(_n) < COS_RIGHT) {
+        this.lastLandingImpact = Math.max(0, -_v.dot(_n));
+        this.lastLandingUpDot = _up.dot(_n);
+        this.onLand?.(this.lastLandingImpact);
+        this.righting.start(_n, _v, _q);
+        this.rideOut(c, dt);
+        return;
+      }
+    }
 
     // ---- suspension
     let contacts = 0;
@@ -330,6 +349,12 @@ export class BikeController {
         this.lastLandingImpact = Math.max(0, -(vPreX * _n.x + vPreY * _n.y + vPreZ * _n.z));
         this.lastLandingUpDot = _up.dot(_n);
         this.onLand?.(this.lastLandingImpact);
+      }
+      // too far off the road for the suspension (landing), or falling over while riding: onto the wheels again
+      if (wasAir ? _up.dot(_n) < COS_RIGHT : this.rollAngle > B.balanceLimit || !this.wheelie && _up.dot(_n) < 0.5) {
+        this.righting.start(_n, _tmp.set(vPreX, vPreY, vPreZ), _q);
+        this.rideOut(c, dt);
+        return;
       }
       this.mode = 'ground';
       this.airTime = 0;
@@ -423,7 +448,7 @@ export class BikeController {
       _tmp.crossVectors(_up, _n);
       const rollErr = _tmp.dot(_fG);
       // within balanceLimit the rider holds the bike up (rate-limited); beyond it gravity tips it over (falls faster the
-      // further it leans), past rollLimit the CrashDirector ends the run. Nothing ever rights a fallen bike.
+      // further it leans) until righting.ts puts it back on its wheels
       // the surface's own roll rate under the bike (bank twisting in / out) is followed directly, like the pitch rate
       // below: without it the rate-limited balance lagged the twist, unloaded both wheels and launched the bike off the
       // exit of the banked curve
@@ -537,9 +562,36 @@ export class BikeController {
     const lv2 = body.linvel();
     this.velAfterPre.set(lv2.x, lv2.y, lv2.z);
 
-    // ---- wheel spin (visual)
+    this.spinWheels(c, dt);
+  }
+
+  /** One step of coming down onto both wheels (righting.ts); the suspension takes over again when it is done. */
+  private rideOut(c: BikeControls, dt: number): void {
+    const n = this.righting.n, on = this.righting.step(_q, _com, dt);
+    const lv = this.body.linvel();
+    this.mode = 'ground';
+    this.airTime = 0;
+    this.wheelie = false;
+    this.steer *= 1 - 6 * dt;
+    this.groundNormal.copy(n); this.prevGroundN.copy(n); this.lastGroundN.copy(n);
     for (let i = 0; i < 2; i++) {
-      const ws = this.wheels[i], def = B.wheels[i];
+      const ws = this.wheels[i], def = BIKE.wheels[i];
+      _r.set(0, def.restY, def.z).applyQuaternion(_q).add(_pos);
+      ws.point.copy(_r).addScaledVector(n, -def.radius);
+      ws.normal.copy(n);
+      ws.contact = !on || _up.dot(n) > 0.9;
+      ws.compression = ws.prevCompression = ws.prevRaw = BIKE.droop;
+      ws.compVel = ws.load = 0;
+    }
+    this.speed = this.prevVF = Math.hypot(lv.x, lv.y, lv.z) * (_fwd.x * lv.x + _fwd.y * lv.y + _fwd.z * lv.z < 0 && _up.dot(n) > 0.3 ? -1 : 1);
+    this.velAfterPre.set(lv.x, lv.y, lv.z);
+    this.spinWheels(c, dt);
+  }
+
+  /** Wheel spin (visual). */
+  private spinWheels(c: BikeControls, dt: number): void {
+    for (let i = 0; i < 2; i++) {
+      const ws = this.wheels[i], def = BIKE.wheels[i];
       if (ws.locked) ws.spinRate = 0;
       else if (ws.wheelspin) ws.spinRate = (Math.max(0, this.speed) + 10) / def.radius;
       else if (ws.contact) ws.spinRate = this.speed / def.radius;
@@ -550,8 +602,7 @@ export class BikeController {
   }
 
   /**
-   * Read back the pose after physics.step() and measure the crash inputs (impactDv, crashTimer, rollAngle,
-   * barsTouch); the CrashDirector decides what counts as a crash. Crashed: scrape detection for sparks / sound.
+   * Read back the pose after physics.step() and measure the crash inputs (impactDv, crashTimer) and rollAngle; the CrashDirector decides what counts as a crash. Crashed: scrape detection for sparks / sound.
    */
   postStep(dt: number): void {
     this.readPose();
@@ -571,16 +622,6 @@ export class BikeController {
     // roll only (pitch excluded): angle of the bike's side axis out of the surface plane (world horizontal in the air)
     _right.set(1, 0, 0).applyQuaternion(this.currQuat);
     this.rollAngle = Math.asin(Math.min(1, Math.abs(_right.dot(this.mode === 'ground' ? this.groundNormal : WORLD_UP))));
-    // handlebar ends on the ground: only possible when the bike is tipped over
-    this.barsTouch = false;
-    if (this.mode === 'ground' && this.rollAngle > 0.5) {
-      for (const b of BAR_ENDS) {
-        _anchor.copy(b).applyQuaternion(this.currQuat).add(this.currPos);
-        this.ray.origin = { x: _anchor.x, y: _anchor.y + 0.05, z: _anchor.z };
-        this.ray.dir = { x: 0, y: -1, z: 0 };
-        if (this.physics.world.castRay(this.ray, 0.12, true, undefined, this.physics.trackOnly, undefined, this.body)) { this.barsTouch = true; break; }
-      }
-    }
     const slow = Math.hypot(lv.x, lv.y, lv.z) < 2.5;
     const stuck = this.mode === 'air' && slow && this.airTime > 0.6;
     if (upright < -0.1 && this.mode === 'ground' && !this.onSteep || upright < 0.35 && stuck) this.crashTimer += dt;

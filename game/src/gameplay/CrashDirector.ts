@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BIKE, type BikeController, type BikeControls } from '../bike/BikeController';
+import type { BikeController, BikeControls } from '../bike/BikeController';
 import type { BikeVisual } from '../bike/BikeVisual';
 import { events } from '../core/events';
 import type { GameLoop } from '../core/loop';
@@ -13,12 +13,10 @@ import type { Progress } from './Progress';
  * tap-to-respawn, a short ghost period afterwards (GAME_DESIGN "Crashes").
  *
  * Crash rules (any one):
- * - landing more than 50° off the surface (bike up vs ground normal at touchdown);
- * - head or chest touching the track;
- * - a collision that changes the bike's velocity by more than 11 m/s in one step (walls, nose-first landings);
- * - rolled past BIKE.rollLimit off the surface while on the ground, or a handlebar end on the ground;
+ * - head or chest touching the track (a landing on the rider). A landing on a wheel never crashes, at any angle and with
+ *   any stunt pose still on: the bike swings onto both wheels and rides on (bike/righting.ts, 2026-12-25);
+ * - a collision that changes the bike's velocity by more than 11 m/s in one step (walls);
  * - 0.5 s upside down on the ground, or stuck on its side.
- * No auto-righting anywhere: recovery is only via respawn.
  */
 export const CRASH = {
   impactDv: 11,
@@ -33,11 +31,10 @@ export const CRASH = {
   obstacleDv: 5,         // velocity change (m/s, one step) while touching a heavy obstacle: crash
 };
 
-const COS_LAND = Math.cos(BIKE.landingMaxAngle);
 const _p = new THREE.Vector3(), _w = new THREE.Vector3(), _c = new THREE.Vector3();
 const _pos = { x: 0, y: 0, z: 0 }, _rot = { x: 0, y: 0, z: 0, w: 1 };
 
-export type CrashReason = 'landing' | 'head' | 'impact' | 'flipped' | 'stunt' | 'obstacle' | 'debug';
+export type CrashReason = 'head' | 'impact' | 'flipped' | 'obstacle' | 'debug';
 
 export class CrashDirector {
   crashed = false;
@@ -45,11 +42,7 @@ export class CrashDirector {
   t = 0;                 // simulated time since the crash
   ghost = 0;
   private realT = 0;
-  private landedBad = false;
   private softLand = 0;  // s left of the wheels-down landing grace (no 'impact' crash)
-  private landedPosing = false;
-  /** Stunt pose still on at touchdown → crash (set by main from Stunts). */
-  isPosing: (() => boolean) | null = null;
   /** A heavy obstacle touches the bike body after the last step (set by main from Obstacles). */
   obstacleTouch: (() => boolean) | null = null;
   /** The bike is caught between closing crusher walls (set by main from Obstacles). */
@@ -77,11 +70,9 @@ export class CrashDirector {
   ) {
     bike.onLand = (impact) => {
       events.emit('land', { impact });
-      // dirt bike: touching down on the wheels (within the landing angle) never crashes, however hard; the suspension
-      // and the bottom-out bounce get a short grace window so the chassis hit of a big drop doesn't count as an impact
-      if (bike.lastLandingUpDot < COS_LAND) this.landedBad = true;
-      else this.softLand = 0.25;
-      if (this.isPosing?.()) this.landedPosing = true;
+      // dirt bike: touching down on the wheels never crashes, however hard; the suspension and the bottom-out bounce get
+      // a short grace window so the chassis hit of a big drop doesn't count as an impact
+      this.softLand = 0.25;
     };
     events.on('respawn', () => this.reset());
   }
@@ -100,20 +91,19 @@ export class CrashDirector {
       if (!this.hold && (this.t > CRASH.autoRespawn || (this.t > CRASH.tapAfter && (tap || fresh || this.getUp)))) this.prog.respawn('crash');
       return;
     }
-    if (this.ghost > 0) { this.ghost = Math.max(0, this.ghost - dt); this.landedBad = this.landedPosing = false; return; }
+    if (this.ghost > 0) { this.ghost = Math.max(0, this.ghost - dt); return; }
     const b = this.bike;
+    const righting = b.isRighting;
+    if (righting) this.softLand = 0.25;
     const soft = this.softLand > 0;
     if (soft) this.softLand = Math.max(0, this.softLand - dt);
     let why: CrashReason | null = null;
-    if (this.landedPosing) why = 'stunt';           // still posing at touchdown: that's the cause, even if the angle was bad too
-    else if (this.landedBad) why = 'landing';
-    else if (this.squeezed?.() || (b.impactDv > CRASH.obstacleDv && this.obstacleTouch?.())) why = 'obstacle';
+    if (this.squeezed?.() || (b.impactDv > CRASH.obstacleDv && this.obstacleTouch?.())) why = 'obstacle';
     else if (this.riderHitsObstacle()) why = 'obstacle';
     else if (b.impactDv > CRASH.impactDv && !soft) why = 'impact';
+    else if (righting) why = null;                  // coming down onto its wheels
     else if (b.crashTimer > CRASH.flippedTime) why = 'flipped';
-    else if (b.mode === 'ground' && (b.rollAngle > BIKE.rollLimit || b.barsTouch)) why = 'flipped';
     else if (this.bodyTouches()) why = 'head';
-    this.landedBad = this.landedPosing = false;
     if (why) this.crash(why);
   }
 
@@ -153,7 +143,6 @@ export class CrashDirector {
   crash(reason: CrashReason): void {
     if (this.crashed) return;
     if (reason !== 'debug' && this.absorb?.(reason)) {
-      this.landedBad = this.landedPosing = false;
       this.ghost = CRASH.ghost;
       return;
     }
@@ -218,7 +207,6 @@ export class CrashDirector {
     this.crashed = false;
     this.reason = null;
     this.loop.timeScale = 1;
-    this.landedBad = this.landedPosing = false;
     this.ghost = wasCrashed ? CRASH.ghost : 0;
   }
 }

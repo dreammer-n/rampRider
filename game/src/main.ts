@@ -61,7 +61,7 @@ import { Sparks } from './fx/Sparks';
 import { RIDER } from './rider/riderConfig';
 import { Obstacles } from './obstacles/Obstacles';
 import { Pickups } from './gameplay/Pickups';
-import { Stunts, JUDGE, type StuntDef } from './gameplay/Stunts';
+import { Stunts, type StuntDef } from './gameplay/Stunts';
 import { StuntUi } from './ui/stuntUi';
 import { BOOST, flattenFrames } from './track/elements';
 import { P } from './rider/RiderRig';
@@ -415,7 +415,6 @@ async function boot() {
     if (!mods.reviveToken) analytics.offer('revive');
     revive.ask(mods.reviveToken, ad, REWARDED.revivePromptSec);
   });
-  crash.isPosing = () => stunts.poseW > JUDGE.poseCrashW;
   crash.obstacleTouch = () => (obstacles?.touching() ?? false) || (machines?.touching() ?? false);
   crash.squeezed = () => (obstacles?.squeezed ?? false) || (machines?.hardHit ?? false);
   crash.nearObstacle = () => Math.min(obstacles?.nearest ?? Infinity, machines?.nearest ?? Infinity) < 2.5;
