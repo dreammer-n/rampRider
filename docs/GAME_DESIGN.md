@@ -82,7 +82,7 @@ All values live in `game/src/bike/bikeConfig.ts` (live sliders: F4 in debug buil
 
 ## Camera (genre-standard)
 - Default: dynamic chase camera behind/above the bike, smooth follow, widens FOV with speed, frames jumps.
-- Toggle cycles: chase near → chase far → close/helmet-cam style (optional later) .
+- Toggle cycles: chase near → chase far → close (right behind the rider's shoulders). The choice is saved, and is in Settings too.
 - Crash camera follows the ragdoll; finish camera orbits the rider briefly.
 
 ## Levels: 10 for launch, generated from fixed seeds
@@ -699,3 +699,16 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
   0.25 rad, gently). A take-off a few degrees off line used to end 10 m beside the landing. Landings are 4 m wider than the road.
 - 2026-12-25 (short levels, Phase 2): **A loop gives no speed** beyond what the bike came in with, and its two lanes pass each other
   with a clear gap. **Scenery:** towers under the road and balloons in the level's colours, one draw call.
+- 2026-12-25 (short levels, Phase 3): **All 20 short levels are in.** Levels 6–20 follow the user's level plan, one colour pair each.
+  Gold is 4–5 % above a clean run (silver × 1.15, bronze × 1.35).
+- 2026-12-25 (short levels, Phase 3): **The road helps a little** (`track/roadGuide.ts`, on the ground only, never in loops): a bike that
+  drifts onto the coloured edge blocks is eased back in, and at a split road the bike is eased into the lane it is heading for.
+  Riding off at an angle still ends in a fall. It never adds speed. To turn it off, remove the one call in `main.ts`.
+- 2026-12-25 (short levels, Phase 3): **Higher edge blocks**: 1.5 times the base height on straights, 2.4 times in bends and at
+  split roads. Levels 1–5 too.
+- 2026-12-25 (short levels, Phase 3): **New road materials:** dirt (grip 0.82), ice (0.72) and the rainbow road (1.0, level 20 only).
+- 2026-12-25 (short levels, Phase 3): **Obstacles rebuilt after the user's design sheet**, all from code (`obstacles/machineKit.ts`).
+- 2026-12-25 (short levels, Phase 3): **Hammers swing more slowly** (5.4–5.8 s) and hang longer at each end: the test rider was hit at
+  some timings. Rings are solid orange, green once passed (they had washed out to pink and white).
+- 2026-12-25 (user request): **Third camera, close**: right behind the rider's shoulders, looking over the helmet. The camera button
+  and C go near → far → close. The choice is saved and is also in Settings (CLOSE / NEAR / FAR). Near stays the default.

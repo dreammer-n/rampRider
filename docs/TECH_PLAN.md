@@ -27,7 +27,7 @@ src/
   track/                  piece kit (geometry + colliders), generator(seed, config), validator, materials/shaders
   obstacles/              rolling cylinder, hammer, spinner, pusher, static props
   gameplay/               race state, checkpoints, respawn, timer, medals, stunts/combos/landing judge, coins
-  camera/                 chase cam modes, crash cam, finish cam
+  camera/                 chase cam (near / far / close), crash cam, menu cam
   audio/                  synth engine + music sequencer, sample player, engine RPM mixer, buses
   ui/                     screens, HUD, responsive touch layout, settings
   save/                   save model, versioning, platform storage
