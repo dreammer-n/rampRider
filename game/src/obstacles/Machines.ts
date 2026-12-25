@@ -63,21 +63,8 @@ function deckFrames(W: number, len: number): Frame[] {
   const n = Math.max(2, Math.round(len / 0.5));
   return Array.from({ length: n + 1 }, (_, i) => ({ s: (len * i) / n, seg: 0, u: i / n, pos: new THREE.Vector3(0, 0, -len / 2 + (len * i) / n), fwd: Z.clone(), right: X.clone().negate(), up: Y.clone(), width: W }));
 }
-function deckGeo(W: number, len: number, look: Look, kind: 'deck' | 'rails' | 'tile'): THREE.BufferGeometry {
+function deckGeo(W: number, len: number, look: Look, kind: 'deck' | 'rails'): THREE.BufferGeometry {
   const g = new DeckSink(), h = len / 2, P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), tex = (q: THREE.Vector3): [number, number] => [q.x / 4, q.z / 4];
-  if (kind === 'tile') {
-    // a slab with a coloured rim: reads as "this piece is loose"
-    const w = W / 2 - 0.12, d = h - 0.12, r = 0.34, A = rgb(look.a), T = 0.7;
-    g.face([P(-w + r, 0.02, -d + r), P(w - r, 0.02, -d + r), P(w - r, 0.02, d - r), P(-w + r, 0.02, d - r)], ROAD, Y, tex);
-    for (const s of [-1, 1]) {
-      g.face([P(-w, 0.02, s * d), P(w, 0.02, s * d), P(w - r, 0.02, s * (d - r)), P(-w + r, 0.02, s * (d - r))], A, Y);
-      g.face([P(s * w, 0.02, -d), P(s * w, 0.02, d), P(s * (w - r), 0.02, d - r), P(s * (w - r), 0.02, -d + r)], A, Y);
-      g.face([P(-w, 0.02, s * d), P(w, 0.02, s * d), P(w * 0.94, -T, s * d * 0.94), P(-w * 0.94, -T, s * d * 0.94)], rgb(look.b), P(0, 0, s));
-      g.face([P(s * w, 0.02, -d), P(s * w, 0.02, d), P(s * w * 0.94, -T, d * 0.94), P(s * w * 0.94, -T, -d * 0.94)], rgb(look.b), P(s, 0, 0));
-    }
-    g.face([P(-w * 0.94, -T, -d * 0.94), P(w * 0.94, -T, -d * 0.94), P(w * 0.94, -T, d * 0.94), P(-w * 0.94, -T, d * 0.94)], UNDER, P(0, -1, 0));
-    return g.geometry();
-  }
   const seg: Segment = { name: 'deck', len, width: W };
   drawLook({ face: (p, c, o) => { if (kind === 'deck' || p.some((q) => Math.abs(q.x) > W / 2 + 0.001)) g.face(p, c, o); } }, seg, deckFrames(W, len), look, { gapBefore: false, gapAfter: false });
   if (kind === 'deck') {
@@ -96,7 +83,7 @@ export function shaderSamples(deckMat: THREE.Material): THREE.Group {
   const add = (o: THREE.Mesh, shadow: boolean) => { o.castShadow = o.receiveShadow = shadow; if (shadow) useVariantDepth(o); g.add(o); };
   add(new THREE.Mesh(box, V.machineMaterial()), true); add(new THREE.InstancedMesh(box, V.machineMaterial(), 1), true);
   add(new THREE.InstancedMesh(box, deckMat, 1), true);
-  const tile = new THREE.InstancedMesh(box, deckMat, 1), lamp = new THREE.InstancedMesh(box, V.glowMaterial(), 1);
+  const tile = new THREE.InstancedMesh(box, V.machineMaterial(), 1), lamp = new THREE.InstancedMesh(box, V.glowMaterial(), 1);
   tile.setColorAt(0, WHITE); lamp.setColorAt(0, WHITE);
   add(tile, true); add(lamp, false); add(new THREE.InstancedMesh(box, V.airMaterial(), 1), false); add(new THREE.Mesh(box, glassMaterial()), false);
   return g;
@@ -202,7 +189,7 @@ export class Machines {
           col(RAPIER.ColliderDesc.capsule(L - 0.2, M.crossbar.armR).setTranslation(0, M.crossbar.armY, 0).setRotation(alongZ), body);
           col(RAPIER.ColliderDesc.cylinder(1.6, 0.55).setTranslation(-px, 1.6, 0), still(a));
           fix(V.towerGeo(), a, px);
-          fix(new THREE.BoxGeometry(1.6, 0.3, 1.1).toNonIndexed(), a, px - o.side * 1.1, -0.45, 0, 0, statics); V.paint(statics[statics.length - 1], V.C.steel);
+          fix(V.paint(V.bevelBox(1.8, 0.36, 1.4), V.C.steel, 'steel'), a, px - o.side * 1.2, -0.45);
           add(`arms${L.toFixed(1)}`, () => V.armsGeo(L), o, a, 0, body);
           for (const y of [1.98, 3.42]) lamp(o, a, 2, px, y, 0, 0.98, 0.12, 0.98);
           break;
@@ -268,15 +255,17 @@ export class Machines {
         case 'tilter': {
           const len = o.len ?? 20, body = kin();
           col(this.deckCollider(W, len), body, ROADL, 0.9);
-          add(`deck${W.toFixed(1)}x${len.toFixed(1)}`, () => deckGeo(W, len, this.look, 'deck'), o, a, 0, body, deckMat);
+          if (o.kind === 'tilter') add(`tilt${W.toFixed(1)}x${len.toFixed(1)}_${n % 2}`, () => V.tilterDeckGeo(W, len, n % 2 ? V.C.green : V.C.purple), o, a, 0, body);
+          else add(`deck${W.toFixed(1)}x${len.toFixed(1)}`, () => deckGeo(W, len, this.look, 'deck'), o, a, 0, body, deckMat);
           if (o.kind === 'rocker') for (const z of [-len / 2 + 0.6, len / 2 - 0.6]) fix(V.bearingGeo(W, look.a, look.b), a, 0, 0, z);
           else { fix(V.tilterBaseGeo(W, len), a); for (const s of [-1, 1]) for (const z of [-len * 0.36, 0, len * 0.36]) lamp(o, a, 5 * s, s * (W / 2 + OUT), 0.12, z, 0.34, 0.3, 2.4); }
           break;
         }
         case 'tile': {
           const len = o.len ?? 6, body = kin();
-          col(RAPIER.ColliderDesc.cuboid(W / 2 - 0.1, 0.35, len / 2 - 0.1).setTranslation(0, -0.33, 0), body, ROADL, 0.9);
-          add(`tile${W.toFixed(1)}x${len.toFixed(1)}`, () => deckGeo(W, len, this.look, 'tile'), o, a, 0, body, deckMat);
+          // no crack between two solid tiles: a wheel ray on the middle line would fall through it
+          col(RAPIER.ColliderDesc.cuboid(W / 2 + 0.06, 0.35, len / 2 + 0.02).setTranslation(0, -0.33, 0), body, ROADL, 0.9);
+          { const c = o.x > 0 ? V.C.cyan : V.C.purple; add(`tile${W.toFixed(1)}x${len.toFixed(1)}_${c}`, () => V.tileGeo(W, len, c), o, a, 0, body); }
           break;
         }
       }
@@ -287,6 +276,7 @@ export class Machines {
     for (const { o, half } of rows.values()) {
       const a = this.anchor(o.frame), len = o.len ?? 6, b = still(a);
       fix(deckGeo(half * 2, len, this.look, 'rails'), a, 0, 0, 0, 0, deckStatics);
+      fix(V.tileFrameGeo(half * 2, len, Math.max(1, Math.round((half * 2) / o.width))), a);
       for (const s of [-1, 1]) col(RAPIER.ColliderDesc.cuboid(0.72, 0.4, len / 2).setTranslation(s * (half + 0.86), -0.1, 0).setRotation({ x: 0, y: 0, z: Math.sin(s * 0.16), w: Math.cos(0.16) }), b, ROADL, 0.6);
     }
 
@@ -341,7 +331,7 @@ export class Machines {
     let x = 0, y = 0, z = 0;
     _qr.identity();
     switch (o.kind) {
-      case 'slider': x = sliderX(o, t); if (m.k === 1) { y = 1.75; if (sliderAt(o, t) > 0) _qr.setFromAxisAngle(Z, 0); else _qr.setFromAxisAngle(Z, Math.PI); } break;
+      case 'slider': x = sliderX(o, t); if (m.k === 1) { y = M.slider.h / 2 + 0.12; if (sliderAt(o, t) > 0) _qr.setFromAxisAngle(Z, 0); else _qr.setFromAxisAngle(Z, Math.PI); } break;
       case 'gate': {
         const outer = Math.abs(m.k) === 2;
         x = Math.sign(m.k) * (outer ? gateOuter(o, t) : gateHalfGap(o, t)); if (outer) z = M.gate.t + 0.06;

@@ -41,6 +41,8 @@ export interface Segment {
   stick?: number;                    // m/s² per unit of tilt: extra grip into steep or overhanging road (BikeController.stick)
   fallBelow?: number;                // m under the road that count as fallen off (default 25; less where the road passes under itself)
   berm?: number;                     // edge height factor in the middle of the piece (1 = normal): bends hold a wide line
+  bermIn?: number; bermOut?: number; // edge height factor at both ends (default 1), so that neighbouring pieces meet at the same height
+  fork?: boolean;                    // the road parts after this piece: arrows show the two lanes
   hazard?: boolean;                  // yellow / black edge blocks instead of the level's colours
   finish?: boolean;                  // the finish line is 5 m into this segment
   surface?: Surface;                 // tyre grip (bikeConfig.surfaces); default concrete, kickers are wood
@@ -81,8 +83,11 @@ export function loopShape(rBottom: number, rTop: number, shift: number): LoopSha
   };
 }
 
-/** Edge height factor at u: grows from 1 at both ends, so neighbouring pieces always meet. */
-export const bermAt = (seg: Segment, u: number): number => (seg.berm ? 1 + (seg.berm - 1) * smooth(u / 0.12) * smooth((1 - u) / 0.12) : 1);
+/** Edge height factor at u: from `bermIn` to `berm` over the first 12 %, to `bermOut` over the last. */
+export function bermAt(seg: Segment, u: number): number {
+  const mid = seg.berm ?? 1, end = (u < 0.5 ? seg.bermIn : seg.bermOut) ?? 1;
+  return end + (mid - end) * smooth(Math.min(u, 1 - u) / 0.12);
+}
 
 export const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Weight used for curvature and bank: eases in over the first 15 % and out over the last 15 %. */

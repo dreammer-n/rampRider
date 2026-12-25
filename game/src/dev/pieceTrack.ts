@@ -49,7 +49,7 @@ export const PIECES: Piece[] = [
   } },
   { id: 'angular', level: 17, build: ({ c, hard, n }) => { c.add(...S.angular(n, hard ? 4 : 3, hard ? 84 : 50, c.v, hard ? W : W + 2, hard ? 22 : 14)); } },
   // ---- road materials
-  ...(['wood', 'metal', 'glass', 'turbo'] as const).map((surface): Piece => ({ id: surface, level: 1, build: ({ c, hard, n }) => {
+  ...(['wood', 'metal', 'glass', 'turbo', 'dirt', 'ice', 'rainbow'] as const).map((surface): Piece => ({ id: surface, level: 1, build: ({ c, hard, n }) => {
     if (surface === 'turbo') for (let i = 0; i < (hard ? 4 : 2); i++) c.straight(`${n}_${i}`, 12, { surface, boost: 0.4 });
     else if (hard) c.add(...S.sCurve(n, 50, 45, c.v, W, 16).map((s) => ({ ...s, surface }))); else c.straight(n, 80, { surface });
   } })),

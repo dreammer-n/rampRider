@@ -1,7 +1,22 @@
 [
-  { "id": "1", "name": "First Waves", "seed": 2001, "tutorial": true, "medals": { "gold": 47, "silver": 51.5, "bronze": 60.5 } },
-  { "id": "2", "name": "Snake Dip", "seed": 2002, "medals": { "gold": 40, "silver": 44, "bronze": 51.5 } },
-  { "id": "3", "name": "Sky Loops", "seed": 2003, "medals": { "gold": 42, "silver": 46.5, "bronze": 54.5 } },
-  { "id": "4", "name": "Bounce House", "seed": 2004, "medals": { "gold": 47.5, "silver": 52.5, "bronze": 62 } },
-  { "id": "5", "name": "Lift Off", "seed": 2005, "medals": { "gold": 40.5, "silver": 45, "bronze": 52.5 } }
+  {"id": "1", "name": "First Waves", "seed": 2001, "tutorial": true, "medals": { "gold": 47, "silver": 51.5, "bronze": 60.5 }},
+  {"id": "2", "name": "Snake Dip", "seed": 2002, "medals": { "gold": 40, "silver": 44, "bronze": 51.5 }},
+  {"id": "3", "name": "Sky Loops", "seed": 2003, "medals": { "gold": 42, "silver": 46.5, "bronze": 54.5 }},
+  {"id": "4", "name": "Bounce House", "seed": 2004, "medals": { "gold": 47.5, "silver": 52.5, "bronze": 62 }},
+  {"id": "5", "name": "Lift Off", "seed": 2005, "medals": { "gold": 40.5, "silver": 45, "bronze": 52.5 }},
+  {"id": "6", "name": "Pop Goes the Helix", "seed": 2006, "medals": { "gold": 47.5, "silver": 52.5, "bronze": 61.5 }},
+  {"id": "7", "name": "Fork Rush", "seed": 2007, "medals": { "gold": 58, "silver": 64, "bronze": 75.5 }},
+  {"id": "8", "name": "Wall Riders", "seed": 2008, "medals": { "gold": 48.5, "silver": 53.5, "bronze": 63 }},
+  {"id": "9", "name": "Timber Coaster", "seed": 2009, "medals": { "gold": 57.5, "silver": 63.5, "bronze": 74.5 }},
+  {"id": "10", "name": "Cliff Dive", "seed": 2010, "medals": { "gold": 54.5, "silver": 60.5, "bronze": 71 }},
+  {"id": "11", "name": "Zigzag Zap", "seed": 2011, "medals": { "gold": 55, "silver": 60.5, "bronze": 71 }},
+  {"id": "12", "name": "Tunnel Vision", "seed": 2012, "medals": { "gold": 60, "silver": 66.5, "bronze": 78 }},
+  {"id": "13", "name": "Twister", "seed": 2013, "medals": { "gold": 49.5, "silver": 54.5, "bronze": 64 }},
+  {"id": "14", "name": "Sky Knot", "seed": 2014, "medals": { "gold": 47.5, "silver": 52.5, "bronze": 61.5 }},
+  {"id": "15", "name": "Roll Over", "seed": 2015, "medals": { "gold": 63.5, "silver": 70.5, "bronze": 82.5 }},
+  {"id": "16", "name": "Tilt Town", "seed": 2016, "medals": { "gold": 60, "silver": 66, "bronze": 77.5 }},
+  {"id": "17", "name": "Sharp Edges", "seed": 2017, "medals": { "gold": 77, "silver": 85.5, "bronze": 100 }},
+  {"id": "18", "name": "Drum Tower", "seed": 2018, "medals": { "gold": 59.5, "silver": 66, "bronze": 77.5 }},
+  {"id": "19", "name": "Now You See It", "seed": 2019, "medals": { "gold": 58, "silver": 64, "bronze": 75 }},
+  {"id": "20", "name": "Grand Finale", "seed": 2020, "medals": { "gold": 75.5, "silver": 83.5, "bronze": 98 }}
 ]

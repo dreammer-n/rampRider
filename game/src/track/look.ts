@@ -103,13 +103,22 @@ export function drawLook(g: FaceSink, seg: Segment, frames: Frame[], look: Look,
   if (!open && !seg.surface) for (let m = (7 - (s0 % 7)) % 7; m + 2.4 < len; m += 7) strip(m, m + 2.4, () => -0.09, () => 0.09, 0.02, LINE);
   if (seg.surface !== 'glass') for (const side of [-1, 1]) strip(0, len, (f) => side * (f.width / 2 - 0.42) - 0.05, (f) => side * (f.width / 2 - 0.42) + 0.05, 0.02, tint(LINE, 0.72), 2);
   if (open) {
-    // the open middle: a low striped kerb along both inner edges
+    // the open middle: a rounded striped edge along both lanes, as tall as the collider's
     for (const side of [-1, 1]) for (let m = 0; m < len - 0.5; m += 1) {
       const v = open(midFrame(frames, m + 0.5)) / 2;
       if (v < 0.25) continue;
-      const c = Math.round(m) % 2 ? YELLOW : BLACK, x = (o: number) => (f: Frame) => side * (open(f) / 2 + o);
-      strip(m, m + 1, x(0), x(0.34), 0.05, c);
+      const c = Math.round(m) % 2 ? YELLOW : BLACK, H = (f: Frame) => 0.5 * Math.min(1, open(f) / 1.2);
+      for (const [[o0, k0], [o1, k1]] of [[[1, 0.02], [0.55, 0.24]], [[0.55, 0.24], [0.2, 0.84]], [[0.2, 0.84], [0, 1.04]], [[0, 1.04], [0, -1.4]]] as [P2, P2][]) {
+        const P = (o: number, k: number) => (f: Frame): P2 => [side * (open(f) / 2 + o), k * H(f) + 0.01], f = midFrame(frames, m + 0.5), m1 = Math.min(len, m + 1);
+        g.face([along(frames, m, P(o0, k0)), along(frames, m1, P(o0, k0)), along(frames, m1, P(o1, k1)), along(frames, m, P(o1, k1))], tint(c, k1 < 0 ? 0.8 : 1), k1 < 0 ? f.right.clone().multiplyScalar(-side) : f.up);
+      }
     }
+  }
+  // ---- arrows before a fork: three pairs, spreading toward the two lanes
+  if (seg.fork) for (let i = 0; i < 3; i++) for (const side of [-1, 1]) {
+    const m = len - 25 + i * 8, x = 1.1 + i * 0.5, c = i % 2 ? LINE : tint(rgb(look.a), 1.3), Q = (dx: number, dm: number) => along(frames, m + dm, () => [side * (x + dx), 0.024]);
+    g.face([Q(0, 0), Q(0.55, 0), Q(1.75, 2.6), Q(1.2, 2.6)], c, midFrame(frames, m).up);
+    g.face([Q(0.75, 2.6), Q(2.2, 2.6), Q(2.3, 4.6), Q(2.3, 4.6)], c, midFrame(frames, m).up);
   }
   // ---- striped line across the road at the brink of a gap
   if (ctx.gapAfter || ctx.gapBefore) for (const [m0, m1] of [ctx.gapAfter ? [len - 0.9, len] : null, ctx.gapBefore ? [0, 0.6] : null].filter(Boolean) as P2[]) {

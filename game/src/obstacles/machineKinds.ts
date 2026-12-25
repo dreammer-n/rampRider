@@ -118,7 +118,7 @@ export const gateOuter = (o: MachineSpec, t: number): number => { const s = gate
 export function hammersX(o: ObstacleSpec, t: number): number {
   const lo = M.hammers.headR + 0.12, hi = o.width / 2 - 0.35;
   if ((o as MachineSpec).wild) {                                    // wild: they hang at either end for a while, then swing
-    const v = sm((beat(o, t, 0.36, o.period / 2) - 0.36) / 0.64), out = beatNo & 1 ? v : 1 - v;
+    const v = sm((beat(o, t, 0.44, o.period / 2) - 0.44) / 0.56), out = beatNo & 1 ? v : 1 - v;
     return lo + (hi - lo) * out;
   }
   return lo + (hi - lo) * (0.5 + 0.5 * Math.cos(TAU * cycle(o, t)));
@@ -189,7 +189,7 @@ export const deckWarn = (o: MachineSpec, t: number): number => {
 /** Tile: metres it has dropped. Solid 70 %, falls in 6 %, away 13 %, back in 11 %: neighbours are both solid 40 % of the time. */
 export function tileDrop(o: ObstacleSpec, t: number): number {
   const u = cycle(o, t), D = M.tile.drop;
-  return u < 0.7 ? 0 : u < 0.76 ? D * ((u - 0.7) / 0.06) ** 2 : u < 0.89 ? D : D * (1 - sm((u - 0.89) / 0.11));
+  return u < 0.7 ? 0 : u < 0.76 ? D * ((u - 0.7) / 0.06) ** 2 : u < 0.89 ? D : D * (1 - (u - 0.89) / 0.11) ** 3;   // (it settles softly: a wheel on it isn't thrown up)
 }
 export const tileWarn = (o: ObstacleSpec, t: number): boolean => { const u = cycle(o, t); return u > 0.7 - M.tile.warn && u < 0.76; };
 

@@ -11,9 +11,15 @@ import { along, midFrame, noise, rgb, tint, type FaceSink, type Look, type P2, t
  *  metal – riveted steel plates with a tread pattern
  *  glass – clear panes on beams: you see the drop under the wheels
  *  turbo – dark road with bright arrows; the boost pads on it do the pushing
+ *  dirt  – packed earth with wheel ruts and stones: the bike's home ground
+ *  ice   – blue frozen sheet with cracks and snow along the edges; a little slippery
+ *  rainbow – seven bright lanes with white studs: the road of the last level
  */
 const WOOD: RGB[] = [0xa8703c, 0xb97f45, 0x9a6433, 0xc08a50, 0xae7840].map((h) => rgb(h));
 const WOOD_GAP = rgb(0x3a2413), STEEL = rgb(0x677588), STEEL2 = rgb(0x768499), SEAM = rgb(0x2b323d), TREAD = rgb(0x98a5b8), RIVET = rgb(0x4b5666);
+const DIRT: RGB[] = [0x8a5a33, 0x95643b, 0x7f522e].map((h) => rgb(h)), RUT = rgb(0x66421f), RUT2 = rgb(0x4d3118), STONE = rgb(0xb7a48c), GRASS = rgb(0x5f9a2f);
+const ICE: RGB[] = [0x3f97cf, 0x4fa4d8, 0x338ac4].map((h) => rgb(h)), CRACK = rgb(0xe9fbff), DEEP = rgb(0x1a62a0), SNOW = rgb(0xffffff, 1.05);
+const RAINBOW: RGB[] = [0xe01f1f, 0xf06a00, 0xf0bd00, 0x23ab25, 0x0596d2, 0x2344d6, 0x7f22cf].map((h) => rgb(h, 0.86));
 const TURBO = rgb(0x141a2e), BEAM = rgb(0xe8eef5), GLINT = rgb(0x8fd0f2);
 
 let glassMat: THREE.MeshStandardMaterial | null = null;
@@ -27,7 +33,7 @@ export function glassMaterial(): THREE.MeshStandardMaterial {
 
 /** Draws the riding surface of a piece in `surface`; false = nothing drawn (plain road). `glass` takes the see-through panes. */
 export function drawSurface(g: FaceSink, glass: FaceSink, surface: Surface | undefined, frames: Frame[], look: Look): boolean {
-  if (surface !== 'wood' && surface !== 'metal' && surface !== 'glass' && surface !== 'turbo') return false;
+  if (!surface || surface === 'concrete' || surface === 'grass') return false;
   const last = frames.length - 1, s0 = frames[0].s, len = frames[last].s - s0;
   /** lateral position as a share of the road's width, −0.5 … 0.5, plus metres */
   const X = (share: number, m = 0) => (y: number) => (f: Frame): P2 => [f.width * share + m, y];
@@ -83,6 +89,63 @@ export function drawSurface(g: FaceSink, glass: FaceSink, surface: Surface | und
         patch(g, a, b, X(0, -0.06), X(0, 0.06), 0.006, BEAM);
         for (const s of [-1, 1]) patch(g, a, b, X(s * 0.5, s > 0 ? -0.34 : 0), X(s * 0.5, s > 0 ? 0 : 0.34), 0.006, A);
       }
+    }
+    return true;
+  }
+  if (surface === 'dirt') {
+    // soil: uneven clods of brown (their corners are pulled about, so no grid shows), tyre tracks with treads, stones, tufts
+    const NX = 8, n = Math.max(1, Math.round(len / 0.9)), d = len / n, k0 = Math.round(s0 / 0.9);
+    const h = (r: number, q: number, o: number) => noise((k0 + r) * 31 + q * 7 + o);
+    const P = (r: number, q: number) => {                       // corner of row r, column q: straight along the piece's outline
+      const edge = q === 0 || q === NX, end = r === 0 || r === n;
+      return along(frames, r * d + (end ? 0 : (h(r, q, 1) - 0.5) * d * 0.9), X(q / NX - 0.5 + (edge ? 0 : (h(r, q, 2) - 0.5) * 0.09))(0));
+    };
+    for (let r = 0; r < n; r++) {
+      const m = r * d, up = midFrame(frames, m).up;
+      for (let q = 0; q < NX; q++) {
+        const mid = Math.abs(q - 3.5) < 2.6 ? 0.94 : 1.05;       // worn darker where everybody rides
+        g.face([P(r, q), P(r, q + 1), P(r + 1, q + 1), P(r + 1, q)], tint(DIRT[Math.floor(h(r, q, 3) * 3)], mid * (0.93 + 0.12 * h(r, q, 4))), up);
+      }
+      for (const [t, x] of [-0.24, -0.02, 0.19].entries()) {
+        const at = (z: number) => x + 0.03 * Math.sin((s0 + z) * 0.09 + t * 2.1) + 0.012 * Math.sin((s0 + z) * 0.27 + t);
+        patch(g, m, m + d, X(at(m), -0.13), X(at(m), 0.13), 0.006, tint(RUT, 0.98 + 0.08 * h(r, t, 5)));
+        for (let q = 0; q < 2; q++) for (const w of [-1, 1]) {   // tread blocks, left and right in turn
+          const z = m + d * (q * 0.5 + (w > 0 ? 0.25 : 0));
+          patch(g, z, z + 0.16, X(at(z), w * 0.02), X(at(z), w * 0.15), 0.012, RUT2, z + 0.08, z + 0.24);
+        }
+      }
+      if (h(r, 0, 6) > 0.5) { const x = h(r, 1, 6) * 0.9 - 0.45, w = 0.06 + 0.1 * h(r, 2, 6); patch(g, m, m + w, X(x, -w), X(x, w * 0.7), 0.02, tint(STONE, 0.75 + 0.35 * h(r, 3, 6)), m + w * 0.6, m + w * 2.1); }
+      for (const e of [-1, 1]) if (h(r, e + 1, 7) > 0.35) {      // grass along the edges
+        const z = m + 0.6 * d * h(r, e + 1, 8), f = midFrame(frames, z), w = 0.12 + 0.2 * h(r, e + 1, 9);
+        for (let q = 0; q < 3; q++) { const a = along(frames, z + q * 0.13, X(e * 0.5, -e * (0.05 + w * (q % 2)))(0)), b = along(frames, z + q * 0.13 + 0.16, X(e * 0.5, -e * (0.05 + w))(0)); g.face([a, b, a.clone().lerp(b, 0.5).addScaledVector(f.up, 0.2 + 0.16 * h(r, q, 10))], tint(GRASS, 0.85 + 0.4 * h(r, q, 11)), f.up); }
+      }
+    }
+    return true;
+  }
+  if (surface === 'ice') {
+    const n = Math.max(1, Math.round(len / 1.5)), d = len / n, k0 = Math.round(s0 / 1.5);
+    for (let i = 0; i < n; i++) {
+      const m = i * d, h = (j: number) => noise((k0 + i) * 17 + j);
+      for (let q = 0; q < 3; q++) patch(g, m, m + d, X(q / 3 - 0.5), X((q + 1) / 3 - 0.5), 0, tint(ICE[Math.floor(h(q) * 3)], 0.96 + 0.08 * h(q + 5)));
+      // deep blue veins, bright cracks, long glints
+      if (h(9) > 0.4) { const x = h(1) * 0.8 - 0.4, s = (h(2) - 0.5) * 0.3; patch(g, m, m + 0.09, X(x), X(x + 0.16), 0.006, DEEP, m + d * 0.8, m + d * 0.8 + 0.06); patch(g, m + d * 0.78, m + d * 0.78 + 0.08, X(x + 0.16), X(x + 0.16 + s * 0.6), 0.006, DEEP, m + d * 0.3, m + d * 0.3 + 0.05); }
+      if (h(3) > 0.3) { const x = h(4) * 0.8 - 0.4, y = x + (h(5) - 0.5) * 0.12; patch(g, m, m + d, X(x, -0.03), X(x, 0.03), 0.008, CRACK); patch(g, m + d * 0.4, m + d * 0.4 + 0.07, X(Math.min(x, y)), X(Math.max(x, y)), 0.008, CRACK, m + d * 0.7, m + d * 0.7 + 0.05); }
+      if (h(8) > 0.55) { const x = h(10) * 0.7 - 0.35, w = 0.1 + 0.12 * h(11); patch(g, m + 0.2, m + 1.2, X(x), X(x + w), 0.005, tint(DEEP, 1.25), m + 0.5, m + 1.0); }
+      if (h(6) > 0.6) { const x = h(7) * 0.7 - 0.4; patch(g, m, m + 0.5, X(x), X(x + 0.11), 0.007, CRACK, m + 0.8, m + 1.3); }
+      // snow blown against the edges, wider and narrower
+      for (const s of [-1, 1]) {
+        const a = 0.25 + 0.75 * noise((k0 + i) * 3 + s), b = 0.25 + 0.75 * noise((k0 + i + 1) * 3 + s);
+        g.face([along(frames, m, X(s * 0.5)(0.018)), along(frames, m, X(s * 0.5, -s * a)(0.018)), along(frames, m + d, X(s * 0.5, -s * b)(0.018)), along(frames, m + d, X(s * 0.5)(0.018))], SNOW, midFrame(frames, m).up);
+      }
+    }
+    return true;
+  }
+  if (surface === 'rainbow') {
+    const n = Math.max(1, Math.round(len)), d = len / n, k0 = Math.round(s0);
+    for (let i = 0; i < n; i++) for (let q = 0; q < 7; q++) {
+      const m = i * d;
+      patch(g, m, m + d, X(q / 7 - 0.5), X((q + 1) / 7 - 0.5), 0, tint(RAINBOW[q], (k0 + i) % 4 < 2 ? 1.08 : 0.94));
+      if (q) patch(g, m + d * 0.3, m + d * 0.7, X(q / 7 - 0.5, -0.06), X(q / 7 - 0.5, 0.06), 0.012, SNOW);
     }
     return true;
   }

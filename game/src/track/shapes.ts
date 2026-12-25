@@ -120,7 +120,7 @@ export function descent(name: string, n: number, drop: number, v: number, width:
     const P = slopeProfile(drop, s, kT, kB);
     out.push(seg(`${name}_${i + 1}`, P.len, width, { berm: 1.6, height: P.height }));
     if (i < n - 1) out.push(seg(`${name}_shelf${i + 1}`, 14, width));
-    vv = Math.min(44, vb);
+    vv = Math.min(50, vb * 1.04);
   }
   return out;
 }
@@ -128,7 +128,7 @@ export function descent(name: string, n: number, drop: number, v: number, width:
 /** Split road: two lanes of `lane` m around an open middle of `gap` m. */
 export function split(name: string, lane: number, gap: number, len: number, width: number): Segment[] {
   const W = 2 * lane + gap;
-  return [seg(name + '_in', 28, W, { taper: 24 }), seg(name, len, W, { split: gap, style: 'split' }), seg(name + '_out', 28, width, { taper: 24 })];
+  return [seg(name + '_in', 34, W, { taper: 24, fork: true }), seg(name, len, W, { split: gap, style: 'split' }), seg(name + '_out', 28, width, { taper: 24 })];
 }
 
 /** Intertwined road: a big turn that dives under itself, then the opposite one: the two rings cross like a pretzel. */

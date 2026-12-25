@@ -23,6 +23,7 @@ import { createTrackMaterials } from './track/materials';
 import { buildTrack, type Track } from './track/TrackBuilder';
 import { buildGates, type Gates } from './track/gates';
 import { LEVELS, levelById, nextLevel, segmentsFor } from './levels';
+import { roadGuide } from './track/roadGuide';
 import type { GeneratedLevel, LevelConfig } from './track/generator';
 import { Race, formatTime } from './gameplay/Race';
 import { SaveStore, recordFinish, type FinishRecord, type Settings } from './gameplay/save';
@@ -703,6 +704,7 @@ async function boot() {
     if (bike.mode === 'air' && (stunts.posing || stuntHeld)) controls.throttle = controls.brake = controls.steer = 0;
     obstacles?.preStep(dt);
     machines?.preStep(dt, crash.crashed ? null : bike);
+    if (!crash.crashed) roadGuide(track, prog.frame, bike, dt);
     if (race.state === 'finished') { controls.throttle = 0; controls.brake = 1; controls.steer = 0; } // roll to a stop
     crash.preStep();
     bike.preStep(controls, dt);

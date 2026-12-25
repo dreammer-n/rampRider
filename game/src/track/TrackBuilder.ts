@@ -34,7 +34,7 @@ const COL_STRIP: [number, number, number] = [1.6, 0.95, 0.05];
 /** Width of a split piece's open middle at u (0 at both ends: the lanes part and meet again gradually). */
 export function splitVoid(seg: Segment, u: number): number {
   if (!seg.split) return 0;
-  const x = u * seg.len, ramp = Math.min(16, seg.len / 3);
+  const x = u * seg.len, ramp = Math.min(28, seg.len / 3);
   return seg.split * smooth01(x / ramp) * smooth01((seg.len - x) / ramp);
 }
 const smooth01 = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -59,15 +59,18 @@ export function crossParts(seg: Segment, f: Frame): P2[][] {
     if (seg.berm) { const k = bermAt(seg, f.u); for (const q of cs) if (q[1] > 0) q[1] *= k; }
     return [cs];
   }
-  const W = f.width, v = Math.max(0, splitVoid(seg, f.u)) / 2, n = 4;
+  const W = f.width, v = Math.max(0, splitVoid(seg, f.u)) / 2, n = 4, kb = bermAt(seg, f.u);
   const lip = (c: number): P2[] => {
     const out: P2[] = [];
-    for (let i = 1; i <= LIP_N; i++) { const t = i / LIP_N; out.push([W / 2 + LIP_W * t * c, LIP_H * t * t * c]); }
-    out.push([W / 2 + (LIP_W + LIP_TOP) * c, LIP_H * c]);
+    for (let i = 1; i <= LIP_N; i++) { const t = i / LIP_N; out.push([W / 2 + LIP_W * t * c, LIP_H * t * t * c * kb]); }
+    out.push([W / 2 + (LIP_W + LIP_TOP) * c, LIP_H * c * kb]);
     return out;
   };
   const deck: P2[] = [[W / 2, 0]];
-  for (let i = 0; i <= n; i++) deck.push([W / 2 - 0.5 - ((W / 2 - 0.5 - v) * i) / n, 0]);
+  for (let i = 0; i <= n; i++) deck.push([W / 2 - 0.5 - ((W / 2 - 1.5 - v) * i) / n, 0]);
+  // the hole has a raised, rounded edge as well
+  const q = 0.5 * Math.min(1, v / 0.6);
+  deck.push([v + 0.55, q * 0.22], [v + 0.2, q * 0.8], [v, q]);
   const right = [...lip(lipScale(seg, f.s, 1)).reverse(), ...deck].reverse();   // inner edge → outer lip
   const left = [...lip(lipScale(seg, f.s, -1)).reverse(), ...deck].map(([x, y]) => [-x, y] as P2);
   return [left, right];

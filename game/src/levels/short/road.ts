@@ -5,10 +5,13 @@ import { flattenFrames, RING_R, type Bill, type LevelElements } from '../../trac
 import type { GeneratedLevel } from '../../track/generator';
 import type { Segment } from '../../track/path';
 import { flight, speedProfile } from '../../track/rideModel';
+import * as S from '../../track/shapes';
 import { setSpawnSpeeds } from '../../track/spawnSpeed';
 
 /** Road width of the short levels (m). */
 export const W = 9;
+/** Height of the raised edges (1 = the plain block): higher in bends, and never lower where a bend runs out. */
+const EDGE = 1.5, EDGE_BEND = 2.4;
 /** A respawn rolls off at least this fast (m/s): back in the ride at once. */
 const ROLL = 14;
 type Kind = MachineKind | 'cone';
@@ -32,6 +35,27 @@ export class Road {
   cp(name: string, len = 34, roll = ROLL): this { this.c.straight(name, len, { checkpoint: true, spawnSpeed: roll }); return this; }
   /** Dark road with `n` boost pads in a row. */
   turbo(name: string, n: number): this { for (let i = 1; i <= n; i++) this.c.straight(`${name}_${i}`, 12, { surface: 'turbo', boost: 0.4 }); return this; }
+  /** One bend, sized for the speed; R is only the least radius. */
+  bend(name: string, turnDeg: number, R: number, bankDeg = 16, extra: Partial<Segment> = {}): this { this.c.add(S.bend(name, turnDeg, R, extra.width ?? W, bankDeg, this.v, extra)); return this; }
+  /** A gap with lift fans under it; the far side lies `drop` m lower. */
+  fan(name: string, len: number, size: number, land: number, drop: number): this {
+    this.c.add({ name, len, width: W, section: 'none', fallBelow: 10 }, { name: name + '_land', len: land, width: W + 3, startDrop: drop, fallBelow: 14 });
+    return this.put(name, 0.5, 'liftfan', { size, len: len + 4 });
+  }
+  /** Rotating bridge: `tilt[i]` = how far (deg) each deck swings. Small first and last: a big step at the join would let the bike slip under. */
+  roller(name: string, tilt: number[], period: number, lag: number): this { return this.decks(name, 'rocker', tilt.length, 24, 0, 0, (i) => ({ size: tilt[i], period, phase: i * lag })); }
+  /** `n` moving decks in a row, each `len` m; `o(i)` = settings of the i-th. */
+  decks(name: string, kind: 'rocker' | 'tilter', n: number, len: number, gap: number, step: number, o: (i: number) => Opts): this {
+    this.c.add(...S.movingDecks(name, n, len, gap, step, W));
+    for (let i = 0; i < n; i++) this.put(`${name}_${i + 1}`, 0.5, kind, { len, ...o(i) });
+    return this;
+  }
+  /** Field of loose tiles, two side by side; the free side changes row by row, and it runs ahead of the rider. */
+  tiles(name: string, rows: number, period: number, len = 8): this {
+    this.c.add(...S.movingDecks(name, rows, len, 0, 0, W));
+    for (let i = 0; i < rows; i++) for (const k of [-1, 1]) this.put(`${name}_${i + 1}`, 0.5, 'tile', { x: (k * W) / 4, width: W / 2, len, period, phase: (k > 0 ? 0.5 : 0) * period - i * 0.25 });
+    return this;
+  }
   jump(...a: Parameters<Composer['jump']>): this { this.c.jump(...a); return this; }
   mega(name: string, h: number): this { this.c.mega(name, h); return this; }
 
@@ -50,6 +74,13 @@ export class Road {
   level(): GeneratedLevel {
     const { c } = this;
     c.finish();
+    const flat = (s?: Segment) => !s || s.section === 'halfpipe' || !!s.loop, gap = (s?: Segment) => !s || s.section === 'none';
+    for (const s of c.segs) if (!flat(s) && !gap(s)) s.berm = Math.max(s.berm ?? EDGE, s.turn || s.split || s.fork ? EDGE_BEND : EDGE);
+    c.segs.forEach((s, i) => {
+      if (flat(s) || gap(s)) return;
+      const end = (o?: Segment) => (gap(o) ? s.berm! : flat(o) ? 1 : Math.max(s.berm!, o!.berm!));
+      s.bermIn = end(c.segs[i - 1]); s.bermOut = end(c.segs[i + 1]);
+    });
     setSpawnSpeeds(c.segs, c.jumps);
     const F = flattenFrames(c.segs), v = speedProfile(F.frames, (i) => F.gap[i] === 1, (i) => F.boost[i] === 1);
     const el: LevelElements = { obstacles: [], rings: [], boosts: [], sections: [], cash: [] };
@@ -81,9 +112,10 @@ export class Road {
     c.segs.forEach((s, i) => { if (s.boost !== undefined) el.boosts.push({ frame: Math.round(F.first[i] + (F.last[i] - F.first[i]) * s.boost), x: 0, len: 5, w: (s.width ?? W) - 2 }); });
     // sections (test riders, hints, reports): obstacles that follow one another within 60 m belong together
     for (const o of el.obstacles) {
+      const lead = o.kind === 'gate' ? 170 : 16;                        // a gate shuts completely: the speed for it is chosen early
       const last = el.sections[el.sections.length - 1];
       if (last && o.frame - last.f1 < 120) last.f1 = o.frame + 10;
-      else el.sections.push({ name: `sec${el.sections.length + 1}`, f0: Math.max(0, o.frame - 16), f1: o.frame + 10, kinds: o.kind, v: v[Math.max(0, o.frame - 16)], check: { phases: 0, passed: 0, worstK: 1, ok: true }, removed: 0 });
+      else el.sections.push({ name: `sec${el.sections.length + 1}`, f0: Math.max(0, o.frame - lead), f1: o.frame + 10, kinds: o.kind, v: v[Math.max(0, o.frame - lead)], check: { phases: 0, passed: 0, worstK: 1, ok: true }, removed: 0 });
     }
     return { segments: c.segs, predictedSec: c.t, jumps: c.jumps, log: [], elements: el };
   }

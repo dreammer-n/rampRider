@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { events } from '../core/events';
-import { ACCENT_GLOW } from '../ui/theme';
 import type { Frame } from '../track/path';
 import type { BoostPad, Ring } from '../track/elements';
 
@@ -15,7 +14,7 @@ import type { BoostPad, Ring } from '../track/elements';
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1);
 const _c = new THREE.Vector3(), _z = new THREE.Vector3(0, 0, 1), _d = new THREE.Vector3(), _x = new THREE.Vector3();
 // unlit HDR colours (tone mapped): ring waiting / passed
-const RING_ON = ACCENT_GLOW, RING_DONE = [0.4, 2.4, 1.25];
+const RING_ON = [1.15, 0.2, 0.03], RING_DONE = [0.03, 0.75, 0.26];   // solid colours: brighter ones wash out to pink / white
 
 /** Radial glow for the inside of a ring: clear centre, soft light toward the rim. */
 function glowTexture(): THREE.CanvasTexture {

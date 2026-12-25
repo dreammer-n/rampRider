@@ -59,7 +59,7 @@ export const BIKE = {
     longMu: 1.05,             // longitudinal peak (× surface grip)
     rearPowerSlide: 0.55,     // extra yaw (oversteer) per unit of rear lateral deficit
   },
-  surfaces: { concrete: 1.0, wood: 0.85, metal: 0.9, glass: 0.9, turbo: 1.0, dirt: 0.75, grass: 0.6 } as Record<string, number>,
+  surfaces: { concrete: 1.0, wood: 0.85, metal: 0.9, glass: 0.9, turbo: 1.0, dirt: 0.82, ice: 0.72, rainbow: 1.0, grass: 0.6 } as Record<string, number>,
 
   // ---------------------------------------------------------------- steering and lean
   steerMaxLow: 0.55,          // rad steering angle at walking speed
@@ -115,4 +115,4 @@ export const BIKE = {
   },
 };
 
-export type Surface = 'concrete' | 'wood' | 'metal' | 'glass' | 'turbo' | 'dirt' | 'grass';
+export type Surface = 'concrete' | 'wood' | 'metal' | 'glass' | 'turbo' | 'dirt' | 'ice' | 'rainbow' | 'grass';

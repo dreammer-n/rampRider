@@ -10,6 +10,9 @@ const ROLL: Partial<Record<Surface, Roll>> = {
   wood: { type: 'lowpass', f: 460, q: 1.4, vol: 0.34, every: 2, depth: 0.95 },
   metal: { type: 'bandpass', f: 1250, q: 1.6, vol: 0.2, every: 2, depth: 0.8 },
   glass: { type: 'bandpass', f: 2900, q: 5, vol: 0.13, every: 3, depth: 0.45 },
+  dirt: { type: 'lowpass', f: 300, q: 0.9, vol: 0.42, every: 4.5, depth: 0.5 },
+  ice: { type: 'bandpass', f: 4200, q: 2.4, vol: 0.1, every: 9, depth: 0.5 },
+  rainbow: { type: 'bandpass', f: 980, q: 7, vol: 0.18, every: 2, depth: 0.9 },
   turbo: { type: 'bandpass', f: 720, q: 3.2, vol: 0.16, every: 1.3, depth: 0.6 },
 };
 
