@@ -677,3 +677,7 @@ Multiplayer, ghost races, free-ride sandbox map, level editor, daily seed, more 
 - 2026-12-23 (after Package A): **Work spread out at the start of a ride.** The shaders that load late compile one at a time, then the
   big sky (uploaded in strips), then the full models; the deck ahead is built in small steps once the shaders are done. Shader
   programs are kept when a level is closed. The honeycomb pipe's shaders are compiled in a menu.
+- 2026-12-25 (short levels, Phase 1): **10 long levels become 20 short ones** (user decision; plan and rules in
+  docs/reviews/SHORT_LEVELS_PHASE1.md). Pieces are built and tested on a dev-only track first (`?level=pieces`).
+- 2026-12-25 (short levels, Phase 1): **Loops hold the bike near their centre line** and carry part of its weight; bends have
+  edge blocks twice as high and are sized for 36 m/s. A ball crashes the bike only when the bike rides hard into it; fans never do.
