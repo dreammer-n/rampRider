@@ -599,6 +599,7 @@ async function boot() {
     bike.steerRateMul = Math.max(1, st.sensitivity);
     input.tilt.enable(st.tilt && TiltSteer.available());
     audio.setVolumes(st.music, st.sfx);
+    cam.setMode(st.camera);
   };
 
   // ---- game flow: screens over the live scene
@@ -757,7 +758,7 @@ async function boot() {
     loadReport.frame();
     if (track.building && lateDone && (buildTurn = !buildTurn)) track.buildMore(TRACK_SLICE_MS);   // every second frame
     const s = input.state;
-    if (s.camera) cam.toggle();
+    if (s.camera) { cam.toggle(); save.settings.camera = cam.modeName; store.touch(); }
     if (s.debug) debug.toggle();
     if (s.pause && mode === 'ride' && !resultsShown) flow.requestPause();
     if (s.restart && mode === 'ride' && !loop.paused && !resultsShown && race.state !== 'finished') flow.quickRestart();

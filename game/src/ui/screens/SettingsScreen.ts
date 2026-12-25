@@ -4,6 +4,7 @@ import { Screen, uiSound } from './Screen';
 import { icon } from '../paint/icons';
 import { PaintChoice, PaintSlider } from '../paint/controls';
 import type { Quality, Settings } from '../../gameplay/save';
+import type { CameraMode } from '../../camera/ChaseCamera';
 
 type OnOff = 'off' | 'on';
 const ONOFF: { value: OnOff; text: string }[] = [{ value: 'off', text: 'OFF' }, { value: 'on', text: 'ON' }];
@@ -17,6 +18,7 @@ export class SettingsScreen extends Screen {
   private quality = new PaintChoice<Quality>('Quality', [
     { value: 'low', text: 'LOW' }, { value: 'medium', text: 'MEDIUM' }, { value: 'high', text: 'HIGH' }, { value: 'auto', text: 'AUTO' },
   ], 'auto', 'st-q');
+  private camera = new PaintChoice<CameraMode>('Camera', [{ value: 'close', text: 'CLOSE' }, { value: 'near', text: 'NEAR' }, { value: 'far', text: 'FAR' }], 'near');
   private s: Settings | null = null;
   /** Called after every change with the updated settings. */
   onChange: ((s: Settings, key: keyof Settings) => void) | null = null;
@@ -34,6 +36,7 @@ export class SettingsScreen extends Screen {
         <section class="st-sec st-row pa-rise" style="--d:150ms"><div class="st-label"><span>AUTO THROTTLE</span></div><div data-auto></div></section>
         <section class="st-sec st-row pa-rise" style="--d:180ms" data-tiltrow><div class="st-label"><span>TILT STEERING</span></div><div data-tilt></div></section>
         <section class="st-sec pa-rise" style="--d:210ms"><div class="st-label"><span>STEERING SENSITIVITY</span></div><div data-sens></div></section>
+        <section class="st-sec pa-rise" style="--d:225ms"><div class="st-label"><span>CAMERA</span></div><div data-camera></div></section>
         <section class="st-sec pa-rise" style="--d:240ms"><div class="st-label"><span>QUALITY</span></div><div data-quality></div></section>
       </div>`);
     this.q('[data-music]').append(this.music.el);
@@ -42,6 +45,7 @@ export class SettingsScreen extends Screen {
     this.q('[data-auto]').append(this.auto.el);
     this.q('[data-tilt]').append(this.tilt.el);
     this.q('[data-quality]').append(this.quality.el);
+    this.q('[data-camera]').append(this.camera.el);
     // sliders tick (very quietly, rate-limited in the audio), choices give the light toggle tick
     const ch = (k: keyof Settings, f: (s: Settings) => void) => () => {
       if (!this.s) return;
@@ -53,6 +57,7 @@ export class SettingsScreen extends Screen {
     this.sfx.onChange = ch('sfx', (s) => { s.sfx = this.sfx.value; });
     this.sens.onChange = ch('sensitivity', (s) => { s.sensitivity = 0.5 + this.sens.value; });
     this.auto.onChange = ch('autoThrottle', (s) => { s.autoThrottle = this.auto.value === 'on'; });
+    this.camera.onChange = ch('camera', (s) => { s.camera = this.camera.value; });
     this.quality.onChange = ch('quality', (s) => { s.quality = this.quality.value; });
     this.tilt.onChange = async (v) => {
       if (!this.s) return;
@@ -72,6 +77,7 @@ export class SettingsScreen extends Screen {
     this.auto.set(s.autoThrottle ? 'on' : 'off');
     this.tilt.set(s.tilt ? 'on' : 'off');
     this.quality.set(s.quality);
+    this.camera.set(s.camera);
     this.q('[data-tiltrow]').hidden = !tiltAvailable;
     this.show();
   }

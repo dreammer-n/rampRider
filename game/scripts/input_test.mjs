@@ -18,6 +18,8 @@ const st = (page) => page.evaluate(() => ({ v: window.__rr.bike.speed * 3.6, yaw
   s = await st(page); ok(s.yaw > 0.1, `D steers right (yawRate ${s.yaw.toFixed(2)})`);
   await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyC'); await page.waitForTimeout(100); s = await st(page); ok(s.cam === 'far', `C toggles camera (${s.cam})`);
+  await page.keyboard.press('KeyC'); await page.waitForTimeout(100); s = await st(page); ok(s.cam === 'close', `C again: close camera (${s.cam})`);
+  await page.keyboard.press('KeyC'); await page.waitForTimeout(100); s = await st(page); ok(s.cam === 'near', `C a third time: back to near (${s.cam})`);
   await page.keyboard.press('F3'); await page.waitForTimeout(400); s = await st(page); ok(s.dbg === false, 'F3 hides the debug overlay');
   await page.keyboard.press('Escape'); await page.waitForTimeout(100); s = await st(page); ok(s.paused, 'Esc pauses');
   const pausedD = s.d; await page.waitForTimeout(500); s = await st(page); ok(Math.abs(s.d - pausedD) < 0.01, 'simulation frozen while paused');
@@ -25,6 +27,8 @@ const st = (page) => page.evaluate(() => ({ v: window.__rr.bike.speed * 3.6, yaw
   await page.keyboard.press('KeyR'); await page.waitForTimeout(200); s = await st(page); ok(s.d < 10 && Math.abs(s.v) < 3, `R respawns at start (d=${s.d.toFixed(1)})`);
   await page.setViewportSize({ width: 600, height: 900 }); await page.waitForTimeout(300);
   s = await st(page); ok(s.d < 10, 'resize to portrait keeps the game state');
+  await page.keyboard.press('KeyC'); await page.waitForTimeout(100); await page.keyboard.press('KeyC'); await page.waitForTimeout(1500);
+  await page.reload(); await ready(page); s = await st(page); ok(s.cam === 'close', `the camera is remembered after a reload (${s.cam})`);
   await page.close();
 }
 { // touch, phone portrait, two fingers at once

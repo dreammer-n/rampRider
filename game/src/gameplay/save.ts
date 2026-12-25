@@ -1,4 +1,5 @@
 import type { Platform } from '../platform/Platform';
+import type { CameraMode } from '../camera/ChaseCamera';
 import type { Medal } from './Race';
 import { POWERUP, type PowerupId } from './economyConfig';
 import { itemById, slotOf } from './catalog';
@@ -33,6 +34,7 @@ export interface Settings {
   tilt: boolean;          // tilt steering (phones)
   sensitivity: number;    // steering sensitivity 0.5..1.5
   quality: Quality;
+  camera: CameraMode;     // riding camera
 }
 export interface SaveData {
   v: 5;
@@ -74,7 +76,7 @@ export const DEFAULT_EQUIP: Record<Slot, string> = {
   rider: 'rider_f01', suit: 'suit_navy', helmet: 'helmet_black', gloves: 'gloves_black', boots: 'boots_black', bike: 'bike_blue',
   rims: 'rims_silver', trail: 'trail_none', cel_bike: 'cel_fist_pump', cel_stand: 'cel_thumbs_up',
 };
-export const DEFAULT_SETTINGS: Settings = { music: 0.7, sfx: 0.85, autoThrottle: false, tilt: false, sensitivity: 1, quality: 'auto' };
+export const DEFAULT_SETTINGS: Settings = { music: 0.7, sfx: 0.85, autoThrottle: false, tilt: false, sensitivity: 1, quality: 'auto', camera: 'near' };
 export const MEDAL_RANK: Record<string, number> = { gold: 3, silver: 2, bronze: 1 };
 
 const emptyPowerups = () => Object.fromEntries(Object.keys(POWERUP).map((k) => [k, 0])) as Record<PowerupId, number>;
@@ -127,6 +129,7 @@ export function sanitize(raw: unknown): SaveData {
       music: num(r.music, 0, 1, d.music), sfx: num(r.sfx, 0, 1, d.sfx), autoThrottle: bool(r.autoThrottle, d.autoThrottle),
       tilt: bool(r.tilt, d.tilt), sensitivity: num(r.sensitivity, 0.5, 1.5, d.sensitivity),
       quality: (['low', 'medium', 'high', 'auto'] as const).find((q) => q === r.quality) ?? d.quality,
+      camera: (['near', 'far', 'close'] as const).find((c) => c === r.camera) ?? d.camera,
     };
   }
   // v1 saves had no flag: anyone with a finished level has been onboarded
