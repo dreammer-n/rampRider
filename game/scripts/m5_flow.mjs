@@ -34,13 +34,20 @@ const stored = (page) => page.evaluate(() => localStorage.getItem('rr_save'));
 async function fastFinish(page) {
   await page.evaluate(() => {
     const r = window.__rr, H = r.loop.hooks; r.loop.stop();
-    r.skipCountdown(); r.setAutopilot(true, 99);
+    r.race.waitForGas = false; r.skipCountdown(); r.setAutopilot(true, 99);
     let n = 0; while (r.race.state !== 'finished' && n < 60 * 300) { H.step(1 / 60); n++; if (n % 6 === 0) H.render(1, 0.1); }
     r.setAutopilot(false); r.loop.start();
   });
   await page.waitForFunction(() => window.__rr.flow.screen === 'results', null, { timeout: 20000 });
   await wait(600);
 }
+
+/** The first ride waits for GAS (2026-12-23): press it like a player until the clock runs. */
+const go = async (page) => {
+  await page.keyboard.down('KeyW');
+  await page.waitForFunction(() => window.__rr.race.state === 'running', null, { timeout: 10000 });
+  await page.keyboard.up('KeyW');
+};
 
 // ---------------------------------------------------------------- 1. recorded first launch (portrait phone, touch)
 {
@@ -58,7 +65,7 @@ async function fastFinish(page) {
   const first = await page.evaluate(() => ({ screen: window.__rr.flow.screen, level: window.__rr.level.id, hints: document.querySelectorAll('#ctlHints .ch').length, state: window.__rr.race.state }));
   ok('first launch goes straight into L1 (no menu)', first.screen === 'none' && first.level === '1', first);
   ok('control hints shown on the first ride', first.hints > 0, first.hints);
-  await page.waitForFunction(() => window.__rr.race.state === 'running', null, { timeout: 10000 });
+  await go(page);
   const tRun = Date.now() - t0;
   report.timeToFirstRide = { navToDrivableMs: drivable ? +drivable[1] : null, navToReadyHookMs: tReady, navToGoMs: tRun };
   ok('time to first ride (nav → GO) < 15 s', tRun < 15000, report.timeToFirstRide);
@@ -106,9 +113,8 @@ async function fastFinish(page) {
 {
   const { ctx, page } = await open();
   await page.goto(BASE + '?debug&web'); await ready(page);
-  await page.waitForFunction(() => window.__rr.race.state === 'running', null, { timeout: 10000 });
   const before = await page.evaluate(() => document.querySelectorAll('#ctlHints .ch.used').length);
-  await page.keyboard.down('KeyW'); await wait(700); await page.keyboard.up('KeyW');
+  await go(page); await page.keyboard.down('KeyW'); await wait(700); await page.keyboard.up('KeyW');
   const afterGas = await page.evaluate(() => [...document.querySelectorAll('#ctlHints .ch')].map((e) => e.className + ':' + e.textContent.trim()));
   await page.keyboard.down('KeyA'); await wait(400); await page.keyboard.up('KeyA');
   await page.keyboard.down('KeyS'); await wait(400); await page.keyboard.up('KeyS');
@@ -131,13 +137,13 @@ const saveCase = async (name, raw, check) => {
 };
 await saveCase('fresh → first ride', undefined, (d) => d.state === 'fresh' && d.screen === 'none' && d.data.wallet === 0);
 await saveCase('corrupt JSON → repaired defaults, game boots', '{"v":2,"wallet":12', (d) => d.state === 'repaired' && d.data.wallet === 0 && Object.keys(d.data.levels).length === 0);
-await saveCase('v1 → migrated (progress, settings kept; medals already paid)',
+await saveCase('v1 → migrated (cash, settings kept; records of the long levels dropped)',
   JSON.stringify({ v: 1, levels: { 1: { best: 60.1, medal: 'gold', score: 1200, coins: 40 } }, wallet: 300, settings: { music: 0.2 } }),
-  (d) => d.state === 'migrated' && d.data.v === 4 && d.data.wallet === 300 && d.data.levels['1']?.best === 60.1 && d.data.medalPaid['1'] === 3 && d.data.onboarded && d.data.settings.music === 0.2 && d.screen === 'title');
+  (d) => d.state === 'migrated' && d.data.v === 5 && d.data.wallet === 300 && !Object.keys(d.data.levels).length && !Object.keys(d.data.medalPaid).length && d.data.onboarded && d.data.settings.music === 0.2 && d.screen === 'title');
 await saveCase('tampered fields → clamped / dropped',
-  JSON.stringify({ v: 4, wallet: -50, levels: { 1: { best: -3 }, 2: { best: 'x' }, '../x': { best: 5 }, 3: { best: 80, medal: 'platinum', score: 1e12 } },
+  JSON.stringify({ v: 5, wallet: -50, levels: { 1: { best: -3 }, 2: { best: 'x' }, '../x': { best: 5 }, 3: { best: 80, medal: 'platinum', score: 1e12 } },
     owned: ['suit_navy', 7, 'x'.repeat(60)], equipped: { suit: 'suit_red', helmet: 'helmet_black' }, settings: { music: 9, quality: 'ultra', sensitivity: -4 }, onboarded: 'yes' }),
-  (d) => d.state === 'repaired' && d.data.wallet === 0 && Object.keys(d.data.levels).join() === '3' && d.data.levels['3'].medal === null && d.data.levels['3'].score === 1e9
+  (d) => d.state === 'repaired' && d.data.wallet === 0 && Object.keys(d.data.levels).join() === '1,3' && d.data.levels['1'].best === 0 && d.data.levels['1'].medal === null && d.data.levels['3'].medal === null && d.data.levels['3'].score === 1e9
     && d.data.equipped.suit === 'suit_navy' && d.data.settings.music === 1 && d.data.settings.quality === 'auto' && d.data.settings.sensitivity === 0.5 && !d.data.owned.includes(7));
 {
   const { ctx, page } = await open();
@@ -153,7 +159,7 @@ await saveCase('tampered fields → clamped / dropped',
   report.maxSaveBytes = size;
   ok('save: everything filled stays far below 100 KB', size < 100 * 1024, size + ' bytes');
   // debounce: a change is written ~1.5 s later, not at once; pause flushes at once
-  await page.waitForFunction(() => window.__rr.race.state === 'running', null, { timeout: 10000 });
+  await go(page);
   const w0 = await stored(page);
   await page.evaluate(() => { window.__rr.store.data.wallet = 4242; window.__rr.store.touch(); });
   await wait(500); const w1 = await stored(page);
@@ -173,12 +179,13 @@ await saveCase('tampered fields → clamped / dropped',
   await fastFinish(page); // L1 of a first session
   riding.push(ads.length);
   await page.click('.results [data-act=next]'); await wait(800);
-  ok('ads: no interstitial after the first level of a first session', ads.length === 0, ads);
+  // `adnow` switches the frequency limit off: every break asks for an ad (timing is Bridge's: decisions 2026-12-15 / 12-18; limits: m8_test)
+  ok('ads: one at the break after level 1', ads.join() === 'level_completed', ads);
   await fastFinish(page); // L2
   riding.push(ads.length);
-  ok('ads: none during the ride', riding.every((n) => n === 0), riding);
+  ok('ads: none during the ride', riding.join() === '0,1', riding);
   await page.click('.results [data-act=next]'); await wait(800);
-  ok('ads: interstitial on NEXT after a later level', ads.length === 1 && ads[0] === 'level_completed', ads);
+  ok('ads: one more at the break after level 2', ads.join() === 'level_completed,level_completed', ads);
   ok('no page errors (ads)', errs.length === 0, errs);
   await ctx.close();
 }

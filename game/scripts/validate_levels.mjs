@@ -16,7 +16,7 @@ for (const id of IDS) {
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(`${BASE}?debug&level=${id}`);
-  await page.waitForFunction(() => window.__rr, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__rr && (window.__rr.machines || !window.__rr.gen?.elements.obstacles.some((o) => o.kind !== 'cone')), null, { timeout: 90000 });
   const res = await page.evaluate(() => {
     const r = window.__rr, H = r.loop.hooks; r.loop.stop();
     r.restart(); r.skipCountdown(); r.setAutopilot(true, 99); r.log.length = 0;
@@ -47,7 +47,8 @@ for (const id of IDS) {
       finished: r.race.state === 'finished', time: +r.race.time.toFixed(2), lost: +lost.toFixed(2), cleanTime: +(r.race.time - lost).toFixed(2), length: +T.length.toFixed(0),
       predicted: r.gen ? +r.gen.predictedSec.toFixed(1) : null, planned: r.gen?.jumps ?? [],
       crashAt, crashes: log.filter((l) => / crash /.test(l)), falls: log.filter((l) => /respawn fell/.test(l)), jumps,
-      sections: (r.gen?.elements.sections ?? []).map((s) => ({ name: s.name, kinds: s.kinds, check: s.check, removed: s.removed })),
+      sections: r.checkSections(), cash: r.trackCash ? `${r.trackCash.taken}/${r.trackCash.total}` : '', ringTotal: r.gen?.elements.rings.length ?? 0,
+      cps: r.track.checkpoints.map((c) => [c.name, c.speed]),
       coins: r.stunts.coins, rings: r.pickups ? r.pickups.ringsPassed : 0, stunts: r.stunts.score,
     };
   });
@@ -55,7 +56,7 @@ for (const id of IDS) {
   results.push(res);
   console.log(`\n== level ${id}: ${res.finished ? 'FINISHED' : 'NOT FINISHED'} in ${res.time}s (predicted ${res.predicted}s, ${res.length} m), crashes ${res.crashes.length}, falls ${res.falls.length}, errors ${errs.length}${res.lost ? `, lost ${res.lost}s → clean ≈ ${res.cleanTime}s` : ''}`);
   for (const c of [...res.crashAt, ...res.falls]) console.log('    crash/fall:', c);
-  console.log(`   stunt score ${res.stunts}, coins ${res.coins}, rings ${res.rings}`);
+  console.log(`   stunt score ${res.stunts}, coins ${res.coins}, rings ${res.rings}/${res.ringTotal}, bills ${res.cash}`);
   for (const s of res.sections) console.log(`   section ${s.name.padEnd(12)} ${s.kinds.padEnd(18)} clean line ${s.check.passed}/${s.check.phases} phases (worst speed ×${s.check.worstK})${s.removed ? ', removed ' + s.removed : ''}`);
   for (const j of res.jumps) {
     const base = j.from.replace(/_(lip|run|drop|deck|climb|approach)$/, '');

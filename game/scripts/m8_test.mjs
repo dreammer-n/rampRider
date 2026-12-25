@@ -20,9 +20,8 @@ const ok = (name, cond, detail) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${n
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const RETURNING = {
-  v: 4, wallet: 2450, onboarded: true,
-  // (v = track version, save.ts TRACK_VERSION: times without it are from the old tracks and are reset on load)
-  levels: { 1: { best: 52.1, medal: 'gold', score: 2100, coins: 80, v: 2 }, 2: { best: 61.4, medal: 'silver', score: 1800, coins: 70, v: 2 }, 3: { best: 70.2, medal: 'bronze', score: 900, coins: 40, v: 2 } },
+  v: 5, wallet: 2450, onboarded: true,   // (records in saves older than v5 are from the long levels and are dropped on load)
+  levels: { 1: { best: 52.1, medal: 'gold', score: 2100, coins: 80 }, 2: { best: 61.4, medal: 'silver', score: 1800, coins: 70 }, 3: { best: 70.2, medal: 'bronze', score: 900, coins: 40 } },
   stats: { runs: 6, finishes: 3, playSec: 200 }, firstGold: true, powerups: { magnet: 2, double: 1, revive: 1, shield: 1, nitro: 1 },
   daily: { last: -1, streak: 0 }, celOffer: { since: 0, last: false },
 };
@@ -103,7 +102,7 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
     // interstitial placement rule
     const A = R.interstitialAllowed;
     out.inter = [A({ riding: false }), A({ riding: true })];
-    // payout: finish 50 + medal + track + stunts; boosted: no medal bonus; double ×2
+    // payout: finish 25 + medal + track + stunts; boosted: no medal bonus; double ×2
     d = fresh(); const p1 = R.payout(d, 'gold', 40, 30, { boosted: false, double: false });
     const p2 = R.payout(d, 'gold', 40, 30, { boosted: true, double: false });
     const p3 = R.payout(d, 'silver', 40, 30, { boosted: false, double: true });
@@ -133,7 +132,7 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
   ok('first gold gift: one locked celebration, once', !!r.gift.first && r.gift.owned && r.gift.second === null, r.gift);
   ok('power-ups: bought with cash, stock +1, no buy when poor', r.power.join() === 'true,40,1,false', r.power);
   ok('interstitial rule: at every break, never while riding (timing is Bridge\'s: decisions 2026-12-15 / 12-18)', r.inter.join() === 'true,false', r.inter);
-  ok('payout: gold 200, boosted 120 (no medal bonus), silver doubled 320', r.payout.p1 === 200 && r.payout.p2 === 120 && r.payout.p3 === 320, r.payout);
+  ok('payout: gold 135, boosted 95 (no medal bonus), silver doubled 230', r.payout.p1 === 135 && r.payout.p2 === 95 && r.payout.p3 === 230, r.payout);
   ok('payout: medal bonus once (silver → gold pays the difference, gold again pays none)', r.payout.silver > 0 && r.payout.silver + r.payout.upgrade === r.payout.gold && r.payout.again === 0, r.payout);
   ok('ad unlock: progress saved 1/3, unlocks on the 3rd view, progress cleared', r.ads.prog1 === 1 && !r.ads.a1.unlocked && r.ads.a3.unlocked && r.ads.owned && r.ads.progAfter === null, r.ads);
   ok('buy: too poor / ad-only / ok / owned / coming soon', r.buy.join() === 'poor,adOnly,ok,owned,soon,200', r.buy);
@@ -215,7 +214,7 @@ writeFileSync(OUT + '/frequency_log.txt', freq.join('\n') + '\n');
   ok('boosted: results show BOOSTED RUN, no medal, no NEW BEST', b.boostedTape && b.medal === 'NO MEDAL' && !b.newBest && /NO MEDAL OR RECORD/.test(b.target), b);
   ok('boosted: saved record unchanged (best 52.1, gold, score 2100)', b.rec.best === 52.1 && b.rec.medal === 'gold' && b.rec.score === 2100, b.rec);
   ok('boosted: no leaderboard score sent', b.scores === 0, b.scores);
-  ok('boosted: cash still paid (finish, no medal bonus)', b.wallet > w0 && /FINISH 50/.test(b.note) && !/MEDAL/.test(b.note), { gained: b.wallet - w0, note: b.note });
+  ok('boosted: cash still paid (finish, no medal bonus)', b.wallet > w0 && /FINISH 25/.test(b.note) && !/MEDAL/.test(b.note), { gained: b.wallet - w0, note: b.note });
   // not boosted: magnet + double
   await page.evaluate(() => { const r = window.__rr; r.mods.toggle('magnet'); r.mods.toggle('double'); });
   const w1 = await page.evaluate(() => window.__rr.store.data.wallet);

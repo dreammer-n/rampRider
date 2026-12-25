@@ -22,7 +22,7 @@ const SCEN = {
   // flip input is muted while posing, but the rotation already built up carries on: start the flip, pose, finish it
   combo: { expect: { grade: ['perfect', 'good'], text: /NO-HANDER \+ BACKFLIP ×3|BACKFLIP \+ NO-HANDER ×3/ }, plan: [{ pitch: 120, c: { brake: 1 } }, { hold: 0.5, stunt: 'none' }] },
   pose_crash: { expect: { crash: 'stunt' }, plan: [{ air: 0.35, c: {} }, { hold: 99, stunt: 'up' }] },
-  nose_crash: { expect: { crash: /landing|impact/ }, plan: [{ air: 0.8, c: { throttle: 1 }, noAuto: true }, { air: 99, c: {}, noAuto: true }] },
+  nose_crash: { expect: { crash: /landing|impact|head/ }, plan: [{ air: 0.5, c: { throttle: 1 }, noAuto: true }, { air: 99, c: {}, noAuto: true }] },
   wheelie: { expect: { text: /WHEELIE/ }, ground: true },
 };
 

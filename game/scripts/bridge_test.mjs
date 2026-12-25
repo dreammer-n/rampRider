@@ -61,7 +61,7 @@ const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wa
   check('loader removed when game_ready went out', loaderGone);
   check('storage read in one get() with tryParseJson=false', c.includes('storage.get:save:false'));
   const sv = await page.evaluate(() => ({ v: window.__rr.store.data.v, lang: window.__rr.store.data.lang, st: window.__rr.store.loadState }));
-  check('fresh save is v4 and stores the platform language', sv.v === 4 && sv.lang === 'de' && sv.st === 'fresh', JSON.stringify(sv));
+  check('fresh save is v5 and stores the platform language', sv.v === 5 && sv.lang === 'de' && sv.st === 'fresh', JSON.stringify(sv));
   check('first launch goes straight to riding', s.screen === 'none' && ['countdown', 'running'].includes(s.race), `${s.screen} / ${s.race}`);
   check('no page errors', errs.length === 0, errs.join(' | '));
   await ctx.close();
@@ -73,24 +73,24 @@ const unlockAudio = async (page) => { await page.mouse.click(195, 420); await wa
   const v1 = { levels: { 1: { best: 61.2, medal: 'silver' }, 2: { best: 70.4, medal: null } }, wallet: 230, owned: ['suit_navy', 'helmet_black', 'bike_blue', 'suit_red', 'cel_twerk'], equipped: { suit: 'suit_red' } };
   const v2 = { v: 2, levels: { 1: { best: 58.7, medal: 'gold', score: 3194, coins: 61 } }, wallet: 900, owned: ['suit_navy', 'helmet_black', 'bike_blue', 'cel_fist_pump', 'cel_dance'], equipped: { suit: 'suit_navy', helmet: 'helmet_black', bike: 'bike_blue', cel_bike: 'cel_fist_pump', cel_stand: 'cel_dance' }, settings: { music: 0.2, sfx: 0.9, autoThrottle: true, tilt: false, sensitivity: 1.2, quality: 'low' }, onboarded: true, medalPaid: { 1: 3 }, stats: { runs: 12, finishes: 4, playSec: 300 } };
   const cases = [
-    ['v1 (M4) save', { save: JSON.stringify(v1) }, (d, st) => st === 'migrated' && d.v === 4 && d.levels['1'].best === 0 && d.levels['1'].medal === 'silver' && d.onboarded && d.medalPaid['1'] === 2 && d.wallet === 230 + 550 && !d.owned.includes('cel_twerk') && d.equipped.suit === 'suit_red'],
-    ['v2 (M5–M7) save', { save: JSON.stringify(v2) }, (d, st) => st === 'migrated' && d.v === 4 && d.wallet === 900 && d.settings.quality === 'low' && d.settings.autoThrottle && d.stats.runs >= 12 && d.lang === 'de'],
-    ['corrupt JSON', { save: '{"v":2,"wallet":12' }, (d, st) => st === 'repaired' && d.v === 4 && d.wallet === 0 && Object.keys(d.levels).length === 0],
+    ['v1 (M4) save', { save: JSON.stringify(v1) }, (d, st) => st === 'migrated' && d.v === 5 && !Object.keys(d.levels).length && !Object.keys(d.medalPaid).length && d.onboarded && d.wallet === 230 + 550 && !d.owned.includes('cel_twerk') && d.equipped.suit === 'suit_red'],
+    ['v2 (M5–M7) save', { save: JSON.stringify(v2) }, (d, st) => st === 'migrated' && d.v === 5 && d.wallet === 900 && d.settings.quality === 'low' && d.settings.autoThrottle && d.stats.runs >= 12 && d.lang === 'de'],
+    ['corrupt JSON', { save: '{"v":2,"wallet":12' }, (d, st) => st === 'repaired' && d.v === 5 && d.wallet === 0 && Object.keys(d.levels).length === 0],
     ['tampered fields', { save: JSON.stringify({ ...v2, wallet: -50, levels: { 1: { best: 'fast' }, x: 5 }, settings: { music: 9 }, equipped: { suit: 'not_owned' } }) }, (d, st) => st === 'migrated' && d.wallet === 0 && !d.levels['1'] && d.settings.music === 1 && d.equipped.suit === 'suit_navy'],
-    ['v3 (M8 phase 1) save', { save: JSON.stringify({ ...v2, v: 3, lang: 'en' }) }, (d, st) => st === 'migrated' && d.v === 4 && d.equipped.cel_stand === 'cel_dance' && d.owned.includes('cel_thumbs_up') && d.daily.last === -1 && d.powerups.shield === 0 && d.firstGold === true],
-    ['v4 save from before the levels 1-4 rework (2026-12-23)', { save: JSON.stringify({ ...v2, v: 4, levels: Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [i, { best: 50 + i, medal: 'gold', score: 1000 + i, coins: 60, splits: [10, 20] }])) }) },
-      (d, st) => [1, 2, 3, 4].every((i) => d.levels[i].best === 0 && !d.levels[i].splits && d.levels[i].medal === 'gold' && d.levels[i].score === 1000 + i && d.levels[i].coins === 60 && d.medalPaid[i] === 3)
-        && [5, 6].every((i) => d.levels[i].best === 50 + i && d.levels[i].splits.length === 2) && d.wallet === 900 && d.owned.includes('cel_dance')],
-    ['v4 save with a best time set on the new track', { save: JSON.stringify({ ...v2, v: 4, levels: { 1: { best: 58.7, medal: 'gold', score: 1, coins: 1, splits: [9], v: 2 } } }) }, (d) => d.levels['1'].best === 58.7 && d.levels['1'].splits.length === 1],
-    ['not a string (host returned an object)', { save: { v: 3, wallet: 77, lang: 'fr' } }, (d, st) => d.v === 4 && d.wallet === 77 && d.lang === 'de'],
+    ['v3 (M8 phase 1) save', { save: JSON.stringify({ ...v2, v: 3, lang: 'en' }) }, (d, st) => st === 'migrated' && d.v === 5 && d.equipped.cel_stand === 'cel_dance' && d.owned.includes('cel_thumbs_up') && d.daily.last === -1 && d.powerups.shield === 0 && d.firstGold === true],
+    ['v4 save of the ten long levels: records go, cash, items and settings stay', { save: JSON.stringify({ ...v2, v: 4, lang: 'de', fails: { 4: 3 }, skipped: ['4'], powerups: { magnet: 2 }, medalPaid: { 1: 3, 6: 3 }, levels: Object.fromEntries([1, 2, 6, 10].map((i) => [i, { best: 50 + i, medal: 'gold', score: 1000 + i, coins: 60, splits: [10, 20] }])) }) },
+      (d, st) => st === 'migrated' && !Object.keys(d.levels).length && !Object.keys(d.medalPaid).length && !Object.keys(d.fails).length && !d.skipped.length
+        && d.wallet === 900 && d.owned.includes('cel_dance') && d.powerups.magnet === 2 && d.settings.quality === 'low' && d.stats.finishes === 4 && d.onboarded],
+    ['v5 save with a best time on a short level', { save: JSON.stringify({ ...v2, v: 5, levels: { 1: { best: 47.7, medal: 'gold', score: 1, coins: 1, splits: [9] } } }) }, (d) => d.levels['1'].best === 47.7 && d.levels['1'].medal === 'gold' && d.levels['1'].splits.length === 1 && d.medalPaid['1'] === 3],
+    ['not a string (host returned an object)', { save: { v: 3, wallet: 77, lang: 'fr' } }, (d, st) => d.v === 5 && d.wallet === 77 && d.lang === 'de'],
   ];
   for (const [name, store, ok] of cases) {
     const { ctx, page, errs } = await open('', store);
     const r = await page.evaluate(() => ({ d: window.__rr.store.data, st: window.__rr.store.loadState }));
     await wait(page, 1800);   // debounced write of the migrated save
     const written = await page.evaluate(() => { const s = window.__mock.store.save; try { return JSON.parse(s).v; } catch { return null; } });
-    check(`${name} → v4`, ok(r.d, r.st) && errs.length === 0, `state ${r.st}, wallet ${r.d.wallet}, lang ${r.d.lang}`);
-    check(`${name}: migrated save written back as v4`, written === 4);
+    check(`${name} → v5`, ok(r.d, r.st) && errs.length === 0, `state ${r.st}, wallet ${r.d.wallet}, lang ${r.d.lang}`);
+    check(`${name}: migrated save written back as v5`, written === 5);
     await ctx.close();
   }
 }

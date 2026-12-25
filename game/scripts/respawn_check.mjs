@@ -1,17 +1,18 @@
 // Respawn check (road pass): for every level and checkpoint, respawn there from a standstill (as after a crash) and
 // ride on with the test pilot; the rider must reach the next checkpoint (or the finish) without falling back to the
 // same checkpoint 3 times (a respawn loop: e.g. a jump that can't be cleared from a standstill).
-// usage: node scripts/respawn_check.mjs [baseUrl] [levels=1..10]
+// usage: node scripts/respawn_check.mjs [baseUrl] [levels=1..5]
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] ?? 'http://localhost:5173/';
-const LEVELS = (process.argv[3] ?? '1,2,3,4,5,6,7,8,9,10').split(',');
+const LEVELS = (process.argv[3] ?? '1,2,3,4,5').split(',');
 const browser = await chromium.launch({ channel: process.env.RR_BROWSER || 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 const page = await browser.newPage({ viewport: { width: 480, height: 270 } });
 let fails = 0;
 for (const id of LEVELS) {
   if (page.url().startsWith(BASE)) await page.evaluate(() => { try { localStorage.clear(); } catch {} });
   await page.goto(`${BASE}?debug&level=${id}`);
-  await page.waitForFunction((id) => window.__rr && String(window.__rr.level?.id) === String(id) && window.__rr.obstacles, id, { timeout: 90000 });
+  await page.waitForFunction((id) => window.__rr && String(window.__rr.level?.id) === String(id) && window.__rr.obstacles
+    && (window.__rr.machines || !window.__rr.gen.elements.obstacles.some((o) => o.kind !== 'cone')), id, { timeout: 90000 });
   const res = await page.evaluate(() => {
     const r = window.__rr, H = r.loop.hooks; r.loop.stop();
     const cps = r.track.checkpoints, out = [];
