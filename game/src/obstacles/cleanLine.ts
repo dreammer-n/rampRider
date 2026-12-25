@@ -1,5 +1,6 @@
 import type { Frame } from '../track/path';
 import { capsules, MAX_CAPS, segSegDist2, type ObstacleSpec } from './kinds';
+import { repeatsAfter } from './machineKinds';
 
 /**
  * Clean-line check (M4): is there a line through an obstacle section that touches no heavy obstacle?
@@ -112,8 +113,8 @@ export function checkSection(frames: Frame[], sec: Section, v: number): SectionR
   const heavy = sec.obstacles.filter((o) => o.kind !== 'cone' && o.kind !== 'barrel' && o.kind !== 'crate');
   if (!heavy.length) return { phases: 1, passed: 1, worstK: 1, ok: true };
   const moving = heavy.some((o) => o.period > 0);
-  const T = moving ? Math.max(...heavy.map((o) => o.period)) : 0;
-  const N = moving ? 16 : 1;
+  const T = moving ? Math.max(...heavy.map(repeatsAfter)) : 0;
+  const N = moving ? 16 * Math.round(T / Math.max(...heavy.map((o) => o.period))) : 1;
   const j0 = Math.max(0, sec.f0 - 24);
   let passed = 0, worstK = 1;
   for (let p = 0; p < N; p++) {

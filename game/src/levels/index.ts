@@ -1,18 +1,22 @@
 import type { Segment } from '../track/path';
-import { generateLevel, type GeneratedLevel, type LevelConfig } from '../track/generator';
+import type { GeneratedLevel, LevelConfig } from '../track/generator';
+import { LOOKS } from '../track/look';
 import { TEST_TRACK } from '../track/testTrack';
 import LEVELS_JSON from './levels.json';
 import { buildPieces, pieceLevel } from '../dev/pieceTrack';
+import type { Road } from './short/road';
+import * as A from './short/levels01to05';
 
-/** Level list (TECH_PLAN "Level generation"): fixed seeds + configs; medal times come from the validator runs. */
-export const LEVELS = LEVELS_JSON as unknown as LevelConfig[];
+/**
+ * Level list: the short levels (2026-12-25), hand-written in levels/short/. Names and medal times are in levels.json
+ * (times from the validator runs, scripts/set_medals.mjs); level n uses the n-th colour pair of look.ts.
+ * (The ten long seeded levels before them are in git: branch work/package-a.)
+ */
+const BUILD: (() => Road)[] = [A.level1, A.level2, A.level3, A.level4, A.level5];
+export const LEVELS: LevelConfig[] = LEVELS_JSON.map((l, i) => ({ ...l, look: LOOKS[i] }));
 
 /** The Milestone 1 test track (hand-placed; kept for the test / benchmark scripts: ?level=test). */
-const TEST: LevelConfig = {
-  id: 'test', name: 'Test track', seed: 0, difficulty: 0, lengthSec: 0, width: [10, 10], rails: 1, checkpoints: 0,
-  weights: {}, gap: [0, 0], step: [0, 0], lipDeg: [0, 0], curveDeg: [0, 0], radius: [0, 0],
-  medals: { gold: 30, silver: 34, bronze: 40 }, test: true,
-};
+const TEST: LevelConfig = { id: 'test', name: 'Test track', seed: 0, medals: { gold: 30, silver: 34, bronze: 40 }, test: true };
 
 export function levelById(id: string | null): LevelConfig {
   if (id === 'test') return TEST;
@@ -27,6 +31,6 @@ export function nextLevel(cfg: LevelConfig): LevelConfig | null {
 
 export function segmentsFor(cfg: LevelConfig): { segments: Segment[]; gen: GeneratedLevel | null } {
   if (cfg.test) return { segments: TEST_TRACK, gen: null };
-  const gen = __PIECES__ && /^piece/.test(cfg.id) ? buildPieces(cfg) : generateLevel(cfg);
+  const gen = __PIECES__ && /^piece/.test(cfg.id) ? buildPieces(cfg) : BUILD[LEVELS.indexOf(cfg)]().level();
   return { segments: gen.segments, gen };
 }

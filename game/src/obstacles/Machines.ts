@@ -9,10 +9,11 @@ import { FIXED_DT } from '../core/loop';
 import { NEAR_MISS, type ObstacleSoundEvent } from './Obstacles';
 import { capsules, MAX_CAPS, segSegDist2, type ObstacleSpec } from './kinds';
 import {
-  M, OUT, ballAt, crossbarAngle, crossbarPost, crossbarReach, deckRoll, deckWarn, drumX, fanPower, gateHalfGap, gateWarn, hammersAngle, hammersPivot,
+  M, OUT, ballAt, crossbarAngle, crossbarPost, crossbarReach, deckRoll, deckWarn, drumX, fanPower, gateHalfGap, gateLamps, gateLeaf, gateOuter, gateWarn, hammersAngle, hammersPivot,
   isDeck, isFan, isMachine, pillarUp, pillarWarn, sliderAt, sliderHalf, sliderWarn, sliderX, tileDrop, tileWarn, type MachineSpec,
 } from './machineKinds';
 import * as V from './machineVisuals';
+import { glassMaterial } from '../track/surfaces';
 
 /**
  * The machines of the short levels at runtime (their own chunk: level 1 has none, so it never downloads them).
@@ -20,7 +21,7 @@ import * as V from './machineVisuals';
  * reused vectors only in the per-step and per-frame paths.
  *  - crash machines (slider, gate, hammers, crossbar, pillar, drum): kinematic colliders, judged by the CrashDirector;
  *  - ball: no contact with the bike in the physics engine; bump() pushes it away, and only a hard, square hit is a crash;
- *  - fans: move the bike, never crash it;
+ *  - fans and trampolines: move the bike, never crash it;
  *  - decks (rocker, tilter, tile): kinematic pieces of road, on the track's own layer, so the wheels simply ride on them.
  */
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _m = new THREE.Matrix4();
@@ -89,6 +90,18 @@ function deckGeo(W: number, len: number, look: Look, kind: 'deck' | 'rails' | 't
   return g.geometry();
 }
 
+/** One small mesh per shader variant of the machines and the glass road, for compiling them ahead of time (never drawn). */
+export function shaderSamples(deckMat: THREE.Material): THREE.Group {
+  const g = new THREE.Group(), box = V.paint(new THREE.BoxGeometry(1, 1, 1), 0xffffff);
+  const add = (o: THREE.Mesh, shadow: boolean) => { o.castShadow = o.receiveShadow = shadow; if (shadow) useVariantDepth(o); g.add(o); };
+  add(new THREE.Mesh(box, V.machineMaterial()), true); add(new THREE.InstancedMesh(box, V.machineMaterial(), 1), true);
+  add(new THREE.InstancedMesh(box, deckMat, 1), true);
+  const tile = new THREE.InstancedMesh(box, deckMat, 1), lamp = new THREE.InstancedMesh(box, V.glowMaterial(), 1);
+  tile.setColorAt(0, WHITE); lamp.setColorAt(0, WHITE);
+  add(tile, true); add(lamp, false); add(new THREE.InstancedMesh(box, V.airMaterial(), 1), false); add(new THREE.Mesh(box, glassMaterial()), false);
+  return g;
+}
+
 export class Machines {
   readonly group = new THREE.Group();
   clock = 0;
@@ -105,6 +118,9 @@ export class Machines {
   private heavy: Heavy[] = [];
   private fans: Fan[] = [];
   private balls: { o: MachineSpec; a: Anchor; cool: number }[] = [];
+  private bouncers: { o: MachineSpec; a: Anchor; hit: number }[] = [];
+  /** The bike was thrown up by a trampoline. */
+  onBounce: (() => void) | null = null;
   private airMesh: THREE.InstancedMesh | null = null;
   private bodies: RAPIER.RigidBody[] = [];
   private se: ObstacleSoundEvent = { type: 'hit', kind: 'ball', speed: 0, x: 0, y: 0, z: 0 };
@@ -155,15 +171,18 @@ export class Machines {
           break;
         }
         case 'gate': {
-          const G = M.gate, H = G.h + 1.1, w = W / 2 - (G.gap - o.size) / 2 + 0.35;
+          const G = M.gate, H = G.h + 1.1, w = gateLeaf(o);
           posts(a, W, H, 1.6);
           fix(V.portalGeo(W, H, 'gate'), a);
           for (const s of [-1, 1]) {
-            const body = kin();
-            col(RAPIER.ColliderDesc.cuboid(w / 2, G.h / 2, G.t / 2).setTranslation(w / 2, G.h / 2 + 0.1, 0), body);
-            add(`door${w.toFixed(1)}`, () => V.doorGeo(w, V.C.orange), o, a, s, body);
-            lamp(o, a, 0, s * (W / 2 + OUT), H + 0.6, 0, 0.5, 0.24, 1.5);
+            for (const leaf of [1, 2]) {                               // two leaves a side, one sliding behind the other
+              const body = kin();
+              col(RAPIER.ColliderDesc.cuboid(w / 2, G.h / 2, G.t / 2).setTranslation(w / 2, G.h / 2 + 0.1, 0), body);
+              add(`door${w.toFixed(1)}_${leaf}`, () => V.doorGeo(w, leaf === 1), o, a, s * leaf, body);
+            }
           }
+          // the countdown on the beam: five lamps go out one by one until the doors shut
+          for (let i = 0; i < 5; i++) lamp(o, a, i, (i - 2) * W * 0.145, H + 0.78, 0, W * 0.115, 0.42, 1.2);
           break;
         }
         case 'hammers': {
@@ -222,6 +241,14 @@ export class Machines {
           add('blades' + F.r, () => V.fanBladesGeo(F.r), o, a, 0, null);
           lamp(o, a, 4, px, hub + F.r + 0.62, 0, 0.5, 0.2, 1.4);
           this.fans.push({ o, a, first: this.fans.length * STREAKS });
+          break;
+        }
+        case 'bouncer': {
+          const len = M.bouncer.len;
+          fix(V.bouncerFrameGeo(W, len), a, o.x);
+          add(`mat${W.toFixed(1)}`, () => V.bouncerMatGeo(W, len), o, a, 0, null);
+          for (const s of [-1, 1]) lamp(o, a, 6, o.x + s * (W / 2 + 0.1), 0.12, 0, 0.16, 0.12, len - 0.5);
+          this.bouncers.push({ o, a, hit: -9 });
           break;
         }
         case 'liftfan': {
@@ -315,7 +342,13 @@ export class Machines {
     _qr.identity();
     switch (o.kind) {
       case 'slider': x = sliderX(o, t); if (m.k === 1) { y = 1.75; if (sliderAt(o, t) > 0) _qr.setFromAxisAngle(Z, 0); else _qr.setFromAxisAngle(Z, Math.PI); } break;
-      case 'gate': x = m.k * gateHalfGap(o, t); if (m.k > 0) _qr.setFromAxisAngle(Y, Math.PI); break;
+      case 'gate': {
+        const outer = Math.abs(m.k) === 2;
+        x = Math.sign(m.k) * (outer ? gateOuter(o, t) : gateHalfGap(o, t)); if (outer) z = M.gate.t + 0.06;
+        if (m.k > 0) _qr.setFromAxisAngle(Y, Math.PI);
+        break;
+      }
+      case 'bouncer': { x = o.x; const h = t - this.hitOf(o); y = h >= 0 && h < 1.2 ? 0.34 * Math.exp(-4 * h) * Math.sin(h * 26 + 0.4) : 0; break; }
       case 'hammers': x = m.k * hammersPivot(o); y = M.hammers.pivotY; _qr.setFromAxisAngle(Z, -m.k * hammersAngle(o, t)); break;
       case 'crossbar': x = crossbarPost(o); _qr.setFromAxisAngle(Y, -crossbarAngle(o, t)); break;
       case 'pillar': x = o.x; y = -(M.pillar.h + 0.12) * (1 - pillarUp(o, t)); break;
@@ -330,6 +363,8 @@ export class Machines {
     _q.copy(a.q).multiply(_qr);
     if (o.kind === 'sidefan' || o.kind === 'liftfan') _q.multiply(_qr.setFromAxisAngle(Z, t * 9));
   }
+
+  private hitOf(o: MachineSpec): number { for (const b of this.bouncers) if (b.o === o) return b.hit; return -9; }
 
   private setKinematic(t: number, teleport = false): void {
     for (const m of this.movers) {
@@ -357,7 +392,9 @@ export class Machines {
       if (bike.mode !== 'air' || Math.abs(z) > (o.len ?? 24) / 2 || Math.abs(x) > o.width / 2 + 2 || y < -9 || y > 7) return;
       const settle = 1 - 0.7 * Math.max(0, Math.min(1, (z / (o.len ?? 24) - 0.1) / 0.3));   // level again before the landing
       const v = bike.body.linvel(), want = (M.liftfan.rise * k + o.size) * settle, dv = Math.max(-0.1, Math.min(0.75, (want - v.y) * 0.09 + 0.26));
-      bike.body.setLinvel({ x: v.x, y: v.y + dv, z: v.z }, true);
+      // the stream is strongest in the middle: it gathers the bike in
+      const side = -0.035 * x - 0.05 * (v.x * a.right.x + v.z * a.right.z);
+      bike.body.setLinvel({ x: v.x + a.right.x * side, y: v.y + dv, z: v.z + a.right.z * side }, true);
       return;
     }
     const F = M.sidefan;
@@ -398,6 +435,20 @@ export class Machines {
       if (along > 3 && !h.passed && h.near < Infinity) this.finishPass(h, speed, crashed);
     }
     if (!crashed) for (const b of this.balls) this.bump(b, bike, speed);
+    if (!crashed && bike.mode === 'ground') for (const b of this.bouncers) this.bounce(b, bike);
+  }
+
+  /** Trampoline: both wheels on the mat → thrown up along the mat's normal; the speed along the road stays. */
+  private bounce(b: { o: MachineSpec; a: Anchor; hit: number }, bike: BikeController): void {
+    if (this.clock - b.hit < 1) return;
+    const { o, a } = b;
+    _v.subVectors(bike.currPos, a.pos);
+    if (Math.abs(_v.dot(a.fwd)) > M.bouncer.len / 2 || Math.abs(_v.dot(a.right) - o.x) > o.width / 2 || Math.abs(_v.dot(a.up)) > 1) return;
+    b.hit = this.clock;
+    const lv = bike.body.linvel(), add = M.bouncer.v + o.size - (lv.x * a.up.x + lv.y * a.up.y + lv.z * a.up.z);
+    const side = -0.7 * (lv.x * a.right.x + lv.y * a.right.y + lv.z * a.right.z);           // and straight on, not sideways
+    bike.body.setLinvel({ x: lv.x + a.up.x * add + a.right.x * side, y: lv.y + a.up.y * add + a.right.y * side, z: lv.z + a.up.z * add + a.right.z * side }, true);
+    this.onBounce?.();
   }
 
   /** Ball against bike: pushed away along the line between them; a hard square hit counts as a crash. */
@@ -449,7 +500,7 @@ export class Machines {
     const o = l.o;
     switch (o.kind) {
       case 'slider': return sliderWarn(o, t) ? (fast ? GLOW.warn : GLOW.off) : Math.sign(sliderAt(o, t)) === l.k ? GLOW.stop : GLOW.go;
-      case 'gate': return gateWarn(o, t) ? (fast ? GLOW.warn : GLOW.off) : GLOW.go;
+      case 'gate': { const n = gateLamps(o, t); return !n ? GLOW.stop : 4 - l.k >= n ? GLOW.off : gateWarn(o, t) ? (fast ? GLOW.warn : GLOW.off) : GLOW.go; }
       case 'pillar': return pillarWarn(o, t) ? (fast ? GLOW.stop : GLOW.off) : GLOW.go;
       case 'drum': return Math.sign(drumX(o, t) - o.x) === Math.sign(l.k) ? GLOW.stop : GLOW.go;
       case 'sidefan': case 'liftfan': return fanPower(o, t) > 0.05 ? GLOW.idle : GLOW.off;
@@ -480,7 +531,7 @@ export class Machines {
           const h1 = (i * 0.618) % 1, h2 = (i * 0.754 + 0.31) % 1, u = (t * (lift ? 0.9 : 1.5) + (i * 0.37)) % 1, len = Math.max(0.001, k * Math.sin(u * Math.PI));
           if (lift) {
             _p.copy(a.pos).addScaledVector(a.right, (h1 - 0.5) * 6).addScaledVector(a.fwd, (h2 - 0.5) * (o.len ?? 24) * 0.8).addScaledVector(a.up, -5 + u * 10);
-            _q.copy(a.q); _s.set(2, 1.5 * len, 1);
+            _q.copy(a.q); _s.set(0.9, 1.2 * len, 1);
           } else {
             const span = o.width + 5;
             _p.copy(a.pos).addScaledVector(a.right, o.side * (o.width / 2 + 2.6 - u * span)).addScaledVector(a.up, 0.5 + h1 * 3.6).addScaledVector(a.fwd, (h2 - 0.5) * 5);
@@ -499,6 +550,7 @@ export class Machines {
     if (restart) this.clock = 0;
     for (const h of this.heavy) { h.near = Infinity; h.passed = false; h.touch = false; }
     for (const b of this.balls) b.cool = 0;
+    for (const b of this.bouncers) b.hit = -9;
     this.setKinematic(this.clock, true);
   }
 

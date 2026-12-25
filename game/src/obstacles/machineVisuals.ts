@@ -143,7 +143,8 @@ export function portalGeo(W: number, h: number, kind: 'slider' | 'gate' | 'hamme
     k.box(W + 1.2, 0.05, 0.52, C.dark, 0, 0.02, 0, 'plain', 0.02);                 // floor rail, flush with the road
   } else if (kind === 'gate') {
     for (const z of [-0.55, 0.55]) k.box(2 * x, 0.42, 0.3, C.steel, 0, h + 0.1, z);
-    k.box(W * 0.62, 0.62, 1.5, C.yellow, 0, h + 0.12, 0, 'plain', 0.12).box(W * 0.5, 0.34, 1.54, C.white, 0, h + 0.12, 0, 'hazard', 0.04)
+    k.box(W * 0.8, 0.44, 1.5, C.yellow, 0, h + 0.12, 0, 'plain', 0.1).box(W * 0.76, 0.24, 1.54, C.white, 0, h + 0.12, 0, 'hazard', 0.03)
+      .box(W * 0.78, 0.66, 0.96, C.dark, 0, h + 0.7, 0, 'plain', 0.1)
       .box(W + 1.2, 0.05, 0.6, C.dark, 0, 0.02, 0, 'plain', 0.02);
   } else {
     k.box(2 * x - 0.5, 0.62, 0.62, C.steel, 0, h + 0.1, 0, 'plain', 0.12).box(W * 0.42, 0.66, 0.66, C.white, 0, h + 0.1, 0, 'hazard', 0.05);
@@ -167,14 +168,15 @@ export function sliderPanelGeo(w: number, rail: number, color: number): THREE.Bu
 /** Arrow plate of a slider: a separate part, turned so that it always points at the open half. */
 export const sliderSignGeo = (): THREE.BufferGeometry => new Kit().box(1.75, 1.2, M.slider.t + 0.06, C.white, 0, 0, 0, 'chevron', 0.05).done();
 
-/** Gate door: its inner edge at x = 0, reaching outward to +x by `w`. */
-export function doorGeo(w: number, color: number): THREE.BufferGeometry {
-  const k = new Kit(), h = M.gate.h, t = M.gate.t;
+/** Leaf of a gate door: its inner edge at x = 0, reaching outward to +x by `w`. The inner leaf has the bumper that meets the other door. */
+export function doorGeo(w: number, inner: boolean): THREE.BufferGeometry {
+  const k = new Kit(), h = M.gate.h, t = M.gate.t, color = inner ? C.orange : C.blue;
   k.box(w - 0.3, h * 0.62, t * 0.55, color, w / 2, h * 0.5, 0, 'scales', 0.04);
   for (const y of [0.34, h - 0.16]) k.box(w, 0.4, t, C.yellow, w / 2, y, 0, 'plain', 0.07).box(w * 0.5, 0.26, t + 0.03, C.white, w / 2, y, 0, 'hazard', 0.02);
   k.box(0.3, h + 0.1, t + 0.1, C.steel, 0.15, h / 2 + 0.1, 0).box(0.12, h - 0.3, t + 0.16, C.dark, 0.02, h / 2 + 0.1, 0, 'plain', 0.03)
     .box(0.28, h, t, C.steel, w - 0.14, h / 2 + 0.1, 0);
-  for (const z of [-1, 1]) k.put(new THREE.PlaneGeometry(1.25, 1.05), C.white, Math.min(w * 0.4, 1.35), h * 0.5, z * (t * 0.275 + 0.02), 'chevron', 0, z > 0 ? 0 : Math.PI, z > 0 ? Math.PI : 0);
+  if (inner) k.box(0.2, h - 0.1, t + 0.2, C.white, 0.1, h / 2 + 0.1, 0, 'hazard', 0.05);
+  for (const z of inner ? [-1, 1] : []) k.put(new THREE.PlaneGeometry(1.1, 1.0), C.white, w * 0.55, h * 0.5, z * (t * 0.275 + 0.02), 'chevron', 0, z > 0 ? 0 : Math.PI, z > 0 ? Math.PI : 0);
   return k.done();
 }
 
@@ -296,6 +298,23 @@ export function fanStandGeo(r: number, hub: number): THREE.BufferGeometry {
   const k = new Kit(), top = hub - r * 0.82;
   k.box(r * 2.1, 0.4, 1.9, C.steel, 0, -0.42, 0).box(r * 1.9, 0.3, 1.6, C.dark, 0, -0.1, 0);
   for (const s of [-1, 1]) k.box(0.95, Math.max(0.7, top + 0.5), 1.1, C.yellow, s * r * 0.72, top / 2, 0, 'plain', 0.12).box(0.7, 0.34, 1.16, C.white, s * r * 0.72, 0.3, 0, 'hazard', 0.03);
+  return k.done();
+}
+
+/** Trampoline frame, flush with the road: padded rim and springs. `bouncerMatGeo` is the part that gives. */
+export function bouncerFrameGeo(W: number, len: number): THREE.BufferGeometry {
+  const k = new Kit(), n = Math.round(W / 0.75);
+  for (const s of [-1, 1]) {
+    k.box(W, 0.07, 0.42, C.yellow, 0, 0.03, s * (len / 2 - 0.21), 'plain', 0.03).box(W * 0.98, 0.075, 0.2, C.white, 0, 0.032, s * (len / 2 - 0.21), 'hazard', 0.02)
+      .box(0.34, 0.2, len, C.purple, s * (W / 2 + 0.1), 0.0, 0, 'plain', 0.05);
+    for (let i = 0; i < n; i++) k.box(0.09, 0.03, 0.42, C.light, W * ((i + 0.5) / n - 0.5), 0.03, s * (len / 2 - 0.58), 'plain', 0.01);
+  }
+  return k.box(W - 0.1, 0.02, len - 0.7, C.dark, 0, 0.008, 0, 'plain', 0.005).done();
+}
+export function bouncerMatGeo(W: number, len: number): THREE.BufferGeometry {
+  const k = new Kit(), d = len - 1.4, n = Math.max(3, Math.round(W / 1.5));
+  k.box(W - 0.5, 0.04, d, C.blue, 0, 0.045, 0, 'plain', 0.015);
+  for (let i = 0; i < n; i++) k.put(new THREE.PlaneGeometry(d * 0.86, (W - 0.7) / n - 0.12), C.yellow, (W - 0.7) * ((i + 0.5) / n - 0.5), 0.07, 0, 'chevron', -Math.PI / 2, 0, -Math.PI / 2);
   return k.done();
 }
 

@@ -4,6 +4,7 @@ import { Samples } from './samples';
 import { Music } from './music';
 import { Voice } from './voice';
 import { ObstacleSounds } from './obstacleSounds';
+import { SurfaceSounds } from './surfaceSounds';
 import { EngineSound } from './engine/EngineSound';
 import { playUi, type UiSoundName } from './uiSounds';
 import { checkpoint, finishHit, ring } from './cues';
@@ -84,6 +85,9 @@ export class GameAudio {
   voice!: Voice;
   engine: EngineSound | null = null;
   obst: ObstacleSounds | null = null;
+  private roll: SurfaceSounds | null = null;
+  private boostN = 0;
+  private boostAt = 0;
   private wind: Loop | null = null;
   private scrapeLoop: Loop | null = null;
   private ringN = 0;
@@ -108,6 +112,7 @@ export class GameAudio {
     this.sys.onReady(() => {
       this.engine = new EngineSound(this.sys, this.samples);
       this.obst = new ObstacleSounds(this.sys, this.samples);
+      this.roll = new SurfaceSounds(this.sys);
       // wind only from the provided file (no noise placeholder: kept clean)
       if (this.samples.has('E9')) this.wind = new Loop(this.sys, this.samples, 'E9', this.sys.sfx, { type: 'bandpass', f: 520, q: 0.5, gain: 0.5 });
       else this.samples.placeholder('E9');
@@ -194,6 +199,16 @@ export class GameAudio {
       if (!this.sys.ready) return;
       const s = this.synth(), t = this.sys.now;
       tone(s, this.sys.sfx, t, 70, 140, 0.3, 0.18);   // soft low lift, no whoosh
+      // pads in a row (turbo road) climb a scale
+      this.boostN = t - this.boostAt < 1.6 ? Math.min(7, this.boostN + 1) : 0; this.boostAt = t;
+      if (this.boostN) { const f = 330 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][this.boostN] / 12); tone(s, this.sys.sfx, t, f, f * 1.06, 0.22, 0.09, { type: 'triangle' }); }
+    });
+    // trampoline: a rubbery spring
+    events.on('bounce', () => {
+      if (!this.sys.ready) return;
+      const s = this.synth(), t = this.sys.now;
+      tone(s, this.sys.sfx, t, 120, 420, 0.28, 0.22, { type: 'sine' });
+      tone(s, this.sys.sfx, t + 0.03, 240, 760, 0.22, 0.07, { type: 'triangle' });
     });
     events.on('land', (e) => {
       if (!this.sys.ready || this.scene !== 'ride' || e.impact < 2) return;
@@ -265,6 +280,7 @@ export class GameAudio {
     const air = b.mode === 'air';
     if (ride && air && !this.wasAir && !f.crashed && b.velocity.y > 4 && b.speed > 12) this.voice.say('V15', { priority: 1, chance: 0.5, cooldown: 4 });
     this.wasAir = air;
+    this.roll?.update(b.surface, ride && !f.crashed && b.mode === 'ground' ? b.speed : 0);
     // ---- loops: wind by speed and air (only with the E9 file), crashed-bike scrape; obstacle listener
     const sp = b.velocity.length();
     this.wind?.set(ride ? Math.min(0.5, 0.5 * Math.pow(sp / 36, 2) + (b.mode === 'air' ? 0.08 : 0)) : 0);

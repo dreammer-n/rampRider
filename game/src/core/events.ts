@@ -16,6 +16,8 @@ export type GameEvents = {
   level: { id: string };
   /** M4 (sound / UI hooks): boost, stunt ring, near miss, landing grade, banked or lost combo */
   boost: Record<string, never>;
+  /** thrown up by a trampoline (short levels) */
+  bounce: Record<string, never>;
   ring: Record<string, never>;
   /** a track cash bill picked up (M8) */
   cash: Record<string, never>;

@@ -4,7 +4,8 @@ import type { TrackMaterials } from './materials';
 import { bermAt, sampleSegments, type Frame, type Segment } from './path';
 import type { Surface } from '../bike/bikeConfig';
 import { useVariantDepth } from '../scene/depthMaterials';
-import { drawLook, drawPipe, rgb, ROAD, UNDER, type Look } from './look';
+import { drawLook, drawPipe, ROAD, UNDER, type Look } from './look';
+import { drawSurface, glassMaterial } from './surfaces';
 
 type P2 = [number, number]; // (lateral x: + = right, height y)
 
@@ -310,7 +311,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
   }
 
   // chunk accumulators
-  let geo = new Geo(), chunkStart = 0, chunkNo = 0;
+  let geo = new Geo(), panes = new Geo(), chunkStart = 0, chunkNo = 0;
   const flush = function* () {
     if (geo.idx.length) {
       const mesh = new THREE.Mesh(geo.geometry(), mats.concrete);
@@ -322,6 +323,13 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
       track.group.add(mesh);
       track.triangles += geo.idx.length / 3;
       yield;
+    }
+    if (panes.idx.length) {                          // glass road: its panes are see-through, so they are a mesh of their own
+      const mesh = new THREE.Mesh(panes.geometry(), glassMaterial());
+      mesh.name = 'track_glass_' + chunkNo; mesh.renderOrder = 1;
+      track.group.add(mesh);
+      track.triangles += panes.idx.length / 3;
+      panes = new Geo();
     }
     if (geo.cidx.length) track.addCollider(new Float32Array(geo.cpos), new Uint32Array(geo.cidx), 0.9);
     geo = new Geo(); chunkNo++;
@@ -377,7 +385,7 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
         // the raised edges are part of the collider only: the coloured blocks are drawn over them
         geo.gridCollider(frames.map((f, r) => csAt(r).map(([x, y]) => at(f, x, y))));
         const flat = csAt(0).map((q, j) => (Math.abs(q[0]) <= frames[0].width / 2 + 1e-4 && Math.abs(q[1]) < 1e-6 ? j : -1)).filter((j) => j >= 0);
-        geo.grid(frames.map((f, r) => flat.map((j) => at(f, csAt(r)[j][0], 0))), (r, c) => [lats[r][flat[c]], frames[r].s / TEX], ROAD, false);
+        if (!drawSurface(geo, panes, seg.surface, frames, look)) geo.grid(frames.map((f, r) => flat.map((j) => at(f, csAt(r)[j][0], 0))), (r, c) => [lats[r][flat[c]], frames[r].s / TEX], ROAD, false);
         yield;
         if (p === 0) drawLook(geo, seg, frames, look, {
           gapBefore: prev?.section === 'none' && !prev.deck, gapAfter: next?.section === 'none' && !next.deck, void: seg.split ? (f) => splitVoid(seg, f.u) : undefined,
@@ -396,7 +404,8 @@ export function buildTrack(segs: Segment[], mats: TrackMaterials, firstMetres = 
         [(r) => [[edge(r, -1)[0], yMin], edge(r, -1)], COL_SIDE],
       ];
       for (const [ab, col0] of skirt) {
-        const col = look ? (seg.loop && col0 === COL_UNDER ? rgb(look.b, 0.85) : UNDER) : col0;
+        if (col0 === COL_UNDER && look && (seg.surface === 'glass' || seg.loop)) continue;   // glass shows the clouds; a loop's panels cover it (look.ts)
+        const col = look ? UNDER : col0;
         geo.grid(coarse.map((r) => { const [a, b] = ab(r); return [at(frames[r], a[0], a[1]), at(frames[r], b[0], b[1])]; }),
           (r, c) => (look ? [0.3, 0.3] : [frames[coarse[r]].s / TEX, (ab(coarse[r])[c][1]) / TEX]), col, false);
         yield;

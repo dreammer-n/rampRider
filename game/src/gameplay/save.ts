@@ -4,13 +4,15 @@ import { POWERUP, type PowerupId } from './economyConfig';
 import { itemById, slotOf } from './catalog';
 
 /**
- * Versioned save (v4, M8): progress, medals, best times / stunt scores, coins, owned + equipped items, settings and the
+ * Versioned save (v5): progress, medals, best times / stunt scores, coins, owned + equipped items, settings and the
  * first-launch flag. Goes through Platform storage only. Writes are debounced (`touch()`), and `flush()` writes at once
  * (pause, level end, page hide). Loading never throws: a missing save starts fresh, a corrupt one is sanitised field by
  * field (what can be read is kept), an older version is migrated. Typical size: well under 2 KB.
  *
  * Versions: v1 (M4, no onboarded / medalPaid), v2 (M5), v3 (M8 phase 1: `lang`), v4 (M8 shop / rewards: ad-unlock
- * progress, power-up stock, daily streak, free cash, try-for-a-run, failed attempts, skipped levels, celebration offers).
+ * progress, power-up stock, daily streak, free cash, try-for-a-run, failed attempts, skipped levels, celebration offers),
+ * v5 (2026-12-25, short levels: every level is new, so level records of older saves are dropped; cash, items, power-ups,
+ * settings, daily reward and statistics stay).
  */
 export type Quality = 'low' | 'medium' | 'high' | 'auto';
 /** Equip slots. Celebrations have two: the one played on the bike (finish line) and the one standing beside it (results). */
@@ -20,7 +22,7 @@ export type Slot = 'rider' | 'suit' | 'helmet' | 'gloves' | 'boots' | 'bike' | '
  * Track version per level (not listed = 1). Raise it when a level's track changes: best time and splits from an older
  * version are dropped on load; medal, best stunt score, cash and unlocks stay.
  */
-export const TRACK_VERSION: Record<string, number> = { 1: 2, 2: 2, 3: 2, 4: 2 };
+export const TRACK_VERSION: Record<string, number> = {};
 export const trackVersion = (id: string) => TRACK_VERSION[id] ?? 1;
 
 export interface LevelRecord { /** best time (s); 0 = none on this version of the track */ best: number; /** track version the best time was ridden on */ v?: number; medal: Medal; score?: number; coins?: number; /** checkpoint times of the best run (start not included) */ splits?: number[]; }
@@ -33,7 +35,7 @@ export interface Settings {
   quality: Quality;
 }
 export interface SaveData {
-  v: 4;
+  v: 5;
   levels: Record<string, LevelRecord>;
   wallet: number;
   owned: string[];
@@ -67,7 +69,7 @@ export interface SaveData {
 }
 
 export const SAVE_KEY = 'save';
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const DEFAULT_EQUIP: Record<Slot, string> = {
   rider: 'rider_f01', suit: 'suit_navy', helmet: 'helmet_black', gloves: 'gloves_black', boots: 'boots_black', bike: 'bike_blue',
   rims: 'rims_silver', trail: 'trail_none', cel_bike: 'cel_fist_pump', cel_stand: 'cel_thumbs_up',
@@ -79,7 +81,7 @@ const emptyPowerups = () => Object.fromEntries(Object.keys(POWERUP).map((k) => [
 
 export function freshSave(): SaveData {
   return {
-    v: 4, levels: {}, wallet: 0, owned: Object.values(DEFAULT_EQUIP), equipped: { ...DEFAULT_EQUIP },
+    v: 5, levels: {}, wallet: 0, owned: Object.values(DEFAULT_EQUIP), equipped: { ...DEFAULT_EQUIP },
     settings: { ...DEFAULT_SETTINGS }, onboarded: false, medalPaid: {}, stats: { runs: 0, finishes: 0, playSec: 0 }, lang: '',
     adProgress: {}, powerups: emptyPowerups(), daily: { last: -1, streak: 0 }, freeCash: { day: -1, count: 0 }, tried: {},
     fails: {}, skipped: [], celOffer: { since: 0, last: false }, firstGold: false,
@@ -154,6 +156,8 @@ export function sanitize(raw: unknown): SaveData {
   s.firstGold = bool(raw.firstGold, Object.values(s.levels).some((l) => l.medal === 'gold'));
   // the standing slot's default changed (M8: THUMBS UP free); everyone owns the free items
   for (const id of Object.values(DEFAULT_EQUIP)) if (!s.owned.includes(id)) s.owned.push(id);
+  // older than v5: records of the long levels say nothing about the short ones
+  if (!(num(raw.v, 0, 999, 0) >= 5)) { s.levels = {}; s.medalPaid = {}; s.fails = {}; s.skipped = []; }
   return s;
 }
 
@@ -218,7 +222,7 @@ export function recordFinish(save: SaveData, id: string, time: number, medal: Me
   const r = save.levels[id];
   const prevMedalRank = save.medalPaid[id] ?? 0;
   if (!r) {
-    save.levels[id] = { best: time, medal, score, coins, splits: sp, v: trackVersion(id) };
+    save.levels[id] = { best: time, medal, score, coins, v: trackVersion(id), splits: sp };
     return { bestTime: true, bestScore: score > 0, bestCoins: coins > 0, firstClear: true, prevMedalRank };
   }
   const out = { bestTime: time < r.best, bestScore: score > (r.score ?? 0), bestCoins: coins > (r.coins ?? 0), firstClear: false, prevMedalRank };

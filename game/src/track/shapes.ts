@@ -40,15 +40,18 @@ export function uDip(name: string, depth: number, v: number, width: number): Seg
   const kT = (0.85 * G) / (vv * vv), kB = Math.min(0.045, (2.6 * G) / (vb * vb));
   const slope = Math.min(0.75, 0.97 * Math.sqrt((2 * depth) / (1 / kT + 1 / kB)));
   const P = slopeProfile(depth, slope, kT, kB);
+  // the way out is rounder at the top than the way in: riders who come out fast stay on the road
+  const kO = kT * 0.62, U = slopeProfile(depth, Math.min(0.75, 0.97 * Math.sqrt((2 * depth) / (1 / kO + 1 / kB))), kO, kB);
   return [
-    seg(name + '_down', P.len, width, { berm: 1.6, height: P.height }),
-    seg(name + '_up', P.len, width, { berm: 1.6, height: (u) => P.height(1 - u) + depth }),
+    seg(name + '_down', P.len, width, { berm: 3, height: P.height }),
+    seg(name + '_up', U.len, width, { berm: 3, height: (u) => U.height(1 - u) + depth }),
   ];
 }
 
-/** Vertical loop. The exit lies `side` × (road + a clear gap) beside the entry. */
+/** Vertical loop. Way in and way out pass each other near the bottom, after 16 % and 84 % of the loop: there they lie one road,
+ * two rows of edge blocks and a gap apart (`side` = where the exit goes). */
 export function loop(name: string, side: 1 | -1, width: number, rTop = 7.5, rBottom = 25): Segment[] {
-  const L = loopShape(rBottom, rTop, side * (width + 4.2));
+  const L = loopShape(rBottom, rTop, (side * (width + 4)) / 0.68);
   return [
     seg(name + '_in', 14, width, { taper: 10 }),
     seg(name, L.len, width, { loop: L, camFollow: 1, stick: 9 }),

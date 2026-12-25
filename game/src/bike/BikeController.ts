@@ -100,6 +100,7 @@ export class BikeController {
   private frame: RAPIER.Collider;
   private crashParts: RAPIER.Collider[] = [];
   private velAfterPre = new THREE.Vector3();
+  private loopV = 0;            // m/s at the last step on a loop (0 = not on one)
   private prevVF = 0;
   private grp = groups(Layer.BIKE, Layer.TRACK | Layer.PROP | Layer.OBSTACLE | RIDER_ALL);
   /** Air control multiplier (stunt poses: the rider has let go, so less control). */
@@ -168,6 +169,8 @@ export class BikeController {
   pedals: { throttle: number; brake: number } | null = null;
   /** 0..1 at every take-off: how much the bike lines itself up with its flight path (small ramps; 0 = none). */
   airAssist: (() => number) | null = null;
+  /** Over a gap: how far (rad, + = to the right) the flight should turn to come down on the road; 0 = leave it alone. */
+  flightLine: (() => number) | null = null;
   /** Steep or overhanging road under the bike (loop, wall ride): extra grip (m/s² per unit of tilt) and the share of the
    *  uphill pull taken away; `curve` = 1/radius of the loop (the load beyond a hard landing is carried, or the
    *  suspension bottoms out); `guide` = yaw rate (rad/s, + = right) back to the centre line of a loop, NaN = steer freely.
@@ -446,9 +449,20 @@ export class BikeController {
       // steep road (loop, wall ride): pressed into the surface the more it leans over, as long as the bike really rides;
       // too slow and it still falls off
       if (st && vF > 8) {
-        const j = (st.stick * (1 - _n.y) - Math.max(0, vF * vF * st.curve - 30)) * m * dt, up = _fG.y > 0 ? st.relief * _fG.y * 9.81 * B.gravityScale * m * dt : 0;
+        // (the lift is for riders who come in slow: a fast one would leave the loop faster than they entered it)
+        const relief = st.relief * THREE.MathUtils.clamp((36 - vF) / 10, 0, 1);
+        const j = (st.stick * (1 - _n.y) - Math.max(0, vF * vF * st.curve - 30)) * m * dt, up = _fG.y > 0 ? relief * _fG.y * 9.81 * B.gravityScale * m * dt : 0;
         body.applyImpulse({ x: -_n.x * j + _fG.x * up, y: -_n.y * j + _fG.y * up, z: -_n.z * j + _fG.z * up }, true);
-      }
+        // turning a fast bike round a tight loop in 1/60 s steps adds speed out of nothing (44 m/s became 74): the loop
+        // may only give what the engine and gravity give
+        if (st.curve > 0) {
+          const lv = body.linvel(), v = Math.hypot(lv.x, lv.y, lv.z), last = this.loopV || v;
+          const a = B.accel * Math.max(0, 1 - vF / B.vmax) - 9.81 * B.gravityScale * _fG.y * (_fG.y > 0 ? 1 - relief : 1);
+          this.loopV = Math.min(v, Math.sqrt(Math.max(64, last * last + 2 * a * last * dt)));
+          const k = this.loopV / v;
+          if (k < 1) body.setLinvel({ x: lv.x * k, y: lv.y * k, z: lv.z * k }, true);
+        } else this.loopV = 0;
+      } else this.loopV = 0;
 
       // aero drag
       const sp3 = _v.length();
@@ -498,7 +512,18 @@ export class BikeController {
         if (Math.abs(off) < 1.2) wPitch += (THREE.MathUtils.clamp(over * A.assistGain, -A.assistRateMax, A.assistRateMax) - wPitch) * (1 - Math.exp(-A.assistFollow * this.assist * dt));
       }
       if (c.steer !== 0 && this.airControl > 0) wYaw = THREE.MathUtils.clamp(wYaw - c.steer * A.yawAcc * this.airControl * dt, -A.yawRateMax, A.yawRateMax);
-      else wYaw *= Math.exp(-A.yawDamp * dt);
+      else {
+        wYaw *= Math.exp(-A.yawDamp * dt);
+        // a take-off a few degrees off line is 10 m off after two seconds: with the steering left alone, bike and flight
+        // turn gently back toward the road ahead (2026-12-25)
+        const off = this.flightLine?.() ?? 0;
+        if (off !== 0) {
+          const a = -THREE.MathUtils.clamp(off, -0.25, 0.25) * (1 - Math.exp(-A.lineUp * dt)), lv = body.linvel(), cs = Math.cos(a), sn = Math.sin(a), q = body.rotation();
+          body.setLinvel({ x: lv.x * cs + lv.z * sn, y: lv.y, z: -lv.x * sn + lv.z * cs }, true);
+          const hy = Math.sin(a / 2), hw = Math.cos(a / 2);        // the same turn about the vertical, in front of the bike's own rotation
+          body.setRotation({ x: hw * q.x + hy * q.z, y: hw * q.y + hy * q.w, z: hw * q.z - hy * q.x, w: hw * q.w - hy * q.y }, true);
+        }
+      }
       wRoll *= Math.exp(-A.rollDamp * dt); // damping only: nothing levels the bike
       _w.set(0, 0, 0).addScaledVector(_right, wPitch).addScaledVector(_up, wYaw).addScaledVector(_fwd, wRoll);
       body.setAngvel({ x: _w.x, y: _w.y, z: _w.z }, true);

@@ -45,7 +45,8 @@ export class Tutorial {
     const firstOf = (re: RegExp) => { for (const [n, f] of segFirst) if (re.test(n)) return f; return -1; };
     const add = (frame: number, text: (touch: boolean) => string) => { if (frame > 0) this.hints.push({ frame: Math.max(1, frame), text }); };
 
-    add(firstOf(/^kicker\d+$/) - 20, () => 'RAMP AHEAD · KEEP THE GAS ON');
+    add(firstOf(/^wave1$/) - 30, () => 'RINGS · FLY THROUGH THEM FOR POINTS');
+    add(firstOf(/^(kicker|jump)\d+(_run)?$/), () => 'RAMP AHEAD · KEEP THE GAS ON');
     add(firstOf(/^gap\d+_run$/), () => 'GAP JUMP · LAND ON BOTH WHEELS FOR A PERFECT');
     const seen = new Set<string>();
     for (const s of el.sections) {
@@ -54,7 +55,7 @@ export class Tutorial {
       seen.add(kind);
       add(s.f0 - 90, () => SECTION_TEXT[kind]);
     }
-    if (el.boosts.length) add(el.boosts[0].frame - 60, () => 'BOOST PAD · RIDE OVER IT FOR SPEED');
+    if (el.boosts.length) add(el.boosts[0].frame - 60, () => 'TURBO ROAD · HOLD ON');
     add(firstOf(/^mega\d+_climb$/), () => 'MEGA RAMP · RELEASE, THEN PRESS GAS TO FLIP');
     add(firstOf(/^mega\d+_drop$/), (t) => `HOLD ${t ? 'STUNT' : 'SPACE'} IN THE AIR TO STRIKE A POSE · LET GO BEFORE LANDING`);
     this.hints.sort((a, b) => a.frame - b.frame);

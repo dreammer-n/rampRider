@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { whiteMap } from '../scene/whiteMap';
 import { Rng } from '../core/rng';
 import type { Frame } from '../track/path';
-import type { SectionInfo } from '../track/elements';
+import type { Bill, SectionInfo } from '../track/elements';
 import { EARN, MAGNET_RADIUS, PICKUP_RADIUS } from './economyConfig';
 
 /**
@@ -44,7 +44,8 @@ export class TrackCash {
   private time = 0;
   onTake: (() => void) | null = null;
 
-  constructor(frames: Frame[], gap: Uint8Array, sections: SectionInfo[], finishFrame: number, seed: number) {
+  /** Seeded lines of bills on the straights (levels without hand-placed ones). */
+  private static lines(frames: Frame[], gap: Uint8Array, sections: SectionInfo[], finishFrame: number, seed: number): Bill[] {
     const rng = new Rng(seed ^ 0x5ca5), rnd = () => rng.next();
     const end = (finishFrame > 0 ? finishFrame : frames.length) - 40;
     const blocked = (f: number) => {
@@ -61,19 +62,22 @@ export class TrackCash {
       if (starts.every((o) => Math.abs(o - f) > 90)) starts.push(f);
     }
     starts.sort((a, b) => a - b);
-    const n = starts.length * GROUP;
+    return starts.flatMap((f0) => Array.from({ length: GROUP }, (_, q) => ({ frame: f0 + q * STEP, x: 0, y: HEIGHT })));
+  }
+
+  constructor(frames: Frame[], gap: Uint8Array, sections: SectionInfo[], finishFrame: number, seed: number, placed?: Bill[]) {
+    const bills = placed ?? TrackCash.lines(frames, gap, sections, finishFrame, seed), n = bills.length;
     this.total = n;
     this.pos = new Float32Array(n * 3);
     this.cur = new Float32Array(n * 3);
     this.state = new Uint8Array(n);
     this.frameOf = new Int32Array(n);
-    let i = 0;
-    for (const f0 of starts) for (let k = 0; k < GROUP; k++) {
-      const f = frames[f0 + k * STEP];
-      _p.copy(f.pos).addScaledVector(f.up, HEIGHT);
+    bills.forEach((b, i) => {
+      const f = frames[b.frame];
+      _p.copy(f.pos).addScaledVector(f.right, b.x).addScaledVector(f.up, b.y);
       this.pos.set([_p.x, _p.y, _p.z], i * 3);
-      this.frameOf[i++] = f0 + k * STEP;
-    }
+      this.frameOf[i] = b.frame;
+    });
     this.cur.set(this.pos);
     if (n) {
       const tex = billTexture();

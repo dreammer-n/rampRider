@@ -3,6 +3,9 @@ import { drop, fitLanding, lip, megaRunup, MEGA, type JumpKind, type Lip } from 
 import { rideFrames } from './rideModel';
 import type { JumpInfo } from './generator';
 
+/** Lip speed (m/s) that is always enough: a rider who lost the boost pads or drags along the edge arrives with about this. */
+const REACH = { jump: 28, mega: 34 };
+
 /** Decks and tiles are ridden, only true gaps are flown over. */
 export const isGapSeg = (s: Segment) => s.section === 'none' && !s.deck;
 
@@ -36,7 +39,8 @@ export class Composer {
   private land(name: string, L: Lip, kind: JumpKind | 'mega', size: number, boost?: boolean): this {
     if (boost) L.segs[0].boost = 0.6;
     const vLip = this.speedAfter(L.segs);
-    const f = fitLanding(name, vLip, L.angle, kind === 'mega' ? 'stepDown' : kind, size, this.width, 0.6, kind === 'mega' ? MEGA.slowFrac : 0.8);
+    // the far side is wider than the road, and close enough for a rider who comes a lot slower than planned (REACH m/s)
+    const f = fitLanding(name, vLip, L.angle, kind === 'mega' ? 'stepDown' : kind, size, this.width + 4, 0.6, kind === 'mega' ? Math.min(0.82, REACH.mega / vLip) : Math.min(0.74, REACH.jump / vLip));
     this.jumps.push({ name, kind, vLip, angle: (L.angle * 180) / Math.PI, gap: f.gap, knuckle: f.knuckle, landGrade: f.landGrade, mismatchDeg: f.mismatchDeg, ok: f.ok });
     return this.add(...L.segs, ...f.segs);
   }

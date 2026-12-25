@@ -20,6 +20,14 @@ export interface LevelConfig {
   id: string;
   name: string;
   seed: number;
+  medals: { gold: number; silver: number; bronze: number }; // seconds
+  tutorial?: boolean;              // first level: hints at the first of each element
+  look?: Look;                     // grey road with edge blocks in two colours (look.ts); unset = the concrete look
+  test?: boolean;                  // the hand-made Milestone 1 test track
+}
+
+/** Config of a seeded level (the ten long levels until 2026-12-25; the short ones are hand-written, levels/short/). */
+export interface SeededConfig extends LevelConfig {
   difficulty: number;
   lengthSec: number;               // target riding time (predicted at full throttle)
   width: [number, number];         // road width range (m)
@@ -35,15 +43,11 @@ export interface LevelConfig {
   radius: [number, number];
   opening?: PieceSpec[];
   finale?: PieceSpec[];
-  medals: { gold: number; silver: number; bronze: number }; // seconds
   elements?: ElementConfig;        // obstacles, boost pads, rings (M4)
   gentle?: boolean;                // early levels: safety barriers on every bend (decor.ts)
-  tutorial?: boolean;              // first level: hints at the first of each element
   features?: string[];             // road pieces, formations, traps and payoffs this level may use (sequences.ts)
   introduce?: string[];            // which of them are new on this level (met first, on their own)
   encounters?: number;             // designed encounters in the rolled middle (replaces `zones`)
-  look?: Look;                     // grey road with edge blocks in two colours (look.ts); unset = the concrete look
-  test?: boolean;                  // the hand-made Milestone 1 test track
 }
 
 export interface JumpInfo { name: string; kind: JumpKind | 'mega'; vLip: number; angle: number; gap: number; knuckle: number; landGrade: number; mismatchDeg: number; ok: boolean; }
@@ -66,7 +70,7 @@ export const ROAD_SCALE = 0.75, ROAD_MIN_W = 2.6;
  * it. (Before: fixed fractions of a predicted time, so a long encounter could put two or three checkpoints 80–200 m
  * apart after a 1.6 km stretch with none.) The finale's mega deck keeps its own checkpoint.
  */
-export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLevel {
+export function generateLevel(cfg: SeededConfig, pathOnly = false): GeneratedLevel {
   const n = cfg.checkpoints;
   if (!n) return generatePass(cfg, pathOnly, []).level;
   const probe = generatePass(cfg, true, null).probe;
@@ -83,7 +87,7 @@ export function generateLevel(cfg: LevelConfig, pathOnly = false): GeneratedLeve
 
 interface PassProbe { enc: number[]; tMid: number }
 
-function generatePass(cfg: LevelConfig, pathOnly: boolean, cpPlan: number[] | null): { level: GeneratedLevel; probe: PassProbe } {
+function generatePass(cfg: SeededConfig, pathOnly: boolean, cpPlan: number[] | null): { level: GeneratedLevel; probe: PassProbe } {
   const probe: PassProbe = { enc: [], tMid: 0 };
   const rng = new Rng(cfg.seed);
   const segs: Segment[] = [];

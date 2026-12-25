@@ -35,6 +35,8 @@ export interface ElementConfig {
 
 export interface Ring { pos: [number, number, number]; dir: [number, number, number]; r: number; }
 export interface BoostPad { frame: number; x: number; len: number; w: number; }
+/** One bill: x = lateral offset (m, + = right), y = height above the road. */
+export interface Bill { frame: number; x: number; y: number; }
 export interface SectionInfo { name: string; f0: number; f1: number; kinds: string; v: number; check: SectionReport; removed: number; }
 
 export interface LevelElements {
@@ -42,6 +44,7 @@ export interface LevelElements {
   rings: Ring[];
   boosts: BoostPad[];
   sections: SectionInfo[];       // obstacle sections + half-pipes with their clean-line report
+  cash?: Bill[];                 // hand-placed bills (short levels); unset = seeded lines (TrackCash)
 }
 
 export interface JumpRef { name: string; vLip: number; angle: number; }

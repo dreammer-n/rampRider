@@ -9,16 +9,16 @@
 // ------------------------------------------------------------------ earning
 export const EARN = {
   /** every finish */
-  finish: 50,
+  finish: 25,
   /** medal bonus, paid once per rank reached on a level (an upgrade pays the difference): none, bronze, silver, gold */
-  medal: [0, 20, 40, 80],
+  medal: [0, 10, 20, 40],
   /** cash bills on the track: value of one bill, and how many a level gets (deterministic per level seed) */
   trackCash: 1,
-  trackCashPerLevel: 30,
+  trackCashPerLevel: 15,
   /** stunts: 1 per this many banked stunt points; a PERFECT landing adds `perfect` */
   stuntPointsPerCoin: 100,
   perfect: 5,
-  // a typical level: 50 finish + ~20–80 medal + ~25 track + ~30–80 stunts ≈ 120–220
+  // short levels (2026-12-25, approved): half of what a long level paid, so cash per minute stays about the same
 };
 
 // ------------------------------------------------------------------ prices (shop). An item names its tier in catalog.json.

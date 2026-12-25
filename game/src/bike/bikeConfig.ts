@@ -59,7 +59,7 @@ export const BIKE = {
     longMu: 1.05,             // longitudinal peak (× surface grip)
     rearPowerSlide: 0.55,     // extra yaw (oversteer) per unit of rear lateral deficit
   },
-  surfaces: { concrete: 1.0, wood: 0.85, metal: 0.75, dirt: 0.75, grass: 0.6 } as Record<string, number>,
+  surfaces: { concrete: 1.0, wood: 0.85, metal: 0.9, glass: 0.9, turbo: 1.0, dirt: 0.75, grass: 0.6 } as Record<string, number>,
 
   // ---------------------------------------------------------------- steering and lean
   steerMaxLow: 0.55,          // rad steering angle at walking speed
@@ -74,6 +74,7 @@ export const BIKE = {
   // a full flip needs a mega ramp (≈ 2.5 s of air at > 25 m/s) and committed input.
   air: {
     pitchAcc: 10,             // rad/s² at full control
+    lineUp: 2.6,              // 1/s: how fast an unsteered flight over a gap turns back toward the road
     pitchRateMax: 5.0,        // rad/s (a front flip off the mega needs ~420°: 360 + the arc)
     yawAcc: 10,               // rad/s² (a flat 360 + catch fits in the mega's ~2.3 s of air)
     yawRateMax: 5.2,          // rad/s
@@ -114,4 +115,4 @@ export const BIKE = {
   },
 };
 
-export type Surface = 'concrete' | 'wood' | 'metal' | 'dirt' | 'grass';
+export type Surface = 'concrete' | 'wood' | 'metal' | 'glass' | 'turbo' | 'dirt' | 'grass';

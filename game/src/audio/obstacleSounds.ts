@@ -19,7 +19,7 @@ const MATERIAL: Record<ObstacleKind, Material> = {
   cone: 'plastic', barrel: 'drum', crate: 'wood', barrier: 'concrete',
   hammer: 'metal', spinner: 'metal', pusher: 'metal', crusher: 'heavy', roller: 'heavy', void: 'concrete',
   slider: 'metal', gate: 'metal', hammers: 'heavy', crossbar: 'metal', pillar: 'heavy', drum: 'heavy', ball: 'plastic',
-  sidefan: 'metal', liftfan: 'metal', rocker: 'metal', tilter: 'metal', tile: 'concrete',
+  sidefan: 'metal', liftfan: 'metal', rocker: 'metal', tilter: 'metal', tile: 'concrete', bouncer: 'plastic',
 };
 /** reference speed (m/s) for full intensity, per material */
 const REF: Record<Material, number> = { plastic: 6, drum: 7, wood: 7, concrete: 12, metal: 10, heavy: 12 };

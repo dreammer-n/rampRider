@@ -33,16 +33,16 @@ const BLOCK = 3, JOINT = 0.14;
 const EDGE: P2[] = [[-0.03, 0.012], [0.45, 0.075], [0.9, 0.24], [1.22, 0.47], [1.5, 0.52], [1.64, 0.38], [1.64, -0.62], [1.46, -0.8]];
 
 const at = (f: Frame, x: number, y: number) => f.pos.clone().addScaledVector(f.right, x).addScaledVector(f.up, y);
-const noise = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-const tint = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
+export const noise = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+export const tint = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 
 /** Point (x from the side's edge, y) at `m` metres into the piece, between two frames. */
-function along(frames: Frame[], m: number, xy: (f: Frame) => P2): THREE.Vector3 {
+export function along(frames: Frame[], m: number, xy: (f: Frame) => P2): THREE.Vector3 {
   const L = frames.length - 1, i = Math.min(L, Math.max(0, (m / (frames[L].s - frames[0].s || 1)) * L)), a = Math.floor(i), b = Math.min(L, a + 1);
   const p = at(frames[a], ...xy(frames[a]));
   return b === a ? p : p.lerp(at(frames[b], ...xy(frames[b])), i - a);
 }
-const midFrame = (frames: Frame[], m: number) => frames[Math.min(frames.length - 1, Math.max(0, Math.round((m / (frames[frames.length - 1].s - frames[0].s || 1)) * (frames.length - 1))))];
+export const midFrame = (frames: Frame[], m: number) => frames[Math.min(frames.length - 1, Math.max(0, Math.round((m / (frames[frames.length - 1].s - frames[0].s || 1)) * (frames.length - 1))))];
 
 export interface LookContext { gapBefore: boolean; gapAfter: boolean; void?: (f: Frame) => number; }
 
@@ -100,8 +100,8 @@ export function drawLook(g: FaceSink, seg: Segment, frames: Frame[], look: Look,
 
   // ---- centre line and edge lines; none over the open middle of a split
   const open = ctx.void;
-  if (!open) for (let m = (7 - (s0 % 7)) % 7; m + 2.4 < len; m += 7) strip(m, m + 2.4, () => -0.09, () => 0.09, 0.02, LINE);
-  for (const side of [-1, 1]) strip(0, len, (f) => side * (f.width / 2 - 0.42) - 0.05, (f) => side * (f.width / 2 - 0.42) + 0.05, 0.02, tint(LINE, 0.72), 2);
+  if (!open && !seg.surface) for (let m = (7 - (s0 % 7)) % 7; m + 2.4 < len; m += 7) strip(m, m + 2.4, () => -0.09, () => 0.09, 0.02, LINE);
+  if (seg.surface !== 'glass') for (const side of [-1, 1]) strip(0, len, (f) => side * (f.width / 2 - 0.42) - 0.05, (f) => side * (f.width / 2 - 0.42) + 0.05, 0.02, tint(LINE, 0.72), 2);
   if (open) {
     // the open middle: a low striped kerb along both inner edges
     for (const side of [-1, 1]) for (let m = 0; m < len - 0.5; m += 1) {

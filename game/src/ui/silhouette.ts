@@ -1,9 +1,9 @@
-import { generateLevel, type LevelConfig } from '../track/generator';
+import type { LevelConfig } from '../track/generator';
+import { segmentsFor } from '../levels';
 import { flattenFrames } from '../track/elements';
 
 /**
- * Top-down track silhouette for the level select, generated from the level's seed (the same generator the game
- * uses, path only). Returns SVG path data in a 100 × 70 box (aspect kept, centred, start at the left when possible);
+ * Top-down track silhouette for the level select, from the same road the game builds. Returns SVG path data in a 100 × 70 box (aspect kept, centred, start at the left when possible);
  * gaps break the line. Cached per level id; ~10–40 ms per level, computed lazily when a level comes into view.
  */
 export interface Silhouette { d: string; start: [number, number]; end: [number, number]; ms: number; }
@@ -15,8 +15,7 @@ export function silhouette(cfg: LevelConfig): Silhouette {
   const hit = cache.get(cfg.id);
   if (hit) return hit;
   const t0 = performance.now();
-  const gen = generateLevel(cfg, true);
-  const { frames, gap } = flattenFrames(gen.segments);
+  const { frames, gap } = flattenFrames(segmentsFor(cfg).segments);
   // rotate so the overall start → end direction points right (reads as a route), then fit the box
   const a = frames[0].pos, b = frames[frames.length - 1].pos;
   const ang = Math.atan2(b.z - a.z, b.x - a.x);

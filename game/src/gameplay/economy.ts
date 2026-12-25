@@ -9,7 +9,7 @@ import { MEDAL_RANK, type FinishRecord, type SaveData } from './save';
  *  - track cash: bills picked up on the track
  *  - stunts: 1 per EARN.stuntPointsPerCoin banked points, + EARN.perfect per PERFECT landing (counted live by Stunts)
  *  - DOUBLE CASH power-up: the whole run's cash ×2
- * A typical level pays ~90–140, plus its medals once.
+ * The amounts were halved with the short levels (2026-12-25): cash per minute stayed about the same.
  */
 export interface Payout { stunts: number; track: number; finish: number; medal: number; multiplier: number; total: number; }
 
